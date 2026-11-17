@@ -47,6 +47,10 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/bbtag-engine"\
     },\
     {\
+      "name": "@blargbot/bbtag-runner",\
+      "reference": "workspace:src/bbtag-runner"\
+    },\
+    {\
       "name": "@blargbot/cluster",\
       "reference": "workspace:src/cluster"\
     },\
@@ -149,6 +153,7 @@ const RAW_RUNTIME_STATE =
   "fallbackExclusionList": [\
     ["@blargbot/api", ["workspace:src/api"]],\
     ["@blargbot/bbtag-engine", ["workspace:src/bbtag-engine"]],\
+    ["@blargbot/bbtag-runner", ["workspace:src/bbtag-runner"]],\
     ["@blargbot/bbtag-tests", ["workspace:test/bbtag"]],\
     ["@blargbot/cluster", ["workspace:src/cluster"]],\
     ["@blargbot/cluster-tests", ["workspace:test/cluster"]],\
@@ -266,6 +271,27 @@ const RAW_RUNTIME_STATE =
           ["rwlock", "npm:5.0.0"],\
           ["unorm", "npm:1.6.0"],\
           ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/bbtag-runner", [\
+      ["workspace:src/bbtag-runner", {\
+        "packageLocation": "./src/bbtag-runner/",\
+        "packageDependencies": [\
+          ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
+          ["@blargbot/bbtag-runner", "workspace:src/bbtag-runner"],\
+          ["@blargbot/config", "workspace:src/config"],\
+          ["@blargbot/contracts", "workspace:src/contracts"],\
+          ["@blargbot/database", "workspace:src/database"],\
+          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
+          ["@blargbot/discord-rest-service", "workspace:src/discord-rest-service"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/formatting", "workspace:src/formatting"],\
+          ["@blargbot/logger", "workspace:src/logger"],\
+          ["@blargbot/util", "workspace:src/util"],\
+          ["@discordeno/rest", "npm:22.0.0-beta.2"],\
+          ["amqplib", "npm:2.0.1"]\
         ],\
         "linkType": "SOFT"\
       }]\

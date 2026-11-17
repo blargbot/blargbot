@@ -10,10 +10,11 @@ export const getConfigChannel = inferReturnType(async (channel: AmqpChannel) => 
     return amqpChannelHelper.merge(
         x.defineNotification({
             routingKey: 'set-discord-token',
+            bindPattern: 'set-discord-token',
             send: 'setDiscordToken',
             handle: 'handleSetDiscordToken',
             encoder: StringMessage
         })
     );
 });
-export type ConfigChannel = Awaited<ReturnType<typeof getConfigChannel>>;
+export interface ConfigChannel extends Awaited<ReturnType<typeof getConfigChannel>> { }

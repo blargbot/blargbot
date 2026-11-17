@@ -79,7 +79,7 @@ export const getDiscordGatewayChannel = inferReturnType(async (channel: AmqpChan
         return { exchange: await exchange, queues };
     }
 });
-export type DiscordGatewayChannel = Awaited<ReturnType<typeof getDiscordGatewayChannel>>;
+export interface DiscordGatewayChannel extends Awaited<ReturnType<typeof getDiscordGatewayChannel>> { }
 
 function getPartitionName(partitionCount: number, partitionIndex: number | null): string {
     const digits = Math.floor(Math.log10(partitionCount)) + 1;

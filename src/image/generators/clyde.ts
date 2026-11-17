@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function clyde(request: ImageRequestData<'clyde'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function clyde(request: RenderImageRequestData<'clyde'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const textImg = await context.renderText(request.text, {
         font: 'whitney.ttf',
         fontsize: 20,

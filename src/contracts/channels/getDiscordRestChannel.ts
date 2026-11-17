@@ -1,8 +1,7 @@
 import z from 'zod';
 
 import type { AmqpChannel } from '../AmqpChannel.js';
-import { DiscordRequest } from '../messages/DiscordRequest.js';
-import { DiscordResponse } from '../messages/DiscordResponse.js';
+import { DiscordRestRequest, DiscordRestResponse } from '../messages/DiscordRest.js';
 import { inferReturnType } from '../util.js';
 import { amqpChannelHelper } from './channelMethods.js';
 
@@ -11,8 +10,8 @@ export const getDiscordRestChannel = inferReturnType(async (channel: AmqpChannel
     return amqpChannelHelper.onQueue(channel, queue).defineRequest({
         send: 'send',
         handle: 'handle',
-        requestEncoder: DiscordRequest,
-        responseEncoder: DiscordResponse,
+        requestEncoder: DiscordRestRequest,
+        responseEncoder: DiscordRestResponse,
         badRequest(error) {
             if (!(error instanceof z.ZodError)) throw error;
 
@@ -28,4 +27,4 @@ export const getDiscordRestChannel = inferReturnType(async (channel: AmqpChannel
         }
     });
 });
-export type DiscordRestChannel = Awaited<ReturnType<typeof getDiscordRestChannel>>;
+export interface DiscordRestChannel extends Awaited<ReturnType<typeof getDiscordRestChannel>> { }

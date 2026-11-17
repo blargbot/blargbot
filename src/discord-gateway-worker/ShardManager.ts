@@ -1,4 +1,4 @@
-import type { ClusterStats, DiscordGatewayDispatch, DiscordGatewayRequest, IdentifyShardRequest, IdentifyShardResponse, KnownDiscordGatewayDispatch, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetPresenceRequest, SwitchShardsRequest } from '@blargbot/contracts';
+import type { ClusterStats, DiscordGatewayDispatch, DiscordGatewayRequest, IdentifyShardRequest, IdentifyShardResponse, KnownDiscordGatewayDispatch, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetDiscordPresenceMessage, SwitchDiscordShardsMessage } from '@blargbot/contracts';
 import type { Logger } from '@blargbot/logger';
 import { AsyncResetValue } from '@blargbot/util';
 import type { ShardCreateOptions } from '@discordeno/gateway';
@@ -48,7 +48,7 @@ export class ShardManager {
         this.#logger.shardi(`Received permission to identify shard ${message.shardId}/${message.totalShards}`);
     }
 
-    public async setPresence(message: SetPresenceRequest): Promise<void> {
+    public async setPresence(message: SetDiscordPresenceMessage): Promise<void> {
         await Promise.allSettled(
             this.#shards.values().map(shard => shard.send({
                 op: GatewayOpcodes.PresenceUpdate,
@@ -114,7 +114,7 @@ export class ShardManager {
         return { error: undefined };
     }
 
-    public switchShards(message: SwitchShardsRequest): void {
+    public switchShards(message: SwitchDiscordShardsMessage): void {
         this.#activeGroup = message.groupId;
         this.#logger.shardi(`Switched to a new shard generation: ${message.groupId}`);
     }

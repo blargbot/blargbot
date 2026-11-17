@@ -13,3 +13,9 @@ export const IdentifyShardRequest = amqpJsonCodec(z.strictObject({
     version: z.number()
 }));
 export type IdentifyShardRequest = z.infer<typeof IdentifyShardRequest>;
+
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const IdentifyShardResponse = amqpJsonCodec(z.strictObject({
+    error: z.string().optional()
+}));
+export type IdentifyShardResponse = z.infer<typeof IdentifyShardResponse>;

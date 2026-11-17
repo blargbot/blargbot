@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function cah(request: ImageRequestData<'cah'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function cah(request: RenderImageRequestData<'cah'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const blackCard = await context.getLocal('blackcard.png').bytes();
     const whiteCard = await context.getLocal('whitecard.png').bytes();
 

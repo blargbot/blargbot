@@ -18,36 +18,36 @@ type ToTagVariableScopeFilter<T extends TagVariableScope> =
     & { [P in Exclude<keyof T, 'type'>]?: T[P] | ReadonlyArray<T[P]> }
 
 export interface GuildCCVariableScope {
-    readonly type: TagVariableType.GUILD_CC;
+    readonly type: typeof TagVariableType.GUILD_CC;
     readonly guildId: string;
 }
 
 export interface GuildTagVariableScope {
-    readonly type: TagVariableType.GUILD_TAG;
+    readonly type: typeof TagVariableType.GUILD_TAG;
     readonly guildId: string;
 }
 
 export interface AuthorVariableScope {
-    readonly type: TagVariableType.AUTHOR;
+    readonly type: typeof TagVariableType.AUTHOR;
     readonly authorId: string;
 }
 
 export interface GlobalVariableScope {
-    readonly type: TagVariableType.GLOBAL;
+    readonly type: typeof TagVariableType.GLOBAL;
 }
 
 export interface LocalTagVariableScope {
-    readonly type: TagVariableType.LOCAL_TAG;
+    readonly type: typeof TagVariableType.LOCAL_TAG;
     readonly name: string;
 }
 
 export interface LocalCCVariableScope {
-    readonly type: TagVariableType.LOCAL_CC;
+    readonly type: typeof TagVariableType.LOCAL_CC;
     readonly guildId: string;
     readonly name: string;
 }
 
 export interface TemporaryTagVariableScope {
-    readonly type: TagVariableType.TEMP;
+    readonly type: typeof TagVariableType.TEMP;
     readonly id: string;
 }

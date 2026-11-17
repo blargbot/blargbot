@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function stupid(request: ImageRequestData<'stupid'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function stupid(request: RenderImageRequestData<'stupid'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const overlays = [];
     if (request.imageUrl !== undefined) {
         const avatarImg = sharp(await context.getRemote(request.imageUrl)).ensureAlpha();

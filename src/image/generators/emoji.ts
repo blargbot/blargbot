@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import sharp from 'sharp';
 import twemoji from 'twemoji';
 
@@ -9,7 +9,7 @@ import type { GeneratorContext } from '../GeneratorContext.js';
 // the .base property is undocumented in the types. Doing this allows us to use it, but detect if it is removed in the future.
 const twemojiBase = (twemoji as { base?: string; }).base ?? 'https://twemoji.maxcdn.com/v/14.0.2/';
 
-export async function emoji(request: ImageRequestData<'emoji'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function emoji(request: RenderImageRequestData<'emoji'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const codePoint = twemoji.convert.toCodePoint(request.name);
 
     let file = await context.fetch(path.join(twemojiBase, `svg/${codePoint}.svg`));

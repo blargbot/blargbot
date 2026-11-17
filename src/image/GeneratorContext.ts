@@ -1,4 +1,4 @@
-import type { ImageResponse } from '@blargbot/contracts';
+import type { RenderImageResponse } from '@blargbot/contracts';
 import type { CommandMap } from 'blargbot-image-api';
 import type gm from 'gm';
 
@@ -12,7 +12,7 @@ export interface GeneratorContext {
     gmConvert(source: Uint8Array, transform: (image: gm.State) => gm.State, format?: string): Promise<Uint8Array>;
     fetch: typeof fetch;
 
-    renderApi<Type extends keyof CommandMap>(type: Type, data: CommandMap[Type]): Promise<ImageResponse>;
+    renderApi<Type extends keyof CommandMap>(type: Type, data: CommandMap[Type]): Promise<RenderImageResponse>;
 }
 
 export interface TextOptions {

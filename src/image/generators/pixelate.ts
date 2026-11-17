@@ -1,9 +1,9 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function pixelate(request: ImageRequestData<'pixelate'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function pixelate(request: RenderImageRequestData<'pixelate'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const pixelated = await sharp(await context.getRemote(request.imageUrl))
         .resize(request.scale, request.scale, { fit: 'inside' })
         .toBuffer();

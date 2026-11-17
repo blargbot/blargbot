@@ -4,7 +4,7 @@ import z from 'zod';
 import { amqpJsonCodec } from '../util.js';
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export const SetPresenceRequest = amqpJsonCodec(z.strictObject({
+export const SetDiscordPresenceMessage = amqpJsonCodec(z.strictObject({
     afk: z.boolean(),
     since: z.number().nullable(),
     status: z.enum(Object.keys(PresenceStatus)).exclude(['offline']),
@@ -15,4 +15,4 @@ export const SetPresenceRequest = amqpJsonCodec(z.strictObject({
         state: z.string().nullable().optional()
     }).array()
 }));
-export type SetPresenceRequest = z.infer<typeof SetPresenceRequest>;
+export type SetDiscordPresenceMessage = z.infer<typeof SetDiscordPresenceMessage>;

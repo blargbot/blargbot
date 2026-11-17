@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import type { ImageRequest, ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequest, RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer, asUint8Array, BufferWriter } from '@blargbot/util';
 import GIFEncoder from 'gif-encoder';
 import gm from 'gm';
@@ -38,7 +38,7 @@ export interface ImageGeneratorOptions {
     apiToken: string;
 }
 
-export function createImageGenerator(options: ImageGeneratorOptions): (request: ImageRequest) => Promise<ImageResponse> {
+export function createImageGenerator(options: ImageGeneratorOptions): (request: RenderImageRequest) => Promise<RenderImageResponse> {
     const imgDir = path.join(options.resourceDirectory, 'img');
     const context: GeneratorContext = Object.freeze<GeneratorContext>({
         fetch: options.fetch,
@@ -150,4 +150,4 @@ const generators = {
     emoji,
     color,
     shit
-} satisfies { [P in ImageRequest['type']]: (request: ImageRequestData<P>, context: GeneratorContext) => Promise<ImageResponse>; };
+} satisfies { [P in RenderImageRequest['type']]: (request: RenderImageRequestData<P>, context: GeneratorContext) => Promise<RenderImageResponse>; };

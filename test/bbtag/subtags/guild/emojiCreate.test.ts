@@ -1,10 +1,10 @@
 import type { Variables, VariablesProvider } from '@blargbot/bbtag-engine';
 import { BBTagRuntimeError, DiscordPermissions } from '@blargbot/bbtag-engine';
-import { EmojiCreateSubtag, type GetMemberPermissionsFeature, type HttpFetchFeature, ReasonSubtag, RoleIdSubtag, SemiSubtag, type VariablesFeature } from '@blargbot/bbtag-engine/subtags';
+import type { CreateEmojiFeature, GetMemberPermissionsFeature, HttpFetchFeature, VariablesFeature } from '@blargbot/bbtag-engine/subtags';
+import { EmojiCreateSubtag, ReasonSubtag, RoleIdSubtag, SemiSubtag } from '@blargbot/bbtag-engine/subtags';
 import { Mock } from '@blargbot/test-util';
 import { asUint8Array } from '@blargbot/util';
 
-import type { CreateEmojiFeature } from '../../../../src/bbtag/subtags/guild/emojiCreate.js';
 import { createMockSubtag, runSubtagTests } from '../SubtagTestSuite.js';
 
 const features = new Mock<VariablesFeature & HttpFetchFeature & CreateEmojiFeature & GetMemberPermissionsFeature>({ id: 'features' });

@@ -1,9 +1,9 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function art(request: ImageRequestData<'art'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function art(request: RenderImageRequestData<'art'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const avatarImg = await sharp(await context.getRemote(request.imageUrl))
         .resize(370, 370)
         .toBuffer();

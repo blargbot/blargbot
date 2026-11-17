@@ -9,7 +9,7 @@ import { ChannelIsTextSubtag } from './channelIsText.js';
 const tag = templates.subtags.lastMessageId;
 
 export interface GetLastMessageIdFeature {
-    getLastMessageId(guildId: string, channelId: string): Promise<string | undefined>;
+    getLastMessageId(guildId: string, channelId: string): Promise<string | null | undefined>;
 }
 
 type Features = GetLastMessageIdFeature;

@@ -8,7 +8,7 @@ import { ChannelIdSubtag } from './channelId.js';
 const tag = templates.subtags.channelCategory;
 
 export interface GetChannelCategoryFeature {
-    getChannelCategory(guildId: string, channelId: string): Promise<string | undefined>;
+    getChannelCategory(guildId: string, channelId: string): Promise<string | null | undefined>;
 }
 
 type Features = GetChannelCategoryFeature;

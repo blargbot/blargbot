@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer, random } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function free(request: ImageRequestData<'free'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function free(request: RenderImageRequestData<'free'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const topCaption = await context.renderText(request.top, {
         font: 'impact.ttf',
         fill: 'white',

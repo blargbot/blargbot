@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function truth(request: ImageRequestData<'truth'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function truth(request: RenderImageRequestData<'truth'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const { data } = await sharp(context.getLocal('truth.png').path)
         .composite([{
             input: asBuffer(await context.renderText(request.text, {

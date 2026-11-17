@@ -1,6 +1,5 @@
 import type { AmqpChannel } from '../AmqpChannel.js';
-import { ImageRequest } from '../messages/ImageRequest.js';
-import { ImageResponse } from '../messages/ImageResponse.js';
+import { RenderImageRequest, RenderImageResponse } from '../messages/RenderImage.js';
 import { inferReturnType } from '../util.js';
 import { amqpChannelHelper } from './channelMethods.js';
 
@@ -9,8 +8,8 @@ export const getImageChannel = inferReturnType(async (channel: AmqpChannel) => {
     return amqpChannelHelper.onQueue(channel, queue).defineRequest({
         send: 'render',
         handle: 'handle',
-        requestEncoder: ImageRequest,
-        responseEncoder: ImageResponse
+        requestEncoder: RenderImageRequest,
+        responseEncoder: RenderImageResponse
     });
 });
-export type ImageChannel = Awaited<ReturnType<typeof getImageChannel>>;
+export interface ImageChannel extends Awaited<ReturnType<typeof getImageChannel>> { }

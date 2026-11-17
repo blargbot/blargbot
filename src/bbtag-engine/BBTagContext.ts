@@ -114,7 +114,6 @@ export class BBTagContext {
                 throw err;
             yield this.addError(err, bbtag);
         }
-
     }
 
     async * #evalStatement(bbtag: BBTagExpression): AsyncIterable<string> {

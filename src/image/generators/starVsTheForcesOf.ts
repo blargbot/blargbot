@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function starVsTheForcesOf(request: ImageRequestData<'starVsTheForcesOf'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function starVsTheForcesOf(request: RenderImageRequestData<'starVsTheForcesOf'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const avatarImg = sharp(await context.getRemote(request.imageUrl)).resize(700, 700);
     const { data: avatarImgData } = await avatarImg.toUint8Array();
 

@@ -1,10 +1,9 @@
 import type { Variables, VariablesProvider } from '@blargbot/bbtag-engine';
 import { BBTagRuntimeError, DiscordPermissions, NotAnArrayError, RoleNotFoundError } from '@blargbot/bbtag-engine';
-import type { GetMemberPermissionsFeature, ListGuildRolesFeature, ListMemberRolesFeature, VariablesFeature } from '@blargbot/bbtag-engine/subtags';
+import type { GetMemberPermissionsFeature, ListGuildRolesFeature, ListMemberRolesFeature, SetMemberRolesFeature, VariablesFeature } from '@blargbot/bbtag-engine/subtags';
 import { ReasonSubtag, RoleIdSubtag, UserIdSubtag, UserSetRolesSubtag } from '@blargbot/bbtag-engine/subtags';
 import { Mock } from '@blargbot/test-util';
 
-import type { SetMemberRolesFeature } from '../../../../src/bbtag/subtags/user/userSetRoles.js';
 import { createSnowflake } from '../../snowflake.js';
 import { createMockSubtag, runSubtagTests } from '../SubtagTestSuite.js';
 import { createGetUserPropTestCases } from './_getUserPropTest.js';

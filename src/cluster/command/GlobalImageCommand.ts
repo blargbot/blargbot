@@ -1,6 +1,6 @@
 import type { CommandOptions, CommandResult } from '@blargbot/cluster';
 import { CommandType } from '@blargbot/cluster';
-import type { ImageRequest } from '@blargbot/contracts';
+import type { RenderImageRequest } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import moment from 'moment-timezone';
 
@@ -27,7 +27,7 @@ export abstract class GlobalImageCommand extends GlobalCommand {
         this.middleware.push(new SendTypingMiddleware());
     }
 
-    protected async renderImage(context: CommandContext, data: ImageRequest): Promise<CommandResult> {
+    protected async renderImage(context: CommandContext, data: RenderImageRequest): Promise<CommandResult> {
         const result = await context.cluster.images.render(data, { ttl: 10_000 })
             .catch(error => {
                 context.logger.error('Error while rendering', data, error);

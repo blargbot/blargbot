@@ -1,11 +1,11 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { asBuffer } from '@blargbot/util';
 import type { OverlayOptions } from 'sharp';
 import sharp from 'sharp';
 
 import type { GeneratorContext, TextOptions } from '../GeneratorContext.js';
 
-export async function caption(request: ImageRequestData<'caption'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function caption(request: RenderImageRequestData<'caption'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const imgData = await sharp(await context.getRemote(request.imageUrl))
         .resize(800, 800, { fit: 'outside' })
         .toBuffer({ resolveWithObject: true });

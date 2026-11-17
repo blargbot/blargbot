@@ -1,13 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { usingTimeout, whenAborted } from '@blargbot/util';
-import type { Options } from 'amqplib';
 
 import type { AmqpChannel, AmqpConsumeOptions, AmqpConsumer, AmqpExchange, AmqpQueue, AmqpReplyOptions } from '../AmqpChannel.js';
 import type { AmqpMessage } from '../messages/AmqpMessage.js';
 import { ReplyTarget } from './ReplyTarget.js';
 
-type ConsumeKeys = keyof Options.Consume;
 export interface SendOptions {
     signal?: AbortSignal;
     ttl?: number;
@@ -36,30 +34,33 @@ export type MergeAmqpChannelMethods<T extends AmqpChannelMethods<never, never, a
     ? { [P in keyof R]: R[P] }
     : never;
 
-export interface ChannelExchangeMethodHelperBase<Options, OmitConsume extends ConsumeKeys> {
-    defineNotification<const Send extends PropertyKey, const Handle extends PropertyKey, Message>(options: Options & {
+export interface ChannelExchangeMethodHelper {
+
+    defineNotification<const Send extends PropertyKey, const Handle extends PropertyKey, Message>(options: {
+        routingKey: string | ((message: Message) => string);
+        bindPattern: string;
         send: Send;
         handle: Handle;
         encoder: AmqpEncoder<Message>;
         sendOptions?: (message: Message, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo' | 'signal'>;
-        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck' | OmitConsume>;
+        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck' | 'exclusive'>;
         badRequest?: (error: unknown) => void;
     }): AmqpChannelMethods<Send, Handle, Message>;
-    defineRequest<const Send extends PropertyKey, const Handle extends PropertyKey, Request, Response>(options: Options & {
+    defineRequest<const Send extends PropertyKey, const Handle extends PropertyKey, Request, Response>(options: {
+        routingKey: string | ((message: Request) => string);
+        bindPattern: string;
         send: Send;
         handle: Handle;
         requestEncoder: AmqpEncoder<Request>;
         responseEncoder: AmqpEncoder<Response>;
         sendOptions?: (message: Request, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo' | 'signal'>;
         replyOptions?: (message: Response, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo'>;
-        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck' | OmitConsume>;
+        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck' | 'exclusive'>;
         badRequest?: (error: unknown) => Response;
     }): AmqpChannelMethods<Send, Handle, Request, Response>;
-}
-
-export interface ChannelExchangeMethodHelper extends ChannelExchangeMethodHelperBase<{ routingKey: string; }, 'exclusive'> {
     defineWorkerNotification<const Send extends PropertyKey, const Handle extends PropertyKey, Message>(options: {
-        routingKey: string;
+        routingKey: string | ((message: Message) => string);
+        bindPattern: string;
         send: Send;
         handle: Handle;
         workerId: string;
@@ -69,7 +70,8 @@ export interface ChannelExchangeMethodHelper extends ChannelExchangeMethodHelper
         badRequest?: (error: unknown) => void;
     }): AmqpChannelMethods<Send, Handle, Message, void, [workerId: string]>;
     defineWorkerRequest<const Send extends PropertyKey, const Handle extends PropertyKey, Request, Response>(options: {
-        routingKey: string;
+        routingKey: string | ((message: Request) => string);
+        bindPattern: string;
         send: Send;
         handle: Handle;
         workerId: string;
@@ -81,7 +83,26 @@ export interface ChannelExchangeMethodHelper extends ChannelExchangeMethodHelper
         badRequest?: (error: unknown) => Response;
     }): AmqpChannelMethods<Send, Handle, Request, Response, [workerId: string]>;
 }
-export type ChannelQueueMethodHelper = ChannelExchangeMethodHelperBase<unknown, never>;
+export interface ChannelQueueMethodHelper {
+    defineNotification<const Send extends PropertyKey, const Handle extends PropertyKey, Message>(options: {
+        send: Send;
+        handle: Handle;
+        encoder: AmqpEncoder<Message>;
+        sendOptions?: (message: Message, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo' | 'signal'>;
+        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck'>;
+        badRequest?: (error: unknown) => void;
+    }): AmqpChannelMethods<Send, Handle, Message>;
+    defineRequest<const Send extends PropertyKey, const Handle extends PropertyKey, Request, Response>(options: {
+        send: Send;
+        handle: Handle;
+        requestEncoder: AmqpEncoder<Request>;
+        responseEncoder: AmqpEncoder<Response>;
+        sendOptions?: (message: Request, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo' | 'signal'>;
+        replyOptions?: (message: Response, encoded: AmqpMessage) => Omit<AmqpReplyOptions, 'replyTo'>;
+        consumeOptions?: Omit<AmqpConsumeOptions, 'noAck'>;
+        badRequest?: (error: unknown) => Response;
+    }): AmqpChannelMethods<Send, Handle, Request, Response>;
+}
 
 export const amqpChannelHelper = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -118,14 +139,15 @@ export const amqpChannelHelper = {
     onExchange(channel: AmqpChannel, exchange: AmqpExchange): ChannelExchangeMethodHelper {
         return {
             defineNotification(options) {
-                const { routingKey, send, handle, encoder, sendOptions, consumeOptions, badRequest } = options;
-                const queuePrefix = `${exchange.name}.${routingKey}`;
+                const { routingKey, bindPattern, send, handle, encoder, sendOptions, consumeOptions, badRequest } = options;
+                const queuePrefix = `${exchange.name}.${bindPattern}`;
 
                 return stronglyType(send, handle, (send, handle) => ({
                     async [send](message, options) {
                         using signal = getSignal(options);
                         const request = await encoder.encodeAsync(message);
-                        await exchange.send(routingKey, request, {
+                        const rk = typeof routingKey === 'function' ? routingKey(message) : routingKey;
+                        await exchange.send(rk, request, {
                             expiration: options?.ttl,
                             ...sendOptions?.(message, request),
                             signal
@@ -133,7 +155,7 @@ export const amqpChannelHelper = {
                     },
                     async [handle](handler) {
                         return await consumeTemporaryQueue(
-                            channel, queuePrefix, exchange, routingKey,
+                            channel, queuePrefix, exchange, bindPattern,
                             queue => consumeWithoutReply(
                                 queue, encoder, handler, badRequest,
                                 { ...consumeOptions, exclusive: true }
@@ -146,14 +168,15 @@ export const amqpChannelHelper = {
                 }));
             },
             defineWorkerNotification(options) {
-                const { routingKey, send, handle, workerId, encoder, sendOptions, consumeOptions, badRequest } = options;
-                const queuePrefix = `${exchange.name}.${routingKey}`;
+                const { routingKey, bindPattern, send, handle, workerId, encoder, sendOptions, consumeOptions, badRequest } = options;
+                const queuePrefix = `${exchange.name}.${bindPattern}`;
 
                 return stronglyType(send, handle, (send, handle) => ({
                     async [send](message, workerId, options) {
                         using signal = getSignal(options);
                         const request = await encoder.encodeAsync(message);
-                        await exchange.send(`${routingKey}.${workerId}`, request, {
+                        const rk = typeof routingKey === 'function' ? routingKey(message) : routingKey;
+                        await exchange.send(`${rk}.${workerId}`, request, {
                             expiration: options?.ttl,
                             ...sendOptions?.(message, request),
                             signal
@@ -161,7 +184,7 @@ export const amqpChannelHelper = {
                     },
                     async [handle](handler) {
                         return await consumeTemporaryQueue(
-                            channel, `${queuePrefix}.${workerId}`, exchange, `${routingKey}.${workerId}`,
+                            channel, `${queuePrefix}.${workerId}`, exchange, `${bindPattern}.${workerId}`,
                             queue => consumeWithoutReply(
                                 queue, encoder, handler, badRequest,
                                 { ...consumeOptions, exclusive: true }
@@ -174,15 +197,16 @@ export const amqpChannelHelper = {
                 }));
             },
             defineRequest(options) {
-                const { routingKey, send, handle, requestEncoder, responseEncoder, sendOptions, replyOptions, consumeOptions, badRequest } = options;
-                const queuePrefix = `${exchange.name}.${routingKey}`;
+                const { routingKey, bindPattern, send, handle, requestEncoder, responseEncoder, sendOptions, replyOptions, consumeOptions, badRequest } = options;
+                const queuePrefix = `${exchange.name}.${bindPattern}`;
                 const replyTo = new ReplyTarget({ channel, queuePrefix });
 
                 return stronglyType(send, handle, (send, handle) => ({
                     async [send](message, options) {
                         using signal = getSignal(options);
                         const request = await requestEncoder.encodeAsync(message);
-                        const response = await replyTo.getExchangeResponse(exchange, routingKey, request, {
+                        const rk = typeof routingKey === 'function' ? routingKey(message) : routingKey;
+                        const response = await replyTo.getExchangeResponse(exchange, rk, request, {
                             expiration: options?.ttl,
                             ...sendOptions?.(message, request),
                             signal
@@ -191,7 +215,7 @@ export const amqpChannelHelper = {
                     },
                     async [handle](handler) {
                         return await consumeTemporaryQueue(
-                            channel, queuePrefix, exchange, routingKey,
+                            channel, queuePrefix, exchange, bindPattern,
                             queue => consumeWithReply(
                                 queue, requestEncoder, responseEncoder, handler, badRequest,
                                 { ...consumeOptions, exclusive: true }, replyOptions
@@ -204,15 +228,16 @@ export const amqpChannelHelper = {
                 }));
             },
             defineWorkerRequest(options) {
-                const { routingKey, send, handle, workerId, requestEncoder, responseEncoder, sendOptions, replyOptions, consumeOptions, badRequest } = options;
-                const queuePrefix = `${exchange.name}.${routingKey}`;
+                const { routingKey, bindPattern, send, handle, workerId, requestEncoder, responseEncoder, sendOptions, replyOptions, consumeOptions, badRequest } = options;
+                const queuePrefix = `${exchange.name}.${bindPattern}`;
                 const replyTo = new ReplyTarget({ channel, queuePrefix });
 
                 return stronglyType(send, handle, (send, handle) => ({
                     async [send](message, workerId, options) {
                         using signal = getSignal(options);
                         const request = await requestEncoder.encodeAsync(message);
-                        const response = await replyTo.getExchangeResponse(exchange, `${routingKey}.${workerId}`, request, {
+                        const rk = typeof routingKey === 'function' ? routingKey(message) : routingKey;
+                        const response = await replyTo.getExchangeResponse(exchange, `${rk}.${workerId}`, request, {
                             expiration: options?.ttl,
                             ...sendOptions?.(message, request),
                             signal
@@ -221,7 +246,7 @@ export const amqpChannelHelper = {
                     },
                     async [handle](handler) {
                         return await consumeTemporaryQueue(
-                            channel, `${queuePrefix}.${workerId}`, exchange, `${routingKey}.${workerId}`,
+                            channel, `${queuePrefix}.${workerId}`, exchange, `${bindPattern}.${workerId}`,
                             queue => consumeWithReply(
                                 queue, requestEncoder, responseEncoder, handler, badRequest,
                                 { ...consumeOptions, exclusive: true }, replyOptions

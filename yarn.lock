@@ -63,6 +63,25 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@blargbot/bbtag-runner@workspace:src/bbtag-runner":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/bbtag-runner@workspace:src/bbtag-runner"
+  dependencies:
+    "@blargbot/bbtag-engine": "workspace:^"
+    "@blargbot/config": "workspace:^"
+    "@blargbot/contracts": "workspace:^"
+    "@blargbot/database": "workspace:^"
+    "@blargbot/discord-emote": "workspace:^"
+    "@blargbot/discord-rest-service": "workspace:^"
+    "@blargbot/domain": "workspace:^"
+    "@blargbot/formatting": "workspace:^"
+    "@blargbot/logger": "workspace:^"
+    "@blargbot/util": "workspace:^"
+    "@discordeno/rest": "npm:^22.0.0-beta.2"
+    amqplib: "npm:^2.0.1"
+  languageName: unknown
+  linkType: soft
+
 "@blargbot/bbtag-tests@workspace:test/bbtag":
   version: 0.0.0-use.local
   resolution: "@blargbot/bbtag-tests@workspace:test/bbtag"

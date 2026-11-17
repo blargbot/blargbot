@@ -1,10 +1,10 @@
-import type { ImageRequestData, ImageResponse } from '@blargbot/contracts';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/contracts';
 import { random } from '@blargbot/util';
 import sharp from 'sharp';
 
 import type { GeneratorContext } from '../GeneratorContext.js';
 
-export async function distort(request: ImageRequestData<'distort'>, context: GeneratorContext): Promise<ImageResponse> {
+export async function distort(request: RenderImageRequestData<'distort'>, context: GeneratorContext): Promise<RenderImageResponse> {
     const avatarImg = await sharp(await context.getRemote(request.imageUrl)).toUint8Array();
     return {
         data: await context.gmConvert(avatarImg.data, x => x

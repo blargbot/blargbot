@@ -223,7 +223,7 @@ export class AmqpExchange implements Disposable {
     }
 
     public async send(routingKey: string, message: AmqpMessage, options?: AmqpPublishOptions): Promise<void> {
-        const channel = await this.#channel.getRawChannel();
+        const channel = await this.#channel.getRawChannel(options?.signal);
         await sendMessage(channel, (body, options, cb) => channel.publish(this.name, routingKey, body, options, cb), message, options);
     }
 

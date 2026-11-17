@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import z from 'zod';
 
-import { asBuffer, asUint8Array, bufferToJson, cleanType, jsonToBuffer, takeBytes } from '../util.js';
+import { amqpJsonCodec, asBuffer, asUint8Array, bufferToJson, cleanType, jsonToBuffer, takeBytes } from '../util.js';
 import { AmqpMessage } from './AmqpMessage.js';
 
 const commonHeaders = z.strictObject({
@@ -58,7 +58,7 @@ const metaSchema = z.compile(z.intersection(
     })
 ));
 
-export const DiscordRequest = cleanType(z.compile(z.codec(
+export const DiscordRestRequest = cleanType(z.compile(z.codec(
     AmqpMessage,
     output,
     {
@@ -224,4 +224,11 @@ export const DiscordRequest = cleanType(z.compile(z.codec(
         }
     }
 )));
-export type DiscordRequest = z.infer<typeof DiscordRequest>;
+export type DiscordRestRequest = z.infer<typeof DiscordRestRequest>;
+
+export const DiscordRestResponse = amqpJsonCodec(z.strictObject({
+    status: z.int(),
+    statusText: z.string().optional(),
+    body: z.unknown()
+}));
+export type DiscordRestResponse = z.infer<typeof DiscordRestResponse>;

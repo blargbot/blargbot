@@ -1,8 +1,87 @@
-/* eslint-disable @typescript-eslint/naming-convention */
+import { asBuffer, asUint8Array, bufferToJson, jsonToBuffer } from '@blargbot/util';
 import z from 'zod';
 
-import { asBuffer, asUint8Array, bufferToJson, cleanType, jsonToBuffer, takeBytes } from '../util.js';
+import { amqpJsonCodec, cleanType, takeBytes } from '../util.js';
 import { AmqpMessage } from './AmqpMessage.js';
+
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const RenderImageRequest = amqpJsonCodec(z.discriminatedUnion(
+    'type',
+    [
+        z.strictObject({
+            type: z.literal(['truth', 'clyde', 'clippy', 'delete', 'pccheck', 'sonicsays', 'thesearch']),
+            text: z.string()
+        }),
+        z.strictObject({
+            type: z.literal(['starVsTheForcesOf', 'distort', 'art', 'clint', 'linus']),
+            imageUrl: z.url()
+        }),
+        z.strictObject({
+            type: z.literal('stupid'),
+            imageUrl: z.url().optional(),
+            text: z.string()
+        }),
+        z.strictObject({
+            type: z.literal('pixelate'),
+            imageUrl: z.url(),
+            scale: z.number()
+        }),
+        z.strictObject({
+            type: z.literal('free'),
+            top: z.string(),
+            bottom: z.string().optional()
+        }),
+        z.strictObject({
+            type: z.literal('caption'),
+            imageUrl: z.url(),
+            top: z.string().optional(),
+            bottom: z.string().optional(),
+            font: z.literal([
+                'ARCENA.ttf',
+                'arial.ttf',
+                'animeace.ttf',
+                'AnnieUseYourTelescope.ttf',
+                'comicjens.ttf',
+                'impact.ttf',
+                'SFToontime.ttf',
+                'delius.ttf',
+                'IndieFlower.ttf',
+                'Roboto-Regular.ttf',
+                'Ubuntu-Regular.ttf',
+                'comicsans.ttf',
+                'whitney.ttf'
+            ])
+        }),
+        z.strictObject({
+            type: z.literal('cah'),
+            white: z.string().array(),
+            black: z.string()
+        }),
+        z.strictObject({
+            type: z.literal('emoji'),
+            name: z.string(),
+            size: z.number(),
+            svg: z.boolean()
+        }),
+        z.strictObject({
+            type: z.literal('color'),
+            color: z.string().array().readonly()
+        }),
+        z.strictObject({
+            type: z.literal('shit'),
+            text: z.string(),
+            plural: z.boolean()
+        })
+    ]
+));
+export type RenderImageRequest = z.infer<typeof RenderImageRequest>;
+export type RenderImageRequestData<Type extends RenderImageRequest['type']> = RenderImageRequest extends infer Payload
+    ? Payload extends { type: infer R; }
+    ? Type extends R
+    ? Payload
+    : never
+    : never
+    : never;
 
 const output = z.strictObject({
     fileName: z.string(),
@@ -14,7 +93,8 @@ const metaSchema = z.compile(z.strictObject({
     dataLength: z.number()
 }));
 
-export const ImageResponse = cleanType(z.compile(z.codec(
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const RenderImageResponse = cleanType(z.compile(z.codec(
     AmqpMessage,
     output,
     {
@@ -104,4 +184,4 @@ export const ImageResponse = cleanType(z.compile(z.codec(
         }
     }
 )));
-export type ImageResponse = z.infer<typeof ImageResponse>;
+export type RenderImageResponse = z.infer<typeof RenderImageResponse>;
