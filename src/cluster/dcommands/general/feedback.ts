@@ -1,5 +1,5 @@
 import type { CommandContext } from '@blargbot/cluster';
-import { CommandType, GlobalCommand, guard, SendTypingMiddleware  } from '@blargbot/cluster';
+import { CommandType, GlobalCommand, guard, SendTypingMiddleware } from '@blargbot/cluster';
 import type { FlagResult } from '@blargbot/domain';
 import type { IFormattable } from '@blargbot/formatting';
 import { util } from '@blargbot/formatting';
@@ -167,7 +167,7 @@ export class FeedbackCommand extends GlobalCommand {
         if (record === undefined)
             return cmd.general.unexpectedError;
 
-        const websiteLink = context.util.websiteLink(`feedback/${record}`);
+        const websiteLink = context.config.website.url(`feedback/${record}`);
         await context.send(channelId, {
             embeds: [
                 {

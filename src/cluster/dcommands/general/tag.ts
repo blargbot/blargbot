@@ -22,7 +22,7 @@ export class TagCommand extends GuildCommand {
             name: 'tag',
             aliases: ['t'],
             category: CommandType.GENERAL,
-            description: cmd.description({ subtags: cluster.util.websiteLink('/bbtag'), tos: cluster.util.websiteLink('/bbtag/tos') }),
+            description: cmd.description({ subtags: cluster.config.website.url('/bbtag'), tos: cluster.config.website.url('/bbtag/tos') }),
             definitions: [
                 {
                     parameters: '{tagName} {~args+?}',

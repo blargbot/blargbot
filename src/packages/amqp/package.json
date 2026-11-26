@@ -1,0 +1,15 @@
+{
+    "name": "@blargbot/amqp",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/logger": "workspace:*",
+        "@blargbot/util": "workspace:^",
+        "amqplib": "^2.0.1",
+        "zod": "^4.5.4"
+    }
+}

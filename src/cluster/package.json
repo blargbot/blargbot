@@ -7,15 +7,15 @@
         ".": "./index.js"
     },
     "dependencies": {
+        "@blargbot/amqp": "workspace:^",
         "@blargbot/bbtag-engine": "workspace:^",
         "@blargbot/config": "workspace:^",
-        "@blargbot/contracts": "workspace:^",
         "@blargbot/core": "workspace:^",
         "@blargbot/database": "workspace:^",
         "@blargbot/discord-emote": "workspace:^",
         "@blargbot/domain": "workspace:^",
         "@blargbot/formatting": "workspace:^",
-        "@blargbot/image": "workspace:^",
+        "@blargbot/image-renderer": "workspace:^",
         "@blargbot/logger": "workspace:^",
         "@blargbot/res": "workspace:^",
         "@blargbot/util": "workspace:^",

@@ -1,0 +1,24 @@
+import { createApp } from '@blargbot/app-host';
+import { getImageChannel } from '@blargbot/image-renderer-amqp';
+import { resourceDirectory } from '@blargbot/res';
+
+import { createImageGenerator } from './createImageGenerator.js';
+import { init } from './init.js';
+
+await using app = createApp();
+
+const images = getImageChannel(app.amqp);
+
+const generator = createImageGenerator({
+    fetch,
+    apiToken: app.config.blargbotApi.token,
+    apiUri: app.config.blargbotApi.base,
+    resourceDirectory
+});
+
+await using _service = await init({
+    generator,
+    images
+});
+
+await app.waitForExit();

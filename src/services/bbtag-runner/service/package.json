@@ -1,0 +1,14 @@
+{
+    "name": "@blargbot/bbtag-runner-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/bbtag-runner-amqp": "workspace:^"
+    }
+}

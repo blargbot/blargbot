@@ -3,11 +3,10 @@ import type { FormatEmbedAuthor, SendContent, SendContext } from '@blargbot/core
 import { CrowdinTranslationSource } from '@blargbot/crowdin';
 import type { Database } from '@blargbot/database';
 import type Emote from '@blargbot/discord-emote';
-import type { DiscordChannelTag, DiscordRoleTag, DiscordTagSet, DiscordUserTag, StoredUser } from '@blargbot/domain';
+import type { DiscordChannelTag, DiscordRoleTag, DiscordTagSet, DiscordUserTag, Snowflake, StoredUser } from '@blargbot/domain';
 import type { IFormattable, IFormatter } from '@blargbot/formatting';
 import { format, Formatter, TranslationMiddleware, util } from '@blargbot/formatting';
 import type { Logger } from '@blargbot/logger';
-import type { Snowflake } from 'catflake';
 import * as eris from 'eris';
 import moment from 'moment-timezone';
 
@@ -65,14 +64,6 @@ export class BaseUtilities {
             [this.#translator],
             this.client.formatCompiler
         );
-    }
-
-    public websiteLink(path?: string): string {
-        path = path?.replace(/^[/\\]+/, '');
-        const scheme = this.config.website.secure ? 'https' : 'http';
-        const host = this.config.website.host;
-        const port = this.config.website.port === 80 ? '' : `:${this.config.website.port}`;
-        return `${scheme}://${host}${port}/${path ?? ''}`;
     }
 
     public embedifyAuthor(target: eris.Member | eris.User | eris.Guild | StoredUser, includeId = false): FormatEmbedAuthor<IFormattable<string>> {
@@ -150,8 +141,9 @@ export class BaseUtilities {
 
         if (!guard.checkEmbedSize(content.embeds)) {
             const id = await this.generateDumpPage(content, snowflake.parse(channel.id));
-            const output = this.websiteLink(`dumps/${id}`);
-            content.content = `Oops! I tried to send a message that was too long. If you think this is a bug, please report it!\n\nTo see what I would have said, please visit ${output}`;
+            const output = this.config.website.url(`dumps/${id}`);
+            content.content = 'Oops! I tried to send a message that was too long. If you think this is a bug, please report it!\n\n'
+                + `To see what I would have said, please visit ${output}`;
             if (content.embeds !== undefined)
                 delete content.embeds;
         } else if (content.content !== undefined && !guard.checkMessageSize(content.content)) {
@@ -346,15 +338,15 @@ export class BaseUtilities {
     }
 
     public async generateDumpPage(payload: eris.AdvancedMessageContent, channel: Snowflake): Promise<Snowflake> {
-        const id = snowflake.create();
-        await this.database.dumps.add({
-            id: id,
+        return (await this.client.dumps.createMarkdownDump({
             content: payload.content ?? undefined,
-            embeds: payload.embeds,
-            channelid: channel,
-            expiry: 604800
-        });
-        return id;
+            embeds: payload.embeds?.map(({ timestamp, ...rest }) => ({
+                ...rest,
+                timestamp: typeof timestamp === 'string' ? Temporal.Instant.from(timestamp) : undefined
+            })),
+            channelId: BigInt(channel),
+            duration: Temporal.Duration.from({ days: 7 })
+        })).toString();
     }
 
     public async canDmErrors(userId: string): Promise<boolean> {

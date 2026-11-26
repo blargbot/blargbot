@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
 import type { BBTagContext } from '@blargbot/bbtag-engine';
-import { ChannelType, createTagVariableScopeFactory, DiscordPermissions, PermissionOverwriteType, SubtagProvider, subtags, templates, VariablesProvider } from '@blargbot/bbtag-engine';
-import type { BBTagChannel, DumpChannel } from '@blargbot/contracts';
+import { ChannelType, createTagVariableScopeFactory, DiscordPermissions, SubtagProvider, subtags, templates, VariablesProvider } from '@blargbot/bbtag-engine';
+import type { ApiResult } from '@blargbot/bbtag-engine/subtags';
 import Emote from '@blargbot/discord-emote';
-import type { TagVariableStore } from '@blargbot/domain';
+import type { GuildStore, TagStore, TagVariableStore } from '@blargbot/domain';
+import type { DomainWhitelist } from '@blargbot/domain-whitelist';
 import type { Logger } from '@blargbot/logger';
-import type { AsyncRegexRunner, memoize, type sleep } from '@blargbot/util';
+import type { AsyncRegexRunner, sleep } from '@blargbot/util';
+import { memoize } from '@blargbot/util';
 import type { RestManager } from '@discordeno/rest';
+import Brainfuck from 'brainfuck-node';
 
 import type { BBTagContextMetadata } from './types.js';
 
@@ -34,8 +37,12 @@ export class BBTagService {
     readonly #fetch: typeof fetch;
     readonly #sleep: typeof sleep;
     readonly #dump: DumpChannel;
-    readonly #database: TagVariableStore;
+    readonly #variables: TagVariableStore;
+    readonly #tags: TagStore;
+    readonly #guilds: GuildStore;
     readonly #regex: AsyncRegexRunner;
+    readonly #brainfuck: Brainfuck;
+    readonly #domains: DomainWhitelist;
 
     public constructor(options: BBTagServiceOptions) {
         this.#discord = options.discord;
@@ -45,10 +52,11 @@ export class BBTagService {
         this.#fetch = options.fetch;
         this.#scheduler = options.scheduler;
         this.#dump = options.dump;
-        this.#database = options.database;
+        this.#variables = options.database;
         this.#regex = options.regex;
         const features = this.#createFeatures();
         this.#subtags = new SubtagProvider(Object.values(subtags).map(cls => new cls(features)));
+        this.#brainfuck = new Brainfuck();
     }
 
     #createFeatures(): SubtagFeatures {
@@ -82,30 +90,27 @@ export class BBTagService {
                 });
                 return new URL(response.url);
             },
-            getTag: name => {
-                throw new Error('Function not implemented.');
-            },
+            getTag: callSafe(name => this.#tags.get(name)),
             assertTagCooldown: scope => {
                 throw new Error('Function not implemented.');
             },
             parseInput: (context, input) => {
                 throw new Error('Function not implemented.');
             },
-            getCustomCommand: (guildId, name) => {
-                throw new Error('Function not implemented.');
-            },
+            getCustomCommand: callSafe(async (guildId, name) => {
+                const command = await this.#guilds.getCommand(guildId, name);
+                if (command !== undefined && 'alias' in command)
+                    return 'alias';
+                return command;
+            }),
             getLock: (scope, name) => {
                 throw new Error('Function not implemented.');
             },
             addModLog: options => {
                 throw new Error('Function not implemented.');
             },
-            getPrefix: guildId => {
-                throw new Error('Function not implemented.');
-            },
-            canRequestDomain: domain => {
-                throw new Error('Function not implemented.');
-            },
+            getPrefix: callSafe(guildId => this.#guilds.getSetting(guildId, 'prefix').then(x => x?.[0])),
+            canRequestDomain: domain => Promise.resolve(this.#domains.has(domain)),
             scheduleBBTag: async (context, code, timestamp) => {
                 await this.#scheduler.suspend({
                     guildId: context.root.guildId,
@@ -239,7 +244,8 @@ export class BBTagService {
             listEmojis: discordGet(
                 (d, guildId, roleId) => d.getEmojis(guildId),
                 (x, _, roleId) => (roleId === undefined ? x : x.filter(e => e.roles?.includes(roleId) ?? false))
-                    .map(x => new Emote(x.name!, BigInt(x.id!), x.animated ?? false))
+                    .map(x => fromApiEmote(x))
+                    .filter(x => x instanceof Emote)
             ),
             getBannedUsers: discordGet(
                 (d, guildId) => d.getBans(guildId),
@@ -308,14 +314,11 @@ export class BBTagService {
             ),
             getMessageEditTimestamp: discordGet(
                 (d, channelId, messageId) => d.getMessage(channelId, messageId),
-                m => m.editedTimestamp === null ? null : Temporal.Instant.from(m.editedTimestamp)
+                m => fromApiInstant(m.editedTimestamp)
             ),
             getMessageEmbeds: discordGet(
                 (d, channelId, messageId) => d.getMessage(channelId, messageId),
-                m => m.embeds.map(e => ({
-                    ...e,
-                    timestamp: e.timestamp === undefined ? undefined : Temporal.Instant.from(e.timestamp)
-                }))
+                m => m.embeds.map(fromApiEmbed)
             ),
             getMessageReplyTarget: discordGet(
                 (d, channelId, messageId) => d.getMessage(channelId, messageId),
@@ -368,20 +371,28 @@ export class BBTagService {
             streamReactions: (messageIds, timeoutMs) => {
                 throw new Error('Function not implemented.');
             },
-            executeWebhook: (webhookId, webhookToken, payload) => {
-                throw new Error('Function not implemented.');
+            executeWebhook: async (webhookId, webhookToken, payload) => {
+                try {
+                    await this.#discord.executeWebhook(webhookId, webhookToken, {
+                        ...payload,
+                        embeds: payload.embeds?.map(toApiEmbed)
+                    });
+                    return apiSuccess;
+                } catch (err) {
+                    return toApiError(err);
+                }
             },
-            executeBrainfuck: (code, input) => {
-                throw new Error('Function not implemented.');
-            },
-            compileRegex: (pattern, flags) => {
+            executeBrainfuck: wrapPromise((code, input) => {
+                return this.#brainfuck.execute(code, input).output;
+            }),
+            compileRegex: wrapPromise((pattern, flags) => {
                 if (pattern.length > 2000)
-                    return Promise.resolve({ success: false, cause: 'tooLong' });
+                    return { success: false, cause: 'tooLong' };
 
                 try {
                     const regex = new RegExp(pattern, flags);
 
-                    return Promise.resolve({
+                    return {
                         success: true,
                         regex: {
                             match: async text => [...await this.#regex.match(regex, text) ?? []],
@@ -389,11 +400,11 @@ export class BBTagService {
                             split: text => this.#regex.split(regex, text),
                             test: text => this.#regex.test(regex, text)
                         }
-                    });
+                    };
                 } catch {
-                    return Promise.resolve({ success: false, cause: 'invalid' });
+                    return { success: false, cause: 'invalid' };
                 }
-            },
+            }),
             addMemberRoles: options => {
                 throw new Error('Function not implemented.');
             },
@@ -533,8 +544,8 @@ export class BBTagService {
         return new VariablesProvider(
             createTagVariableScopeFactory(
                 {
-                    get: (scope, name) => this.#database.get(name, scope),
-                    upsert: (scope, entries) => this.#database.upsert(entries, scope)
+                    get: (scope, name) => this.#variables.get(name, scope),
+                    upsert: (scope, entries) => this.#variables.upsert(entries, scope)
                 },
                 [
                     {
@@ -625,4 +636,94 @@ function snowflakeToTimestamp(snowflake: string): Temporal.Instant {
         (BigInt(snowflake) >> 22n) * 1_000_000n
         + discordEpoch.epochNanoseconds
     );
+}
+
+function wrapPromise<This, Args extends unknown[], Result>(fn: (this: This, ...args: Args) => Result): (this: This, ...args: Args) => Promise<Result> {
+    return function (...args) {
+        try {
+            return Promise.resolve(fn.apply(this, args));
+        } catch (error) {
+            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            return Promise.reject(error);
+        }
+    };
+}
+
+type ToApiEmbed<T> = { [P in keyof T]: P extends 'timestamp' ? [T[P]] extends [Temporal.Instant | infer R] ? R | string : T[P] : T[P] };
+function toApiEmbed<T>(embed: T): ToApiEmbed<T>;
+function toApiEmbed<T>(embed: T): T {
+    if (typeof embed !== 'object' || embed === null || !('timestamp' in embed) || !(embed.timestamp instanceof Temporal.Instant))
+        return { ...embed };
+
+    return {
+        ...embed,
+        timestamp: embed.timestamp.toString()
+    };
+}
+
+type FromApiEmbed<T> = { [P in keyof T]: P extends 'timestamp' ? [T[P]] extends [string | infer R] ? R | Temporal.Instant : T[P] : T[P] };
+function fromApiEmbed<T>(embed: T): FromApiEmbed<T>;
+function fromApiEmbed<T>(embed: T): T {
+    if (typeof embed !== 'object' || embed === null || !('timestamp' in embed) || typeof embed.timestamp !== 'string')
+        return { ...embed };
+
+    return {
+        ...embed,
+        timestamp: Temporal.Instant.from(embed.timestamp)
+    };
+}
+
+function toApiInstant<T>(value: T): [T] extends [Temporal.Instant | infer R] ? R | string : T;
+function toApiInstant<T>(value: T): T | string {
+    return value instanceof Temporal.Instant ? value.toString() : value;
+}
+
+function fromApiInstant<T>(value: T): [T] extends [string | infer R] ? R | Temporal.Instant : T;
+function fromApiInstant<T>(value: T): T | Temporal.Instant {
+    return typeof value === 'string' ? Temporal.Instant.from(value) : value;
+}
+
+type ApiEmote = {
+    name: string;
+}
+function fromApiEmote<T>(emote: T): [T] extends [ApiEmote | infer R] ? R | Emote : T
+function fromApiEmote<T>(emote: T): T | Emote {
+    if (typeof emote !== 'object' || emote === null)
+        return emote;
+
+    if (!('name' in emote) || typeof emote.name !== 'string')
+        return emote;
+
+    if (!('id' in emote) || typeof emote.id !== 'string' || !/^\d+$/.test(emote.id))
+        return new Emote(emote.name);
+
+    if (!('animated' in emote) || typeof emote.animated !== 'boolean')
+        return new Emote(emote.name, BigInt(emote.id));
+
+    return new Emote(emote.name, BigInt(emote.id), emote.animated);
+}
+
+const apiError = Object.freeze({ success: false, reason: undefined }) satisfies ApiResult;
+const apiSuccess = Object.freeze({ success: true }) satisfies ApiResult;
+function toApiError(error: unknown): Extract<ApiResult, { success: false; }>;
+function toApiError<T extends object>(error: unknown, extra: T): Extract<ApiResult<null, Exclude<T, keyof typeof apiError>>, { success: false; }>;
+function toApiError<T extends object>(error: unknown, extra?: T): Extract<ApiResult, { success: false; }> {
+    return {
+        ...extra,
+        success: false,
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        reason: error instanceof Error ? error.message : error === undefined || error === null ? undefined : String(error)
+    };
+}
+
+function callSafe<Args extends readonly unknown[], Ok>(fn: (...args: Args) => Awaitable<Ok>, onError?: (err: unknown, ...args: Args) => Awaitable<undefined>): (...args: Args) => Promise<Ok | undefined>
+function callSafe<Args extends readonly unknown[], Ok, Err>(fn: (...args: Args) => Awaitable<Ok>, onError: (err: unknown, ...args: Args) => Awaitable<Err>): (...args: Args) => Promise<Ok | Err>
+function callSafe<Args extends readonly unknown[], Ok>(fn: (...args: Args) => Awaitable<Ok>, onError: (err: unknown, ...args: Args) => Awaitable<unknown> = () => undefined): (...args: Args) => Promise<unknown> {
+    return async (...args) => {
+        try {
+            return await fn(...args);
+        } catch (err) {
+            return await onError(err, ...args);
+        }
+    };
 }

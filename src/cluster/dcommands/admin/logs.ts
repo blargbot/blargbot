@@ -96,8 +96,8 @@ export class LogsCommand extends GuildCommand {
         if (!Array.isArray(logs)) {
             return {
                 content: slow
-                    ? cmd.default.generated.link.slow({ link: context.util.websiteLink(`logs/${logs.keycode}`), user: context.author })
-                    : cmd.default.generated.link.quick({ link: context.util.websiteLink(`logs/${logs.keycode}`) }),
+                    ? cmd.default.generated.link.slow({ link: context.config.website.url(`logs/${logs.keycode}`), user: context.author })
+                    : cmd.default.generated.link.quick({ link: context.config.website.url(`logs/${logs.keycode}`) }),
                 allowedMentions: { users: [context.author.id] }
             };
         }

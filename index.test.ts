@@ -15,6 +15,9 @@ const results = run({
     coverageIncludeGlobs: [
         `${import.meta.dirname}/src/**/*.js`
     ],
+    coverageExcludeGlobs: [
+        `${import.meta.dirname}/**/*.test.js`
+    ],
     lineCoverage: 90,
     branchCoverage: 90,
     functionCoverage: 90

@@ -1,8 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
 
-import type { ProcessMessage, ProcessMessageContext, ProcessMessageHandler } from '@blargbot/core';
+import type { ProcessMessage, ProcessMessageContext, ProcessMessageHandler, Snowflake } from '@blargbot/core';
 import { snowflake } from '@blargbot/core';
-import type { Snowflake } from 'catflake';
 import EventEmitter from 'eventemitter3';
 
 export class IPCMessageEmitter {

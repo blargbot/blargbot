@@ -1,0 +1,15 @@
+{
+    "name": "@blargbot/discord-rest",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/amqp": "workspace:^",
+        "@blargbot/discord-rest-amqp": "workspace:^",
+        "@discordeno/rest": "^22.0.0-beta.2",
+        "@discordeno/types": "^22.0.0-beta.2"
+    }
+}

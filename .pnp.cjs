@@ -23,10 +23,6 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:definitions/brainfuck-node"\
     },\
     {\
-      "name": "@types/catflake",\
-      "reference": "workspace:definitions/catflake"\
-    },\
-    {\
       "name": "@types/eris",\
       "reference": "workspace:definitions/eris"\
     },\
@@ -47,24 +43,12 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/bbtag-engine"\
     },\
     {\
-      "name": "@blargbot/bbtag-runner",\
+      "name": "@blargbot/_bbtag-runner",\
       "reference": "workspace:src/bbtag-runner"\
     },\
     {\
       "name": "@blargbot/cluster",\
       "reference": "workspace:src/cluster"\
-    },\
-    {\
-      "name": "@blargbot/colors",\
-      "reference": "workspace:src/colors"\
-    },\
-    {\
-      "name": "@blargbot/config",\
-      "reference": "workspace:src/config"\
-    },\
-    {\
-      "name": "@blargbot/contracts",\
-      "reference": "workspace:src/contracts"\
     },\
     {\
       "name": "@blargbot/core",\
@@ -79,52 +63,176 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/database"\
     },\
     {\
-      "name": "@blargbot/discord-emote",\
-      "reference": "workspace:src/discord-emote"\
-    },\
-    {\
-      "name": "@blargbot/discord-gateway-orchestrator",\
-      "reference": "workspace:src/discord-gateway-orchestrator"\
-    },\
-    {\
-      "name": "@blargbot/discord-gateway-relay",\
-      "reference": "workspace:src/discord-gateway-relay"\
-    },\
-    {\
-      "name": "@blargbot/discord-gateway-worker",\
-      "reference": "workspace:src/discord-gateway-worker"\
-    },\
-    {\
-      "name": "@blargbot/discord-rest-service",\
-      "reference": "workspace:src/discord-rest-service"\
-    },\
-    {\
       "name": "@blargbot/domain",\
       "reference": "workspace:src/domain"\
-    },\
-    {\
-      "name": "@blargbot/formatting",\
-      "reference": "workspace:src/formatting"\
-    },\
-    {\
-      "name": "@blargbot/image",\
-      "reference": "workspace:src/image"\
-    },\
-    {\
-      "name": "@blargbot/logger",\
-      "reference": "workspace:src/logger"\
     },\
     {\
       "name": "@blargbot/master",\
       "reference": "workspace:src/master"\
     },\
     {\
+      "name": "@blargbot/amqp",\
+      "reference": "workspace:src/packages/amqp"\
+    },\
+    {\
+      "name": "@blargbot/app-host",\
+      "reference": "workspace:src/packages/app-host"\
+    },\
+    {\
+      "name": "@blargbot/colors",\
+      "reference": "workspace:src/packages/colors"\
+    },\
+    {\
+      "name": "@blargbot/config",\
+      "reference": "workspace:src/packages/config"\
+    },\
+    {\
+      "name": "@blargbot/discord-emote",\
+      "reference": "workspace:src/packages/discord-emote"\
+    },\
+    {\
+      "name": "@blargbot/formatting",\
+      "reference": "workspace:src/packages/formatting"\
+    },\
+    {\
+      "name": "@blargbot/logger",\
+      "reference": "workspace:src/packages/logger"\
+    },\
+    {\
       "name": "@blargbot/res",\
-      "reference": "workspace:src/res"\
+      "reference": "workspace:src/packages/res"\
     },\
     {\
       "name": "@blargbot/util",\
-      "reference": "workspace:src/util"\
+      "reference": "workspace:src/packages/util"\
+    },\
+    {\
+      "name": "@blargbot/bbtag-runner-amqp",\
+      "reference": "workspace:src/services/bbtag-runner/amqp"\
+    },\
+    {\
+      "name": "@blargbot/bbtag-runner",\
+      "reference": "workspace:src/services/bbtag-runner/client"\
+    },\
+    {\
+      "name": "@blargbot/bbtag-runner-service",\
+      "reference": "workspace:src/services/bbtag-runner/service"\
+    },\
+    {\
+      "name": "@blargbot/discord-gateway-amqp",\
+      "reference": "workspace:src/services/discord-gateway/amqp"\
+    },\
+    {\
+      "name": "@blargbot/discord-gateway",\
+      "reference": "workspace:src/services/discord-gateway/client"\
+    },\
+    {\
+      "name": "@blargbot/discord-gateway-orchestrator",\
+      "reference": "workspace:src/services/discord-gateway/orchestrator"\
+    },\
+    {\
+      "name": "@blargbot/discord-gateway-relay",\
+      "reference": "workspace:src/services/discord-gateway/relay"\
+    },\
+    {\
+      "name": "@blargbot/discord-gateway-worker",\
+      "reference": "workspace:src/services/discord-gateway/worker"\
+    },\
+    {\
+      "name": "@blargbot/discord-interaction-stream-amqp",\
+      "reference": "workspace:src/services/discord-interaction-stream/amqp"\
+    },\
+    {\
+      "name": "@blargbot/discord-interaction-stream",\
+      "reference": "workspace:src/services/discord-interaction-stream/client"\
+    },\
+    {\
+      "name": "@blargbot/discord-interaction-stream-service",\
+      "reference": "workspace:src/services/discord-interaction-stream/service"\
+    },\
+    {\
+      "name": "@blargbot/discord-message-stream-amqp",\
+      "reference": "workspace:src/services/discord-message-stream/amqp"\
+    },\
+    {\
+      "name": "@blargbot/discord-message-stream",\
+      "reference": "workspace:src/services/discord-message-stream/client"\
+    },\
+    {\
+      "name": "@blargbot/discord-message-stream-service",\
+      "reference": "workspace:src/services/discord-message-stream/service"\
+    },\
+    {\
+      "name": "@blargbot/discord-reaction-stream-amqp",\
+      "reference": "workspace:src/services/discord-reaction-stream/amqp"\
+    },\
+    {\
+      "name": "@blargbot/discord-reaction-stream",\
+      "reference": "workspace:src/services/discord-reaction-stream/client"\
+    },\
+    {\
+      "name": "@blargbot/discord-reaction-stream-service",\
+      "reference": "workspace:src/services/discord-reaction-stream/service"\
+    },\
+    {\
+      "name": "@blargbot/discord-rest-amqp",\
+      "reference": "workspace:src/services/discord-rest/amqp"\
+    },\
+    {\
+      "name": "@blargbot/discord-rest",\
+      "reference": "workspace:src/services/discord-rest/client"\
+    },\
+    {\
+      "name": "@blargbot/discord-rest-service",\
+      "reference": "workspace:src/services/discord-rest/service"\
+    },\
+    {\
+      "name": "@blargbot/domain-whitelist-amqp",\
+      "reference": "workspace:src/services/domain-whitelist/amqp"\
+    },\
+    {\
+      "name": "@blargbot/domain-whitelist",\
+      "reference": "workspace:src/services/domain-whitelist/client"\
+    },\
+    {\
+      "name": "@blargbot/domain-whitelist-service",\
+      "reference": "workspace:src/services/domain-whitelist/service"\
+    },\
+    {\
+      "name": "@blargbot/image-renderer-amqp",\
+      "reference": "workspace:src/services/image-renderer/amqp"\
+    },\
+    {\
+      "name": "@blargbot/image-renderer",\
+      "reference": "workspace:src/services/image-renderer/client"\
+    },\
+    {\
+      "name": "@blargbot/image-renderer-service",\
+      "reference": "workspace:src/services/image-renderer/service"\
+    },\
+    {\
+      "name": "@blargbot/markdown-dump-amqp",\
+      "reference": "workspace:src/services/markdown-dump/amqp"\
+    },\
+    {\
+      "name": "@blargbot/markdown-dump",\
+      "reference": "workspace:src/services/markdown-dump/client"\
+    },\
+    {\
+      "name": "@blargbot/markdown-dump-service",\
+      "reference": "workspace:src/services/markdown-dump/service"\
+    },\
+    {\
+      "name": "@blargbot/_template-amqp",\
+      "reference": "workspace:src/services/template/amqp"\
+    },\
+    {\
+      "name": "@blargbot/_template",\
+      "reference": "workspace:src/services/template/client"\
+    },\
+    {\
+      "name": "@blargbot/_template-service",\
+      "reference": "workspace:src/services/template/service"\
     },\
     {\
       "name": "@blargbot/bbtag-tests",\
@@ -151,36 +259,63 @@ const RAW_RUNTIME_STATE =
   "ignorePatternData": "(^(?:\\\\.yarn\\\\/sdks(?:\\\\/(?!\\\\.{1,2}(?:\\\\/|$))(?:(?:(?!(?:^|\\\\/)\\\\.{1,2}(?:\\\\/|$)).)*?)|$))$)",\
   "pnpZipBackend": "libzip",\
   "fallbackExclusionList": [\
+    ["@blargbot/_bbtag-runner", ["workspace:src/bbtag-runner"]],\
+    ["@blargbot/_template", ["workspace:src/services/template/client"]],\
+    ["@blargbot/_template-amqp", ["workspace:src/services/template/amqp"]],\
+    ["@blargbot/_template-service", ["workspace:src/services/template/service"]],\
+    ["@blargbot/amqp", ["workspace:src/packages/amqp"]],\
     ["@blargbot/api", ["workspace:src/api"]],\
+    ["@blargbot/app-host", ["workspace:src/packages/app-host"]],\
     ["@blargbot/bbtag-engine", ["workspace:src/bbtag-engine"]],\
-    ["@blargbot/bbtag-runner", ["workspace:src/bbtag-runner"]],\
+    ["@blargbot/bbtag-runner", ["workspace:src/services/bbtag-runner/client"]],\
+    ["@blargbot/bbtag-runner-amqp", ["workspace:src/services/bbtag-runner/amqp"]],\
+    ["@blargbot/bbtag-runner-service", ["workspace:src/services/bbtag-runner/service"]],\
     ["@blargbot/bbtag-tests", ["workspace:test/bbtag"]],\
     ["@blargbot/cluster", ["workspace:src/cluster"]],\
     ["@blargbot/cluster-tests", ["workspace:test/cluster"]],\
-    ["@blargbot/colors", ["workspace:src/colors"]],\
-    ["@blargbot/config", ["workspace:src/config"]],\
-    ["@blargbot/contracts", ["workspace:src/contracts"]],\
+    ["@blargbot/colors", ["workspace:src/packages/colors"]],\
+    ["@blargbot/config", ["workspace:src/packages/config"]],\
     ["@blargbot/core", ["workspace:src/core"]],\
     ["@blargbot/core-tests", ["workspace:test/core"]],\
     ["@blargbot/crowdin", ["workspace:src/crowdin"]],\
     ["@blargbot/database", ["workspace:src/database"]],\
     ["@blargbot/database-tests", ["workspace:test/database"]],\
-    ["@blargbot/discord-emote", ["workspace:src/discord-emote"]],\
-    ["@blargbot/discord-gateway-orchestrator", ["workspace:src/discord-gateway-orchestrator"]],\
-    ["@blargbot/discord-gateway-relay", ["workspace:src/discord-gateway-relay"]],\
-    ["@blargbot/discord-gateway-worker", ["workspace:src/discord-gateway-worker"]],\
-    ["@blargbot/discord-rest-service", ["workspace:src/discord-rest-service"]],\
+    ["@blargbot/discord-emote", ["workspace:src/packages/discord-emote"]],\
+    ["@blargbot/discord-gateway", ["workspace:src/services/discord-gateway/client"]],\
+    ["@blargbot/discord-gateway-amqp", ["workspace:src/services/discord-gateway/amqp"]],\
+    ["@blargbot/discord-gateway-orchestrator", ["workspace:src/services/discord-gateway/orchestrator"]],\
+    ["@blargbot/discord-gateway-relay", ["workspace:src/services/discord-gateway/relay"]],\
+    ["@blargbot/discord-gateway-worker", ["workspace:src/services/discord-gateway/worker"]],\
+    ["@blargbot/discord-interaction-stream", ["workspace:src/services/discord-interaction-stream/client"]],\
+    ["@blargbot/discord-interaction-stream-amqp", ["workspace:src/services/discord-interaction-stream/amqp"]],\
+    ["@blargbot/discord-interaction-stream-service", ["workspace:src/services/discord-interaction-stream/service"]],\
+    ["@blargbot/discord-message-stream", ["workspace:src/services/discord-message-stream/client"]],\
+    ["@blargbot/discord-message-stream-amqp", ["workspace:src/services/discord-message-stream/amqp"]],\
+    ["@blargbot/discord-message-stream-service", ["workspace:src/services/discord-message-stream/service"]],\
+    ["@blargbot/discord-reaction-stream", ["workspace:src/services/discord-reaction-stream/client"]],\
+    ["@blargbot/discord-reaction-stream-amqp", ["workspace:src/services/discord-reaction-stream/amqp"]],\
+    ["@blargbot/discord-reaction-stream-service", ["workspace:src/services/discord-reaction-stream/service"]],\
+    ["@blargbot/discord-rest", ["workspace:src/services/discord-rest/client"]],\
+    ["@blargbot/discord-rest-amqp", ["workspace:src/services/discord-rest/amqp"]],\
+    ["@blargbot/discord-rest-service", ["workspace:src/services/discord-rest/service"]],\
     ["@blargbot/domain", ["workspace:src/domain"]],\
-    ["@blargbot/formatting", ["workspace:src/formatting"]],\
-    ["@blargbot/image", ["workspace:src/image"]],\
-    ["@blargbot/logger", ["workspace:src/logger"]],\
+    ["@blargbot/domain-whitelist", ["workspace:src/services/domain-whitelist/client"]],\
+    ["@blargbot/domain-whitelist-amqp", ["workspace:src/services/domain-whitelist/amqp"]],\
+    ["@blargbot/domain-whitelist-service", ["workspace:src/services/domain-whitelist/service"]],\
+    ["@blargbot/formatting", ["workspace:src/packages/formatting"]],\
+    ["@blargbot/image-renderer", ["workspace:src/services/image-renderer/client"]],\
+    ["@blargbot/image-renderer-amqp", ["workspace:src/services/image-renderer/amqp"]],\
+    ["@blargbot/image-renderer-service", ["workspace:src/services/image-renderer/service"]],\
+    ["@blargbot/logger", ["workspace:src/packages/logger"]],\
+    ["@blargbot/markdown-dump", ["workspace:src/services/markdown-dump/client"]],\
+    ["@blargbot/markdown-dump-amqp", ["workspace:src/services/markdown-dump/amqp"]],\
+    ["@blargbot/markdown-dump-service", ["workspace:src/services/markdown-dump/service"]],\
     ["@blargbot/master", ["workspace:src/master"]],\
-    ["@blargbot/res", ["workspace:src/res"]],\
+    ["@blargbot/res", ["workspace:src/packages/res"]],\
     ["@blargbot/test-util", ["workspace:test/testUtil"]],\
-    ["@blargbot/util", ["workspace:src/util"]],\
+    ["@blargbot/util", ["workspace:src/packages/util"]],\
     ["@types/blargbot-image-api", ["workspace:definitions/blargbot-image-api"]],\
     ["@types/brainfuck-node", ["workspace:definitions/brainfuck-node"]],\
-    ["@types/catflake", ["workspace:definitions/catflake"]],\
     ["@types/eris", ["workspace:definitions/eris"]],\
     ["@types/rethinkdb", ["workspace:definitions/rethinkdb"]],\
     ["@types/wolken", ["workspace:definitions/wolken"]],\
@@ -222,6 +357,76 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@blargbot/_bbtag-runner", [\
+      ["workspace:src/bbtag-runner", {\
+        "packageLocation": "./src/bbtag-runner/",\
+        "packageDependencies": [\
+          ["@blargbot/_bbtag-runner", "workspace:src/bbtag-runner"],\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
+          ["@blargbot/database", "workspace:src/database"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
+          ["@blargbot/discord-rest-service", "workspace:src/services/discord-rest/service"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/domain-whitelist", "workspace:src/services/domain-whitelist/client"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/rest", "npm:22.0.0-beta.2"],\
+          ["@types/brainfuck-node", "workspace:definitions/brainfuck-node"],\
+          ["amqplib", "npm:2.0.1"],\
+          ["brainfuck-node", "npm:1.0.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/_template", [\
+      ["workspace:src/services/template/client", {\
+        "packageLocation": "./src/services/template/client/",\
+        "packageDependencies": [\
+          ["@blargbot/_template", "workspace:src/services/template/client"],\
+          ["@blargbot/_template-amqp", "workspace:src/services/template/amqp"],\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/_template-amqp", [\
+      ["workspace:src/services/template/amqp", {\
+        "packageLocation": "./src/services/template/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/_template-amqp", "workspace:src/services/template/amqp"],\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/_template-service", [\
+      ["workspace:src/services/template/service", {\
+        "packageLocation": "./src/services/template/service/",\
+        "packageDependencies": [\
+          ["@blargbot/_template-amqp", "workspace:src/services/template/amqp"],\
+          ["@blargbot/_template-service", "workspace:src/services/template/service"],\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/amqp", [\
+      ["workspace:src/packages/amqp", {\
+        "packageLocation": "./src/packages/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["amqplib", "npm:2.0.1"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
     ["@blargbot/api", [\
       ["workspace:src/api", {\
         "packageLocation": "./src/api/",\
@@ -229,12 +434,12 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/api", "workspace:src/api"],\
           ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
           ["@blargbot/cluster", "workspace:src/cluster"],\
-          ["@blargbot/config", "workspace:src/config"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/express", "npm:4.17.14"],\
           ["@types/express-serve-static-core", "npm:4.17.31"],\
           ["@types/jsonwebtoken", "npm:8.5.9"],\
@@ -250,17 +455,31 @@ const RAW_RUNTIME_STATE =
         "linkType": "SOFT"\
       }]\
     ]],\
+    ["@blargbot/app-host", [\
+      ["workspace:src/packages/app-host", {\
+        "packageLocation": "./src/packages/app-host/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["why-is-node-running", "npm:3.2.3"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
     ["@blargbot/bbtag-engine", [\
       ["workspace:src/bbtag-engine", {\
         "packageLocation": "./src/bbtag-engine/",\
         "packageDependencies": [\
           ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
-          ["@blargbot/colors", "workspace:src/colors"],\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
+          ["@blargbot/colors", "workspace:src/packages/colors"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/color", "npm:3.0.3"],\
           ["@types/rwlock", "npm:5.0.3"],\
           ["@types/unorm", "npm:1.3.28"],\
@@ -276,22 +495,34 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@blargbot/bbtag-runner", [\
-      ["workspace:src/bbtag-runner", {\
-        "packageLocation": "./src/bbtag-runner/",\
+      ["workspace:src/services/bbtag-runner/client", {\
+        "packageLocation": "./src/services/bbtag-runner/client/",\
         "packageDependencies": [\
-          ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
-          ["@blargbot/bbtag-runner", "workspace:src/bbtag-runner"],\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/database", "workspace:src/database"],\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
-          ["@blargbot/discord-rest-service", "workspace:src/discord-rest-service"],\
-          ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
-          ["@discordeno/rest", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"]\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/bbtag-runner", "workspace:src/services/bbtag-runner/client"],\
+          ["@blargbot/bbtag-runner-amqp", "workspace:src/services/bbtag-runner/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/bbtag-runner-amqp", [\
+      ["workspace:src/services/bbtag-runner/amqp", {\
+        "packageLocation": "./src/services/bbtag-runner/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/bbtag-runner-amqp", "workspace:src/services/bbtag-runner/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/bbtag-runner-service", [\
+      ["workspace:src/services/bbtag-runner/service", {\
+        "packageLocation": "./src/services/bbtag-runner/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/bbtag-runner-amqp", "workspace:src/services/bbtag-runner/amqp"],\
+          ["@blargbot/bbtag-runner-service", "workspace:src/services/bbtag-runner/service"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -302,14 +533,15 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
           ["@blargbot/bbtag-tests", "workspace:test/bbtag"],\
-          ["@blargbot/config", "workspace:src/config"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
           ["@blargbot/test-util", "workspace:test/testUtil"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@types/brainfuck-node", "workspace:definitions/brainfuck-node"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["brainfuck-node", "npm:1.0.2"],\
           ["discord-api-types", "npm:0.37.20"],\
@@ -323,19 +555,19 @@ const RAW_RUNTIME_STATE =
       ["workspace:src/cluster", {\
         "packageLocation": "./src/cluster/",\
         "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
           ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
           ["@blargbot/cluster", "workspace:src/cluster"],\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/database", "workspace:src/database"],\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/image", "workspace:src/image"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/res", "workspace:src/res"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/image-renderer", "workspace:src/services/image-renderer/client"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/res", "workspace:src/packages/res"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@hunteroi/versioning", "npm:1.3.2"],\
           ["@types/brainfuck-node", "workspace:definitions/brainfuck-node"],\
           ["@types/eris", "workspace:definitions/eris"],\
@@ -366,7 +598,7 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/cluster-tests", "workspace:test/cluster"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["@blargbot/test-util", "workspace:test/testUtil"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["eris", "patch:eris@npm%3A0.17.1#./.yarn/patches/eris-npm-0.17.1-58a0f6abb5.patch::version=0.17.1&hash=96e2fe&locator=blargbot%40workspace%3A."],\
@@ -376,32 +608,19 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@blargbot/colors", [\
-      ["workspace:src/colors", {\
-        "packageLocation": "./src/colors/",\
+      ["workspace:src/packages/colors", {\
+        "packageLocation": "./src/packages/colors/",\
         "packageDependencies": [\
-          ["@blargbot/colors", "workspace:src/colors"]\
+          ["@blargbot/colors", "workspace:src/packages/colors"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/config", [\
-      ["workspace:src/config", {\
-        "packageLocation": "./src/config/",\
+      ["workspace:src/packages/config", {\
+        "packageLocation": "./src/packages/config/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"]\
-        ],\
-        "linkType": "SOFT"\
-      }]\
-    ]],\
-    ["@blargbot/contracts", [\
-      ["workspace:src/contracts", {\
-        "packageLocation": "./src/contracts/",\
-        "packageDependencies": [\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
-          ["@discordeno/types", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["zod", "npm:4.6.5"]\
         ],\
         "linkType": "SOFT"\
@@ -411,26 +630,25 @@ const RAW_RUNTIME_STATE =
       ["workspace:src/core", {\
         "packageLocation": "./src/core/",\
         "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
           ["@blargbot/bbtag-engine", "workspace:src/bbtag-engine"],\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/crowdin", "workspace:src/crowdin"],\
           ["@blargbot/database", "workspace:src/database"],\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/res", "workspace:src/res"],\
-          ["@blargbot/util", "workspace:src/util"],\
-          ["@types/catflake", "workspace:definitions/catflake"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/markdown-dump", "workspace:src/services/markdown-dump/client"],\
+          ["@blargbot/res", "workspace:src/packages/res"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/color", "npm:3.0.3"],\
           ["@types/cron", "npm:2.0.0"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["@types/safe-regex", "npm:1.1.4"],\
           ["@types/unorm", "npm:1.3.28"],\
           ["airtable", "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch::version=0.12.2&hash=535749"],\
-          ["catflake", "npm:1.0.0"],\
           ["color", "npm:5.0.3"],\
           ["cron", "npm:2.1.0"],\
           ["eris", "patch:eris@npm%3A0.17.1#./.yarn/patches/eris-npm-0.17.1-58a0f6abb5.patch::version=0.17.1&hash=96e2fe&locator=blargbot%40workspace%3A."],\
@@ -453,7 +671,7 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/core-tests", "workspace:test/core"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["@blargbot/test-util", "workspace:test/testUtil"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["eris", "patch:eris@npm%3A0.17.1#./.yarn/patches/eris-npm-0.17.1-58a0f6abb5.patch::version=0.17.1&hash=96e2fe&locator=blargbot%40workspace%3A."]\
@@ -466,7 +684,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./src/crowdin/",\
         "packageDependencies": [\
           ["@blargbot/crowdin", "workspace:src/crowdin"],\
-          ["@blargbot/formatting", "workspace:src/formatting"]\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -475,19 +693,17 @@ const RAW_RUNTIME_STATE =
       ["workspace:src/database", {\
         "packageLocation": "./src/database/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/database", "workspace:src/database"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
-          ["@types/catflake", "workspace:definitions/catflake"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/pg", "npm:8.6.5"],\
           ["@types/rethinkdb", "workspace:definitions/rethinkdb"],\
           ["@types/sequelize", "npm:4.28.14"],\
           ["airtable", "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch::version=0.12.2&hash=535749"],\
           ["cassandra-driver", "npm:4.6.4"],\
-          ["catflake", "npm:1.0.0"],\
           ["moment-timezone", "npm:0.6.4"],\
           ["pg", "virtual:856d594ef58e3ff5ddd3d480c84f517a2b37719cc82ea2e4c1df0be5f76a9b525389c170d2c5e2be74c4b863231c45eb9094936473db96bd4b8e5e940ae574b6#npm:8.8.0"],\
           ["pg-hstore", "npm:2.3.4"],\
@@ -505,11 +721,10 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/database", "workspace:src/database"],\
           ["@blargbot/database-tests", "workspace:test/database"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
           ["@blargbot/test-util", "workspace:test/testUtil"],\
           ["airtable", "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch::version=0.12.2&hash=535749"],\
           ["cassandra-driver", "npm:4.6.4"],\
-          ["catflake", "npm:1.0.0"],\
           ["pg", "virtual:856d594ef58e3ff5ddd3d480c84f517a2b37719cc82ea2e4c1df0be5f76a9b525389c170d2c5e2be74c4b863231c45eb9094936473db96bd4b8e5e940ae574b6#npm:8.8.0"],\
           ["rethinkdb", "npm:2.4.2"],\
           ["sequelize", "virtual:8d54d45c5fbacbc5fbdef49d043be53f31b1d78235ae02008a9651ad6148906489cc37763776c18e118438102082b14a4a6f8a74e56919826aa06aef5a2f5328#npm:6.25.8"]\
@@ -518,76 +733,226 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@blargbot/discord-emote", [\
-      ["workspace:src/discord-emote", {\
-        "packageLocation": "./src/discord-emote/",\
+      ["workspace:src/packages/discord-emote", {\
+        "packageLocation": "./src/packages/discord-emote/",\
         "packageDependencies": [\
-          ["@blargbot/discord-emote", "workspace:src/discord-emote"]\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-gateway", [\
+      ["workspace:src/services/discord-gateway/client", {\
+        "packageLocation": "./src/services/discord-gateway/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-gateway-amqp", [\
+      ["workspace:src/services/discord-gateway/amqp", {\
+        "packageLocation": "./src/services/discord-gateway/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/types", "npm:22.0.0-beta.2"],\
+          ["zod", "npm:4.6.5"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/discord-gateway-orchestrator", [\
-      ["workspace:src/discord-gateway-orchestrator", {\
-        "packageLocation": "./src/discord-gateway-orchestrator/",\
+      ["workspace:src/services/discord-gateway/orchestrator", {\
+        "packageLocation": "./src/services/discord-gateway/orchestrator/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/discord-gateway-orchestrator", "workspace:src/discord-gateway-orchestrator"],\
-          ["@blargbot/discord-rest-service", "workspace:src/discord-rest-service"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"],\
+          ["@blargbot/discord-gateway-orchestrator", "workspace:src/services/discord-gateway/orchestrator"],\
+          ["@blargbot/discord-rest", "workspace:src/services/discord-rest/client"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@discordeno/gateway", "npm:22.0.0-beta.2"],\
           ["@discordeno/rest", "npm:22.0.0-beta.2"],\
           ["@discordeno/types", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"]\
+          ["@discordeno/utils", "npm:22.0.0-beta.2"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/discord-gateway-relay", [\
-      ["workspace:src/discord-gateway-relay", {\
-        "packageLocation": "./src/discord-gateway-relay/",\
+      ["workspace:src/services/discord-gateway/relay", {\
+        "packageLocation": "./src/services/discord-gateway/relay/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/discord-gateway-relay", "workspace:src/discord-gateway-relay"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
-          ["@discordeno/gateway", "npm:22.0.0-beta.2"],\
-          ["@discordeno/types", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"]\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"],\
+          ["@blargbot/discord-gateway-relay", "workspace:src/services/discord-gateway/relay"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/discord-gateway-worker", [\
-      ["workspace:src/discord-gateway-worker", {\
-        "packageLocation": "./src/discord-gateway-worker/",\
+      ["workspace:src/services/discord-gateway/worker", {\
+        "packageLocation": "./src/services/discord-gateway/worker/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/discord-gateway-worker", "workspace:src/discord-gateway-worker"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"],\
+          ["@blargbot/discord-gateway-worker", "workspace:src/services/discord-gateway/worker"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@discordeno/gateway", "npm:22.0.0-beta.2"],\
           ["@discordeno/types", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"]\
+          ["@discordeno/utils", "npm:22.0.0-beta.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-interaction-stream", [\
+      ["workspace:src/services/discord-interaction-stream/client", {\
+        "packageLocation": "./src/services/discord-interaction-stream/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-interaction-stream", "workspace:src/services/discord-interaction-stream/client"],\
+          ["@blargbot/discord-interaction-stream-amqp", "workspace:src/services/discord-interaction-stream/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-interaction-stream-amqp", [\
+      ["workspace:src/services/discord-interaction-stream/amqp", {\
+        "packageLocation": "./src/services/discord-interaction-stream/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-interaction-stream-amqp", "workspace:src/services/discord-interaction-stream/amqp"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/types", "npm:22.0.0-beta.2"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-interaction-stream-service", [\
+      ["workspace:src/services/discord-interaction-stream/service", {\
+        "packageLocation": "./src/services/discord-interaction-stream/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-interaction-stream-amqp", "workspace:src/services/discord-interaction-stream/amqp"],\
+          ["@blargbot/discord-interaction-stream-service", "workspace:src/services/discord-interaction-stream/service"],\
+          ["@blargbot/util", "workspace:src/packages/util"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-message-stream", [\
+      ["workspace:src/services/discord-message-stream/client", {\
+        "packageLocation": "./src/services/discord-message-stream/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-message-stream", "workspace:src/services/discord-message-stream/client"],\
+          ["@blargbot/discord-message-stream-amqp", "workspace:src/services/discord-message-stream/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-message-stream-amqp", [\
+      ["workspace:src/services/discord-message-stream/amqp", {\
+        "packageLocation": "./src/services/discord-message-stream/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-message-stream-amqp", "workspace:src/services/discord-message-stream/amqp"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/types", "npm:22.0.0-beta.2"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-message-stream-service", [\
+      ["workspace:src/services/discord-message-stream/service", {\
+        "packageLocation": "./src/services/discord-message-stream/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-message-stream-amqp", "workspace:src/services/discord-message-stream/amqp"],\
+          ["@blargbot/discord-message-stream-service", "workspace:src/services/discord-message-stream/service"],\
+          ["@blargbot/util", "workspace:src/packages/util"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-reaction-stream", [\
+      ["workspace:src/services/discord-reaction-stream/client", {\
+        "packageLocation": "./src/services/discord-reaction-stream/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-reaction-stream", "workspace:src/services/discord-reaction-stream/client"],\
+          ["@blargbot/discord-reaction-stream-amqp", "workspace:src/services/discord-reaction-stream/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-reaction-stream-amqp", [\
+      ["workspace:src/services/discord-reaction-stream/amqp", {\
+        "packageLocation": "./src/services/discord-reaction-stream/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
+          ["@blargbot/discord-reaction-stream-amqp", "workspace:src/services/discord-reaction-stream/amqp"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/types", "npm:22.0.0-beta.2"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-reaction-stream-service", [\
+      ["workspace:src/services/discord-reaction-stream/service", {\
+        "packageLocation": "./src/services/discord-reaction-stream/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-emote", "workspace:src/packages/discord-emote"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-reaction-stream-amqp", "workspace:src/services/discord-reaction-stream/amqp"],\
+          ["@blargbot/discord-reaction-stream-service", "workspace:src/services/discord-reaction-stream/service"],\
+          ["@blargbot/util", "workspace:src/packages/util"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-rest", [\
+      ["workspace:src/services/discord-rest/client", {\
+        "packageLocation": "./src/services/discord-rest/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-rest", "workspace:src/services/discord-rest/client"],\
+          ["@blargbot/discord-rest-amqp", "workspace:src/services/discord-rest/amqp"],\
+          ["@discordeno/rest", "npm:22.0.0-beta.2"],\
+          ["@discordeno/types", "npm:22.0.0-beta.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/discord-rest-amqp", [\
+      ["workspace:src/services/discord-rest/amqp", {\
+        "packageLocation": "./src/services/discord-rest/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/discord-rest-amqp", "workspace:src/services/discord-rest/amqp"],\
+          ["zod", "npm:4.6.5"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/discord-rest-service", [\
-      ["workspace:src/discord-rest-service", {\
-        "packageLocation": "./src/discord-rest-service/",\
+      ["workspace:src/services/discord-rest/service", {\
+        "packageLocation": "./src/services/discord-rest/service/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/discord-rest-service", "workspace:src/discord-rest-service"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/discord-rest-amqp", "workspace:src/services/discord-rest/amqp"],\
+          ["@blargbot/discord-rest-service", "workspace:src/services/discord-rest/service"],\
           ["@discordeno/rest", "npm:22.0.0-beta.2"],\
-          ["@discordeno/types", "npm:22.0.0-beta.2"],\
-          ["amqplib", "npm:2.0.1"],\
           ["zod", "npm:4.6.5"]\
         ],\
         "linkType": "SOFT"\
@@ -598,52 +963,144 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./src/domain/",\
         "packageDependencies": [\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["moment-timezone", "npm:0.6.4"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
-    ["@blargbot/formatting", [\
-      ["workspace:src/formatting", {\
-        "packageLocation": "./src/formatting/",\
+    ["@blargbot/domain-whitelist", [\
+      ["workspace:src/services/domain-whitelist/client", {\
+        "packageLocation": "./src/services/domain-whitelist/client/",\
         "packageDependencies": [\
-          ["@blargbot/formatting", "workspace:src/formatting"]\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/domain-whitelist", "workspace:src/services/domain-whitelist/client"],\
+          ["@blargbot/domain-whitelist-amqp", "workspace:src/services/domain-whitelist/amqp"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
-    ["@blargbot/image", [\
-      ["workspace:src/image", {\
-        "packageLocation": "./src/image/",\
+    ["@blargbot/domain-whitelist-amqp", [\
+      ["workspace:src/services/domain-whitelist/amqp", {\
+        "packageLocation": "./src/services/domain-whitelist/amqp/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/contracts", "workspace:src/contracts"],\
-          ["@blargbot/image", "workspace:src/image"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
-          ["@blargbot/res", "workspace:src/res"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/domain-whitelist-amqp", "workspace:src/services/domain-whitelist/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/domain-whitelist-service", [\
+      ["workspace:src/services/domain-whitelist/service", {\
+        "packageLocation": "./src/services/domain-whitelist/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/database", "workspace:src/database"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/domain-whitelist-amqp", "workspace:src/services/domain-whitelist/amqp"],\
+          ["@blargbot/domain-whitelist-service", "workspace:src/services/domain-whitelist/service"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/formatting", [\
+      ["workspace:src/packages/formatting", {\
+        "packageLocation": "./src/packages/formatting/",\
+        "packageDependencies": [\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/image-renderer", [\
+      ["workspace:src/services/image-renderer/client", {\
+        "packageLocation": "./src/services/image-renderer/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/image-renderer", "workspace:src/services/image-renderer/client"],\
+          ["@blargbot/image-renderer-amqp", "workspace:src/services/image-renderer/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/image-renderer-amqp", [\
+      ["workspace:src/services/image-renderer/amqp", {\
+        "packageLocation": "./src/services/image-renderer/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/image-renderer-amqp", "workspace:src/services/image-renderer/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/image-renderer-service", [\
+      ["workspace:src/services/image-renderer/service", {\
+        "packageLocation": "./src/services/image-renderer/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/image-renderer-amqp", "workspace:src/services/image-renderer/amqp"],\
+          ["@blargbot/image-renderer-service", "workspace:src/services/image-renderer/service"],\
+          ["@blargbot/res", "workspace:src/packages/res"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/blargbot-image-api", "workspace:definitions/blargbot-image-api"],\
           ["@types/gif-encoder", "npm:0.7.4"],\
           ["@types/gm", "npm:1.25.0"],\
           ["@types/sharp", "npm:0.31.0"],\
           ["gif-encoder", "npm:0.7.2"],\
           ["gm", "npm:1.25.0"],\
-          ["sharp", "virtual:e3d05f4ffa7eced6fa675e635a8741eaf5cc0f603b8503530c71feea7ac5137258282ee577aa233c489eca2e91452d0c4729528816dae7df26c1c0d76b8e2b9e#npm:0.35.5"],\
+          ["sharp", "virtual:ae39e6e837783701846263563c21eddccacd3f59349cb727f9e4764775a747bd1379faef9a862e0008f3441185b12439b19718ce2c8bb179ff8b20467bc105dd#npm:0.35.5"],\
           ["twemoji", "npm:14.0.2"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/logger", [\
-      ["workspace:src/logger", {\
-        "packageLocation": "./src/logger/",\
+      ["workspace:src/packages/logger", {\
+        "packageLocation": "./src/packages/logger/",\
         "packageDependencies": [\
-          ["@blargbot/config", "workspace:src/config"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
           ["@sentry/node", "npm:7.21.1"],\
           ["@sentry/tracing", "npm:7.21.1"],\
           ["cat-loggr", "npm:1.2.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/markdown-dump", [\
+      ["workspace:src/services/markdown-dump/client", {\
+        "packageLocation": "./src/services/markdown-dump/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/markdown-dump", "workspace:src/services/markdown-dump/client"],\
+          ["@blargbot/markdown-dump-amqp", "workspace:src/services/markdown-dump/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/markdown-dump-amqp", [\
+      ["workspace:src/services/markdown-dump/amqp", {\
+        "packageLocation": "./src/services/markdown-dump/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/markdown-dump-amqp", "workspace:src/services/markdown-dump/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/markdown-dump-service", [\
+      ["workspace:src/services/markdown-dump/service", {\
+        "packageLocation": "./src/services/markdown-dump/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/markdown-dump-amqp", "workspace:src/services/markdown-dump/amqp"],\
+          ["@blargbot/markdown-dump-service", "workspace:src/services/markdown-dump/service"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["cassandra-driver", "npm:4.6.4"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -654,14 +1111,14 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@blargbot/api", "workspace:src/api"],\
           ["@blargbot/cluster", "workspace:src/cluster"],\
-          ["@blargbot/config", "workspace:src/config"],\
+          ["@blargbot/config", "workspace:src/packages/config"],\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
-          ["@blargbot/logger", "workspace:src/logger"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
           ["@blargbot/master", "workspace:src/master"],\
-          ["@blargbot/res", "workspace:src/res"],\
-          ["@blargbot/util", "workspace:src/util"],\
+          ["@blargbot/res", "workspace:src/packages/res"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["eris", "patch:eris@npm%3A0.17.1#./.yarn/patches/eris-npm-0.17.1-58a0f6abb5.patch::version=0.17.1&hash=96e2fe&locator=blargbot%40workspace%3A."],\
           ["moment-timezone", "npm:0.6.4"],\
@@ -672,10 +1129,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@blargbot/res", [\
-      ["workspace:src/res", {\
-        "packageLocation": "./src/res/",\
+      ["workspace:src/packages/res", {\
+        "packageLocation": "./src/packages/res/",\
         "packageDependencies": [\
-          ["@blargbot/res", "workspace:src/res"]\
+          ["@blargbot/res", "workspace:src/packages/res"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -686,17 +1143,17 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@blargbot/core", "workspace:src/core"],\
           ["@blargbot/domain", "workspace:src/domain"],\
-          ["@blargbot/formatting", "workspace:src/formatting"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["@blargbot/test-util", "workspace:test/testUtil"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@blargbot/util", [\
-      ["workspace:src/util", {\
-        "packageLocation": "./src/util/",\
+      ["workspace:src/packages/util", {\
+        "packageLocation": "./src/packages/util/",\
         "packageDependencies": [\
-          ["@blargbot/util", "workspace:src/util"]\
+          ["@blargbot/util", "workspace:src/packages/util"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -1569,15 +2026,6 @@ const RAW_RUNTIME_STATE =
           ["@types/responselike", "npm:1.0.0"]\
         ],\
         "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@types/catflake", [\
-      ["workspace:definitions/catflake", {\
-        "packageLocation": "./definitions/catflake/",\
-        "packageDependencies": [\
-          ["@types/catflake", "workspace:definitions/catflake"]\
-        ],\
-        "linkType": "SOFT"\
       }]\
     ]],\
     ["@types/color", [\
@@ -2694,15 +3142,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["big-integer", [\
-      ["npm:1.6.51", {\
-        "packageLocation": "./.yarn/cache/big-integer-npm-1.6.51-1a244d8e1f-c7a1264090.zip/node_modules/big-integer/",\
-        "packageDependencies": [\
-          ["big-integer", "npm:1.6.51"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["bintrees", [\
       ["npm:1.0.2", {\
         "packageLocation": "./.yarn/cache/bintrees-npm-1.0.2-b28feeda03-071896cea5.zip/node_modules/bintrees/",\
@@ -2946,16 +3385,6 @@ const RAW_RUNTIME_STATE =
           ["cat-loggr", "npm:1.2.2"],\
           ["chalk", "npm:2.4.2"],\
           ["dayjs", "npm:1.11.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["catflake", [\
-      ["npm:1.0.0", {\
-        "packageLocation": "./.yarn/cache/catflake-npm-1.0.0-9d3f33f5e3-4b5e519794.zip/node_modules/catflake/",\
-        "packageDependencies": [\
-          ["big-integer", "npm:1.6.51"],\
-          ["catflake", "npm:1.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -6691,14 +7120,14 @@ const RAW_RUNTIME_STATE =
     ]],\
     ["sharp", [\
       ["npm:0.35.5", {\
-        "packageLocation": "./.yarn/unplugged/sharp-virtual-93b48ea52b/node_modules/sharp/",\
+        "packageLocation": "./.yarn/unplugged/sharp-virtual-5846396895/node_modules/sharp/",\
         "packageDependencies": [\
           ["sharp", "npm:0.35.5"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:e3d05f4ffa7eced6fa675e635a8741eaf5cc0f603b8503530c71feea7ac5137258282ee577aa233c489eca2e91452d0c4729528816dae7df26c1c0d76b8e2b9e#npm:0.35.5", {\
-        "packageLocation": "./.yarn/unplugged/sharp-virtual-93b48ea52b/node_modules/sharp/",\
+      ["virtual:ae39e6e837783701846263563c21eddccacd3f59349cb727f9e4764775a747bd1379faef9a862e0008f3441185b12439b19718ce2c8bb179ff8b20467bc105dd#npm:0.35.5", {\
+        "packageLocation": "./.yarn/unplugged/sharp-virtual-5846396895/node_modules/sharp/",\
         "packageDependencies": [\
           ["@img/colour", "npm:1.1.0"],\
           ["@img/sharp-darwin-arm64", "npm:0.35.5"],\
@@ -6729,7 +7158,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", null],\
           ["detect-libc", "npm:2.1.2"],\
           ["semver", "npm:7.8.5"],\
-          ["sharp", "virtual:e3d05f4ffa7eced6fa675e635a8741eaf5cc0f603b8503530c71feea7ac5137258282ee577aa233c489eca2e91452d0c4729528816dae7df26c1c0d76b8e2b9e#npm:0.35.5"]\
+          ["sharp", "virtual:ae39e6e837783701846263563c21eddccacd3f59349cb727f9e4764775a747bd1379faef9a862e0008f3441185b12439b19718ce2c8bb179ff8b20467bc105dd#npm:0.35.5"]\
         ],\
         "packagePeers": [\
           "@types/node"\
@@ -7433,6 +7862,15 @@ const RAW_RUNTIME_STATE =
           ["gopd", "npm:1.2.0"],\
           ["has-tostringtag", "npm:1.0.2"],\
           ["which-typed-array", "npm:1.1.22"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["why-is-node-running", [\
+      ["npm:3.2.3", {\
+        "packageLocation": "./.yarn/cache/why-is-node-running-npm-3.2.3-d61fa7638f-eb10642c03.zip/node_modules/why-is-node-running/",\
+        "packageDependencies": [\
+          ["why-is-node-running", "npm:3.2.3"]\
         ],\
         "linkType": "HARD"\
       }]\

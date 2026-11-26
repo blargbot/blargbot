@@ -85,8 +85,8 @@ export class CommandDocumentationManager extends DocumentationTreeManager {
                     {
                         name: util.literal('\u200B'),
                         value: doc.index.footer({
-                            commandsLink: this.#cluster.util.websiteLink('/commands'),
-                            donateLink: this.#cluster.util.websiteLink('/donate')
+                            commandsLink: this.#cluster.config.website.url('/commands'),
+                            donateLink: this.#cluster.config.website.url('/donate')
                         })
                     }
                 ]

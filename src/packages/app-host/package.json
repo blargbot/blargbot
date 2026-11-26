@@ -1,0 +1,16 @@
+{
+    "name": "@blargbot/app-host",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/amqp": "workspace:^",
+        "@blargbot/config": "workspace:^",
+        "@blargbot/logger": "workspace:^",
+        "@blargbot/util": "workspace:^",
+        "why-is-node-running": "^3.2.3"
+    }
+}

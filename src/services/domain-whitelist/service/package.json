@@ -1,0 +1,16 @@
+{
+    "name": "@blargbot/domain-whitelist-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/database": "workspace:^",
+        "@blargbot/domain": "workspace:^",
+        "@blargbot/domain-whitelist-amqp": "workspace:^"
+    }
+}

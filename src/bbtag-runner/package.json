@@ -1,20 +1,25 @@
 {
-    "name": "@blargbot/bbtag-runner",
+    "name": "@blargbot/_bbtag-runner",
     "version": "1.0.0",
     "private": true,
     "type": "module",
     "dependencies": {
+        "@blargbot/amqp": "workspace:^",
         "@blargbot/bbtag-engine": "workspace:^",
         "@blargbot/config": "workspace:^",
-        "@blargbot/contracts": "workspace:^",
         "@blargbot/database": "workspace:^",
         "@blargbot/discord-emote": "workspace:^",
         "@blargbot/discord-rest-service": "workspace:^",
         "@blargbot/domain": "workspace:^",
+        "@blargbot/domain-whitelist": "workspace:^",
         "@blargbot/formatting": "workspace:^",
         "@blargbot/logger": "workspace:^",
         "@blargbot/util": "workspace:^",
         "@discordeno/rest": "^22.0.0-beta.2",
-        "amqplib": "^2.0.1"
+        "amqplib": "^2.0.1",
+        "brainfuck-node": "^1.0.2"
+    },
+    "devDependencies": {
+        "@types/brainfuck-node": "workspace:^"
     }
 }

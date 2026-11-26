@@ -160,12 +160,12 @@ const fieldSetters: Record<typeof fieldKeys[number], EmbedFieldDetails> = {
     },
     'thumbnail.url'(embed, value) {
         validateUrl(value, 'Invalid thumbnail.url');
-        embed.thumbnail ??= {};
+        embed.thumbnail ??= { url: value };
         embed.thumbnail.url = value;
     },
     'image.url'(embed, value) {
         validateUrl(value, 'Invalid image.url');
-        embed.image ??= {};
+        embed.image ??= { url: value };
         embed.image.url = value;
     },
     'author.url'(embed, value) {

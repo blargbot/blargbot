@@ -1,7 +1,7 @@
 import type { CommandContext } from '@blargbot/cluster';
 import { GlobalImageCommand } from '@blargbot/cluster';
 import { guard, parse } from '@blargbot/core';
-import type { ValidFont } from '@blargbot/image';
+import type { SupportedFont } from '@blargbot/image-renderer';
 
 import { templates } from '../../text.js';
 import type { CommandResult } from '../../types.js';
@@ -78,7 +78,7 @@ export class CaptionCommand extends GlobalImageCommand {
     }
 }
 
-const fontLookup: { [P in ValidFont as FontNames[P]]: P } = {
+const fontLookup: { [P in SupportedFont as FontNames[P]]: P } = {
     animeace: 'animeace.ttf',
     annieuseyourtelescope: 'AnnieUseYourTelescope.ttf',
     arcena: 'ARCENA.ttf',

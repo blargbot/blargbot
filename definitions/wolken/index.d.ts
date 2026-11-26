@@ -1,14 +1,14 @@
-declare module 'wolken' {
-    export default class Handler {
-        public constructor(key: string, keyType?: string, userAgent?: string);
+declare class Wolken {
+    public constructor(key: string, keyType?: string, userAgent?: string);
 
-        public getTags(hidden?: boolean): Promise<string[]>;
-        public getTypes(hidden?: boolean): Promise<string[]>;
-        public getInfo(): Promise<unknown>;
-        public getRandom(options: WolkeTypeQueryOptions): Promise<WolkeResult>;
-        public getRandom(options: WolkeTagQueryOptions): Promise<WolkeResult>;
-    }
+    public getTags(hidden?: boolean): Promise<string[]>;
+    public getTypes(hidden?: boolean): Promise<string[]>;
+    public getInfo(): Promise<unknown>;
+    public getRandom(options: WolkeTypeQueryOptions): Promise<Wolken.WolkeResult>;
+    public getRandom(options: WolkeTagQueryOptions): Promise<Wolken.WolkeResult>;
+}
 
+declare namespace Wolken {
     interface WolkeResult {
         url: string;
     }
@@ -29,3 +29,4 @@ declare module 'wolken' {
         tags: string[];
     }
 }
+export = Wolken

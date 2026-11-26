@@ -1,7 +1,6 @@
 export * from './AirtableSuggesterStore.js';
 export * from './AirtableSuggestionStore.js';
 export * from './CassandraDbChatLogStore.js';
-export * from './CassandraDbDumpStore.js';
 export * from './PostgresDbTagVariableStore.js';
 export * from './RethinkDbBotVariableStore.js';
 export * from './RethinkDbChatLogIndexStore.js';

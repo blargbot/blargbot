@@ -7,19 +7,19 @@
         ".": "./index.js"
     },
     "dependencies": {
+        "@blargbot/amqp": "workspace:^",
         "@blargbot/bbtag-engine": "workspace:^",
         "@blargbot/config": "workspace:^",
-        "@blargbot/contracts": "workspace:^",
         "@blargbot/crowdin": "workspace:^",
         "@blargbot/database": "workspace:^",
         "@blargbot/discord-emote": "workspace:^",
         "@blargbot/domain": "workspace:^",
         "@blargbot/formatting": "workspace:^",
         "@blargbot/logger": "workspace:^",
+        "@blargbot/markdown-dump": "workspace:^",
         "@blargbot/res": "workspace:^",
         "@blargbot/util": "workspace:^",
         "airtable": "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch",
-        "catflake": "^1.0.0",
         "color": "^5.0.3",
         "cron": "^2.1.0",
         "eris": "^0.17.1",
@@ -33,7 +33,6 @@
         "zod": "^4.6.5"
     },
     "devDependencies": {
-        "@types/catflake": "workspace:^",
         "@types/color": "^3.0.3",
         "@types/cron": "^2.0.0",
         "@types/eris": "workspace:^",

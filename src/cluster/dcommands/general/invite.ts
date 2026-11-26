@@ -1,5 +1,5 @@
 import type { CommandContext } from '@blargbot/cluster';
-import { CommandType, GlobalCommand  } from '@blargbot/cluster';
+import { CommandType, GlobalCommand } from '@blargbot/cluster';
 
 import { templates } from '../../text.js';
 import type { CommandResult } from '../../types.js';
@@ -24,7 +24,7 @@ export class InviteCommand extends GlobalCommand {
 
     public invite(context: CommandContext): CommandResult {
         return cmd.default.success({
-            inviteLink: context.util.websiteLink('invite'),
+            inviteLink: context.config.website.url('invite'),
             guildLink: 'https://discord.gg/015GVxZxI8rtlJgXF'
         });
     }

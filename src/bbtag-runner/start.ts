@@ -1,5 +1,5 @@
+import { AmqpConnection, getBBTagChannel } from '@blargbot/amqp';
 import { config } from '@blargbot/config';
-import { AmqpConnection, getBBTagChannel } from '@blargbot/contracts';
 import { createLogger } from '@blargbot/logger';
 
 const logger = createLogger(config, 'BBR');

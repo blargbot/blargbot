@@ -1,0 +1,13 @@
+{
+    "name": "@blargbot/domain-whitelist-amqp",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/amqp": "workspace:^",
+        "zod": "^4.5.4"
+    }
+}

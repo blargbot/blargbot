@@ -1,6 +1,6 @@
 import type { CommandOptions, CommandResult } from '@blargbot/cluster';
 import { CommandType } from '@blargbot/cluster';
-import type { RenderImageRequest } from '@blargbot/contracts';
+import type { RenderImageRequest } from '@blargbot/image-renderer';
 import { asBuffer } from '@blargbot/util';
 import moment from 'moment-timezone';
 

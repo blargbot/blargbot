@@ -1,0 +1,17 @@
+{
+    "name": "@blargbot/markdown-dump-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/domain": "workspace:^",
+        "@blargbot/markdown-dump-amqp": "workspace:^",
+        "@blargbot/util": "workspace:^",
+        "cassandra-driver": "^4.6.4"
+    }
+}

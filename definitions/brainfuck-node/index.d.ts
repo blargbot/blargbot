@@ -1,6 +1,11 @@
-declare module 'brainfuck-node' {
-    export default class Brainfuck {
-        public execute(code: string, input: string): Result;
+declare class Brainfuck {
+    constructor(options?: Brainfuck.Options);
+    public execute(code: string, input: string): Brainfuck.Result;
+}
+
+declare namespace Brainfuck {
+    interface Options {
+        readonly maxSteps?: number;
     }
 
     interface Result {
@@ -21,4 +26,11 @@ declare module 'brainfuck-node' {
         increment(): void;
         decrement(): void;
     }
+
+    interface BrainfuckError extends Error {
+        readonly name: 'BrainfuckError';
+        readonly result: Result;
+    }
 }
+
+export = Brainfuck

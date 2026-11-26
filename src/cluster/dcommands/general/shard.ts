@@ -55,7 +55,7 @@ export class ShardCommand extends GlobalCommand {
             embeds: [
                 {
                     title: cmd.common.embed.title({ shardId: shard.id }),
-                    url: context.util.websiteLink('shards'),
+                    url: context.config.website.url('shards'),
                     description: shardDesc,
                     fields: [
                         {

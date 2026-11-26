@@ -1,10 +1,11 @@
+import type { AmqpChannel } from '@blargbot/amqp';
+import { AmqpConnection } from '@blargbot/amqp';
 import type { Configuration } from '@blargbot/config';
-import type { AmqpChannel } from '@blargbot/contracts';
-import { AmqpConnection } from '@blargbot/contracts';
 import { BaseUtilities } from '@blargbot/core';
 import { Database } from '@blargbot/database';
 import * as Formatting from '@blargbot/formatting';
 import type { Logger } from '@blargbot/logger';
+import { MarkdownDumper } from '@blargbot/markdown-dump';
 import { Iterable } from '@blargbot/util';
 import * as eris from 'eris';
 
@@ -28,6 +29,7 @@ export class BaseClient {
     public readonly discord: eris.Client;
     public readonly amqp: AmqpChannel;
     public readonly fetch: typeof fetch;
+    public readonly dumps: MarkdownDumper;
     public get ownerIds(): readonly string[] { return this.#owners; }
 
     public constructor(options: BaseClientOptions) {
@@ -58,6 +60,7 @@ export class BaseClient {
             shouldCacheGuild: id => this.discord.guilds.has(id),
             shouldCacheUser: id => this.discord.users.has(id)
         });
+        this.dumps = new MarkdownDumper(this.amqp);
 
         this.util = new BaseUtilities(this);
     }

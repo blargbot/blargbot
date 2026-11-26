@@ -18,6 +18,7 @@
         "moment-timezone": "^0.5.39"
     },
     "devDependencies": {
+        "@types/brainfuck-node": "workspace:^",
         "@types/eris": "workspace:^",
         "discord-api-types": "^0.37.20"
     }

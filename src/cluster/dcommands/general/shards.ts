@@ -63,7 +63,7 @@ export class ShardsCommand extends GlobalCommand {
             embeds: [
                 {
                     title: cmd.all.embed.title,
-                    url: context.util.websiteLink('shards'),
+                    url: context.config.website.url('shards'),
                     description: cmd.all.embed.description({ clusterCount, shardCount: shardConfig.max }),
                     fields: clusters.map(c => ({
                         name: cmd.all.embed.field.name({ clusterId: c.id }),
@@ -107,7 +107,7 @@ export class ShardsCommand extends GlobalCommand {
         return {
             embeds: [
                 {
-                    url: context.util.websiteLink('shards'),
+                    url: context.config.website.url('shards'),
                     description: embedDesc,
                     fields: [
                         ...shard === undefined ? [] : [{

@@ -1,16 +1,13 @@
 import type { Snowflake } from '@blargbot/domain';
-import Catflake from 'catflake';
+import { snowflake as util } from '@blargbot/util';
+
+export { Snowflake };
 
 const workerId = process.env.CLUSTER_ID !== undefined
     ? parseInt(process.env.CLUSTER_ID)
     : 31;
 
-const catflake = new Catflake({
-    processBits: 0,
-    workerBits: 8,
-    incrementBits: 14,
-    workerId
-});
+const factory = util.factory(Temporal.Instant.from('2015-01-01T00:00:00Z'), workerId);
 
 const bounds = {
     '10^17': 10n ** 17n,
@@ -36,18 +33,12 @@ function test(value: unknown): value is Snowflake {
     }
 }
 
-function create(date?: number | string | bigint): Snowflake {
-    return catflake._generate(date);
-}
-
-function deconstruct(snowflake: Snowflake): bigint {
-    const decon = catflake.deconstruct(snowflake);
-    return decon.timestamp.valueOf();
+function create(): Snowflake {
+    return factory.create();
 }
 
 export const snowflake = {
     create,
-    deconstruct,
     parse,
     test
 };

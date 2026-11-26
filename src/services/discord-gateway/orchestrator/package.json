@@ -1,0 +1,20 @@
+{
+    "name": "@blargbot/discord-gateway-orchestrator",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/discord-gateway-amqp": "workspace:^",
+        "@blargbot/discord-rest": "workspace:^",
+        "@blargbot/util": "workspace:^",
+        "@discordeno/gateway": "^22.0.0-beta.2",
+        "@discordeno/rest": "^22.0.0-beta.2",
+        "@discordeno/types": "^22.0.0-beta.2",
+        "@discordeno/utils": "^22.0.0-beta.2"
+    }
+}

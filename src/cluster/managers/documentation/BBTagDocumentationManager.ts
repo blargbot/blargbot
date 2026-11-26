@@ -40,7 +40,7 @@ export class BBTagDocumentationManager extends DocumentationTreeManager {
             tags: [''],
             embed: {
                 color: 0xefff00,
-                description: doc.index.description({ editorLink: this.#cluster.util.websiteLink('bbtag/editor') }),
+                description: doc.index.description({ editorLink: this.#cluster.config.website.url('bbtag/editor') }),
                 fields: [
                     {
                         name: doc.index.topics.name,

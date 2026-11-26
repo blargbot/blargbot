@@ -1,0 +1,16 @@
+{
+    "name": "@blargbot/discord-message-stream-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/discord-gateway": "workspace:^",
+        "@blargbot/discord-message-stream-amqp": "workspace:^",
+        "@blargbot/util": "workspace:^"
+    }
+}

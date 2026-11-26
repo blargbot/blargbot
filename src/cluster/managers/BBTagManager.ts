@@ -465,7 +465,7 @@ export class BBTagManager {
             },
             generateDumpLink: async ({ content, channelId }) => {
                 const id = await this.#cluster.util.generateDumpPage({ content }, snowflake.parse(channelId));
-                return new URL(this.#cluster.util.websiteLink(`dumps/${id}`));
+                return new URL(this.#cluster.config.website.url(`dumps/${id}`));
             },
             getTag: async (name) => {
                 const tag = await this.#cluster.database.tags.get(name);

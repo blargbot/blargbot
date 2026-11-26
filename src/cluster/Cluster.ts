@@ -2,12 +2,10 @@ import { inspect } from 'node:util';
 
 import type { ClusterOptions } from '@blargbot/cluster';
 import type { Configuration } from '@blargbot/config';
-import type { ImageChannel } from '@blargbot/contracts';
-import { getImageChannel } from '@blargbot/contracts';
 import type { EvalResult } from '@blargbot/core';
 import { BaseClient, BaseService, ModuleLoader } from '@blargbot/core';
+import { ImageRenderer } from '@blargbot/image-renderer';
 import type { Logger } from '@blargbot/logger';
-import { ResetValue } from '@blargbot/util';
 import { GatewayIntentBits } from 'discord-api-types/v9';
 import moment from 'moment-timezone';
 
@@ -18,8 +16,6 @@ import { CommandDocumentationManager } from './managers/documentation/CommandDoc
 import { AggregateCommandManager, AnnouncementManager, AutoresponseManager, AwaiterManager, BotStaffManager, ContributorManager, CustomCommandManager, DefaultCommandManager, DomainManager, GreetingManager, GuildManager, IntervalManager, ModerationManager, PollManager, PrefixManager, RolemeManager, TimeoutManager, VersionStateManager } from './managers/index.js';
 
 export class Cluster extends BaseClient {
-    readonly #images = new ResetValue<ImageChannel>();
-
     public readonly id: number;
     public readonly createdAt: moment.Moment;
     public readonly worker: ClusterWorker;
@@ -44,10 +40,7 @@ export class Cluster extends BaseClient {
     public readonly version: VersionStateManager;
     public readonly guilds: GuildManager;
     public readonly announcements: AnnouncementManager;
-
-    public get images(): ImageChannel {
-        return this.#images.value;
-    }
+    public readonly images: ImageRenderer;
 
     public constructor(
         worker: ClusterWorker,
@@ -118,6 +111,7 @@ export class Cluster extends BaseClient {
         this.awaiter = new AwaiterManager(this.logger);
         this.version = new VersionStateManager(this.database.vars);
         this.announcements = new AnnouncementManager(this.database.guilds, this.util, this.commands.default);
+        this.images = new ImageRenderer(this.amqp);
 
         this.services.on('add', module => void module.start());
         this.services.on('remove', module => void module.stop());
@@ -132,16 +126,10 @@ export class Cluster extends BaseClient {
         await Promise.all([
             super.start(),
             this.connectDiscordGateway(),
-            this.commands.load(),
-            this.#connectImageChannel()
+            this.commands.load()
         ]);
 
         await this.services.init();
-    }
-
-    async #connectImageChannel(): Promise<void> {
-        this.#images.resolve(await getImageChannel(this.amqp));
-        this.logger.init('Image connection ready.');
     }
 
     public async eval(this: Cluster, author: string, text: string): Promise<EvalResult> {

@@ -1,5 +1,5 @@
 import type { CommandContext } from '@blargbot/cluster';
-import { CommandType, GlobalCommand  } from '@blargbot/cluster';
+import { CommandType, GlobalCommand } from '@blargbot/cluster';
 
 import { templates } from '../../text.js';
 import type { CommandResult } from '../../types.js';
@@ -39,7 +39,7 @@ export class RespondCommand extends GlobalCommand {
 
         const msg = await context.send(feedback.Channel, cmd.default.alert({
             description: feedback.Description,
-            link: context.util.websiteLink(`feedback/${id}`),
+            link: context.config.website.url(`feedback/${id}`),
             respondent: context.author,
             response,
             submitterId: author.ID,

@@ -1,0 +1,16 @@
+{
+    "name": "@blargbot/discord-rest-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/discord-rest-amqp": "workspace:^",
+        "@discordeno/rest": "^22.0.0-beta.2",
+        "zod": "^4.5.4"
+    }
+}
