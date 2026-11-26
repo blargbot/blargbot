@@ -63,8 +63,7 @@ export class ExecTagSubtag extends CompiledSubtag {
         await this.#features.assertTagCooldown({
             guildId: context.root.guildId,
             userId: context.root.userId,
-            tagName: context.local.tagName,
-            isCC: context.root.isCC,
+            source: context.root.source,
             cooldownMs: tag.cooldown ?? 0
         });
         using _recurse = context.enterRecursion();

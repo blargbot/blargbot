@@ -20,7 +20,7 @@ export class GreetingManager {
         if (channel === undefined)
             return 'CHANNEL_MISSING';
 
-        return await this.#execute(greeting, channel, member, 'greet');
+        return await this.#execute('greeting', greeting, channel, member, 'greet');
     }
 
     public async farewell(member: eris.Member): Promise<ExecutionResult | 'CODE_MISSING' | 'CHANNEL_MISSING'> {
@@ -33,10 +33,10 @@ export class GreetingManager {
         if (channel === undefined)
             return 'CHANNEL_MISSING';
 
-        return await this.#execute(farewell, channel, member, 'farewell');
+        return await this.#execute('farewell', farewell, channel, member, 'farewell');
     }
 
-    async #execute(command: GuildTriggerTag, channel: eris.KnownGuildTextableChannel, member: eris.Member, name: string): Promise<ExecutionResult> {
+    async #execute(source: string, command: GuildTriggerTag, channel: eris.KnownGuildTextableChannel, member: eris.Member, name: string): Promise<ExecutionResult> {
         return await this.cluster.bbtag.execute(command.content, {
             messageId: snowflake.create().toString(),
             channelId: channel.id,
@@ -47,6 +47,8 @@ export class GreetingManager {
             flagDefinitions: [],
             silent: false,
             isCC: true,
+            canPing: true,
+            source,
             tagVars: false,
             limit: new CustomCommandLimit(channel.guild.memberCount),
             author: command.author ?? undefined,

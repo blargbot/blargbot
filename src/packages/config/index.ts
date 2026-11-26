@@ -6,7 +6,7 @@ import { Configuration } from './types.js';
 
 export * from './types.js';
 
-export const configPath = fileURLToPath(import.meta.resolve('../../../../config.json'));
+export const configPath = fileURLToPath(import.meta.resolve('../../../config.json'));
 
 let $current: Configuration = await getConfig();
 export const config: ConfigurationRoot = Object.create(

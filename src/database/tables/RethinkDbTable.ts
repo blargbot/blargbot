@@ -1,5 +1,6 @@
 import { guard } from '@blargbot/core';
 import type { Logger } from '@blargbot/logger';
+import { whenAborted } from '@blargbot/util';
 import type { Cursor, Expression, TableQuery, UpdateRequest, WriteResult } from 'rethinkdb';
 
 import type { RethinkDb } from '../clients/index.js';
@@ -25,8 +26,34 @@ export class RethinkDbTable<Table> {
         return await this.#rethinkDb.queryAll(r => query(r.table(this.table), r));
     }
 
-    public stream<T>(query: TableQuery<Cursor<T>, Table>): AsyncIterableIterator<T> {
-        return this.#rethinkDb.stream(r => query(r.table(this.table), r));
+    public async * stream<T>(query: TableQuery<Cursor<T>, Table>, signal?: AbortSignal): AsyncGenerator<T, void, void> {
+        const iter = this.#rethinkDb.stream(r => query(r.table(this.table), r));
+        if (signal === undefined) {
+            yield* iter;
+            return;
+        }
+
+        try {
+            if (signal.aborted)
+                return;
+
+            let done = (): void => { };
+
+            using _aborted = whenAborted(signal, () => done());
+
+            while (!signal.aborted) {
+                const pending = Promise.withResolvers<IteratorResult<T>>();
+                done = () => pending.resolve({ done: true, value: undefined });
+                Promise.try(() => iter.next()).then(pending.resolve, pending.reject);
+                const next = await pending.promise;
+                if (next.done === true)
+                    return;
+                yield next.value;
+            }
+
+        } finally {
+            await iter.return();
+        }
     }
 
     public async get(key: string): Promise<Table | undefined> {

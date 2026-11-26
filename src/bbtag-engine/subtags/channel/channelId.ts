@@ -86,7 +86,7 @@ export class ChannelIdSubtag extends CompiledSubtag {
             userId: context.root.userId,
             searchText: searchText,
             source: options?.noErrors !== true && context.local.noLookupErrors !== true
-                ? `${context.root.isCC ? 'custom command' : 'tag'} \`${context.root.tagName}\``
+                ? context.root.source
                 : undefined
         });
         if (result.success) {

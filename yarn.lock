@@ -153,7 +153,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@blargbot/bbtag-runner@workspace:src/services/bbtag-runner/client":
+"@blargbot/bbtag-runner@workspace:^, @blargbot/bbtag-runner@workspace:src/services/bbtag-runner/client":
   version: 0.0.0-use.local
   resolution: "@blargbot/bbtag-runner@workspace:src/services/bbtag-runner/client"
   dependencies:
@@ -579,6 +579,39 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@blargbot/greetings-amqp@workspace:^, @blargbot/greetings-amqp@workspace:src/services/greetings/amqp":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/greetings-amqp@workspace:src/services/greetings/amqp"
+  dependencies:
+    "@blargbot/amqp": "workspace:^"
+    zod: "npm:^4.5.4"
+  languageName: unknown
+  linkType: soft
+
+"@blargbot/greetings-service@workspace:src/services/greetings/service":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/greetings-service@workspace:src/services/greetings/service"
+  dependencies:
+    "@blargbot/app-host": "workspace:^"
+    "@blargbot/bbtag-runner": "workspace:^"
+    "@blargbot/database": "workspace:^"
+    "@blargbot/discord-gateway": "workspace:^"
+    "@blargbot/discord-rest": "workspace:^"
+    "@blargbot/domain": "workspace:^"
+    "@blargbot/greetings-amqp": "workspace:^"
+    "@discordeno/rest": "npm:^22.0.0-beta.2"
+  languageName: unknown
+  linkType: soft
+
+"@blargbot/greetings@workspace:src/services/greetings/client":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/greetings@workspace:src/services/greetings/client"
+  dependencies:
+    "@blargbot/amqp": "workspace:^"
+    "@blargbot/greetings-amqp": "workspace:^"
+  languageName: unknown
+  linkType: soft
+
 "@blargbot/image-renderer-amqp@workspace:^, @blargbot/image-renderer-amqp@workspace:src/services/image-renderer/amqp":
   version: 0.0.0-use.local
   resolution: "@blargbot/image-renderer-amqp@workspace:src/services/image-renderer/amqp"
@@ -641,10 +674,10 @@ __metadata:
   resolution: "@blargbot/markdown-dump-service@workspace:src/services/markdown-dump/service"
   dependencies:
     "@blargbot/app-host": "workspace:^"
+    "@blargbot/database": "workspace:^"
     "@blargbot/domain": "workspace:^"
     "@blargbot/markdown-dump-amqp": "workspace:^"
     "@blargbot/util": "workspace:^"
-    cassandra-driver: "npm:^4.6.4"
   languageName: unknown
   linkType: soft
 

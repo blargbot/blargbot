@@ -282,7 +282,7 @@ export class RolemeCommand extends GuildCommand {
         if (roleme.output === undefined)
             return cmd.errors.noMessage({ id });
 
-        const result = await context.cluster.rolemes.invokeMessage(context.message, roleme);
+        const result = await context.cluster.rolemes.invokeMessage(`${id}`, context.message, roleme);
         await context.send(context.author, result);
         return cmd.debugMessage.success;
     }

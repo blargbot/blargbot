@@ -1,6 +1,6 @@
 import type { Logger } from '@blargbot/app-host';
+import type { Cassandra } from '@blargbot/database';
 import type { DumpEntry } from '@blargbot/markdown-dump-amqp';
-import type { Client as Cassandra } from 'cassandra-driver';
 
 export class Database {
     readonly #db: Cassandra;

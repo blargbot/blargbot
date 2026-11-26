@@ -46,6 +46,8 @@ export interface BBTagRuntimeRootScope extends BBTagRuntimeScope {
     readonly authorizerId: string;
     readonly prefix: string | undefined;
     readonly isCC: boolean;
+    readonly canPing: boolean;
+    readonly source: string;
     readonly tagVars: boolean;
     readonly silent: boolean;
     readonly functions: Map<string, BBTagExpression>;

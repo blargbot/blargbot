@@ -71,27 +71,28 @@ export class AmqpConnection implements Disposable {
     }
 
     async #connect(): Promise<void> {
-        while (!this.#controller.signal.aborted) {
+        const signal = this.#controller.signal;
+        let hasConnected = false;
+        while (!signal.aborted) {
+            if (hasConnected)
+                this.#options.logger.warn('AMQP connection lost, reconnecting...');
             this.#options.logger.debug('Connecting to AMQP');
             let connection;
             try {
                 connection = await amqplib.connect(this.#url, this.#options);
                 connection.on('handler-error', err => this.#options.logger.error('Error from AMQP handler', err));
             } catch (error) {
-                this.#options.logger.error('Failed to connect to AMQP, abandoning connection', error);
+                this.#options.logger.error('Failed to connect to AMQP', error);
                 break;
             }
-            this.#options.logger.init('Connected to AMQP');
+            hasConnected = true;
             this.#connection = connection;
+            this.#options.logger.init('Connected to AMQP');
             try {
                 const lifetime = new AbortController();
                 connection.addListener('close', () => lifetime.abort(new Error('Internal connection has closed.')));
                 for (const item of this.#onConnect)
                     await item(connection, lifetime.signal).catch(err => this.#emitError(err));
-                using _aborted = whenAborted(lifetime.signal, () => {
-                    if (!this.#controller.signal.aborted)
-                        this.#options.logger.warn('AMQP connection lost, reestablishing...');
-                });
                 await waitForAbort(lifetime.signal);
                 this.#connection = undefined;
             } catch (error) {

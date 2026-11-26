@@ -42,7 +42,7 @@ await runSubtagTests({
                 { error: new BBTagRuntimeError('Failed to send: Test error') }
             ],
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -75,7 +75,7 @@ await runSubtagTests({
                 { error: new BBTagRuntimeError('Failed to send: UNKNOWN') }
             ],
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -108,7 +108,7 @@ await runSubtagTests({
                 { error: new BBTagRuntimeError('Send unsuccessful') }
             ],
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -139,7 +139,7 @@ await runSubtagTests({
             code: '{send;1923681361978632931;abc}',
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -172,7 +172,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -204,7 +204,7 @@ await runSubtagTests({
             code: '{send;1923681361978632931;abc}',
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -236,7 +236,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -268,7 +268,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -301,7 +301,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -333,7 +333,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -366,7 +366,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -398,7 +398,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -438,7 +438,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -477,7 +477,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -510,7 +510,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -542,7 +542,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
@@ -582,7 +582,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -621,7 +621,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;
@@ -655,7 +655,7 @@ await runSubtagTests({
             subtags: [new EscapeBBTagSubtag()],
             expected: '239476239742340234',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const roleMentions = ['56789043764325674', '345678238285862342'];
                 const userMentions = ['23946265743358573', '234926342423437987'];
                 const channelId = `otherChannel<${createSnowflake()}>`;

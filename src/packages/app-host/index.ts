@@ -62,7 +62,7 @@ export function createApp(options: AppOptions = {}): App {
         amqp,
         async waitForExit(killProcess = true) {
             await waitForAbort(controller.signal).then(() => { }, () => { });
-            if (!killProcess)
+            if (killProcess)
                 scheduleProcessAbort();
         },
         async [Symbol.asyncDispose]() {
@@ -79,17 +79,22 @@ export function scheduleProcessAbort(gracePeriodMs = 10_000): void {
     if (killScheduled)
         return;
     killScheduled = true;
-    setTimeout(() => void import('why-is-node-running')
-        .then(x => x.default())
-        .catch(() => { })
-        .finally(() => {
-            setTimeout(() => {
-                process.kill(process.pid, 'SIGKILL');
-                if ('reallyExit' in process && typeof process.reallyExit === 'function')
-                    (process.reallyExit as (code: number) => never)(1);
-                process.abort();
-            }, 100).unref();
-        }), gracePeriodMs).unref();
+    void scheduleProcessAbortAsync(gracePeriodMs).catch(() => { });
+}
+
+async function scheduleProcessAbortAsync(gracePeriodMs: number): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve, gracePeriodMs).unref());
+    const { default: whyIsNodeRunning } = await import('why-is-node-running');
+    try {
+        whyIsNodeRunning();
+    } catch {
+        // NO-OP
+    }
+    await new Promise(resolve => setTimeout(resolve, 100).unref());
+    process.kill(process.pid, 'SIGKILL');
+    if ('reallyExit' in process && typeof process.reallyExit === 'function')
+        (process.reallyExit as (code: number) => never)(1);
+    process.abort();
 }
 
 function getCallerFile(fn: (...args: never) => unknown): string | undefined {
@@ -157,7 +162,7 @@ function getLoggerName(appName: string, workerId: string | undefined, instanceId
     }
     if (workerId !== undefined)
         loggerName += `(${workerId})`;
-    return `${loggerName}@${instanceId}`;
+    return `[${instanceId}]${loggerName.replace(/^@.*?\//, '')}`;
 }
 
 function listenToProcesAbort(controller: AbortController, signals: NodeJS.Signals[]): Disposable {

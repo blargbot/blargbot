@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { usingTimeout, whenAborted } from '@blargbot/util';
 
-import type { AmqpChannel, AmqpConsumeOptions, AmqpConsumer, AmqpExchange, AmqpGetExchange, AmqpGetQueue, AmqpQueue, AmqpReplyOptions } from './AmqpChannel.js';
+import type { AmqpChannel, AmqpConsumeOptions, AmqpConsumer, AmqpExchange, AmqpGetExchange, AmqpGetQueue, AmqpQueue, AmqpReplyOptions } from './AmqpConnection.js';
 import type { AmqpMessage } from './AmqpMessage.js';
 import { ReplyTarget } from './ReplyTarget.js';
 

@@ -1,12 +1,30 @@
 import type { RethinkConfiguration } from '@blargbot/config';
+import type { Logger } from '@blargbot/logger';
 import r from 'rethinkdb';
 
-export class RethinkDb {
+export class RethinkDb implements AsyncDisposable {
+    #disposed = false;
     #connection?: Promise<r.Connection>;
     readonly #options: RethinkConfiguration;
+    readonly #logger: Logger;
 
-    public constructor(options: RethinkConfiguration) {
+    public constructor(options: RethinkConfiguration, logger: Logger) {
         this.#options = options;
+        this.#logger = logger;
+    }
+
+    public async [Symbol.asyncDispose](): Promise<void> {
+        if (this.#disposed)
+            return;
+        this.#disposed = true;
+        if (this.#connection === undefined)
+            return;
+
+        try {
+            await (await this.#connection).close();
+        } catch {
+            // NO-OP
+        }
     }
 
     public async query<T>(query: r.Query<T>): Promise<T>
@@ -23,7 +41,7 @@ export class RethinkDb {
         return result;
     }
 
-    public async * stream<T>(query: r.Query<r.Cursor<T>>): AsyncIterableIterator<T> {
+    public async * stream<T>(query: r.Query<r.Cursor<T>>): AsyncGenerator<T, void, void> {
         const cursor = await this.query(query);
         while (true) {
             try {
@@ -41,26 +59,30 @@ export class RethinkDb {
     }
 
     #getConnection(): Promise<r.Connection> {
+        if (this.#disposed)
+            throw new Error('RethinkDb has been disposed');
         return this.#connection ??= this.#connect();
     }
 
     async #connect(): Promise<r.Connection> {
         try {
+            this.#logger.debug('Connecting to RethinkDB');
             const connection = await r.connect({
                 timeout: 10000,
                 ...this.#options
             });
-            connection.on('close', () => this.#connection = undefined);
+            this.#logger.init('Connected to RethinkDB');
+            connection.on('close', () => {
+                if (!this.#disposed)
+                    this.#logger.error('Disconnected from RethinkDB');
+                this.#connection = undefined;
+            });
             return connection;
         } catch (err: unknown) {
             this.#connection = undefined;
+            this.#logger.error('Failed to connect to RethinkDB', err);
             throw err;
         }
-    }
-
-    public async disconnect(): Promise<void> {
-        const connection = await this.#connection;
-        await connection?.close();
     }
 
     public epochTime(time: number): r.Expression<r.Time> {
@@ -77,7 +99,7 @@ export class RethinkDb {
 
     public setExpr(value?: undefined): r.Expression<undefined>
     public setExpr<T>(value: T): r.Expression<T>
-    public setExpr<T>(value?: T  ): r.Expression<T | undefined> {
+    public setExpr<T>(value?: T): r.Expression<T | undefined> {
         if (value === undefined)
             return r.literal();
         return r.literal(this.addExpr(value));

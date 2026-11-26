@@ -77,8 +77,6 @@ export class SubtagTestContext {
     public authorId: string | undefined = makeId('author');
     public authorizerId = makeId('authorizer');
     public botId = makeId('bot');
-    public tagName = makeId('tagName');
-    public isCC = false;
     public flagDefinitions: FlagDefinition[] = [];
     public prefix: string | undefined = undefined;
     public readonly input: Mutable<BBTagInput> = { array: [], flags: { _: '' } };
@@ -104,8 +102,6 @@ export class SubtagTestContext {
         this.root.setup(m => m.authorId).invokes(() => this.authorId, { isFallback: true });
         this.root.setup(m => m.authorizerId).invokes(() => this.authorizerId, { isFallback: true });
         this.root.setup(m => m.botId).invokes(() => this.botId, { isFallback: true });
-        this.root.setup(m => m.tagName).invokes(() => this.tagName, { isFallback: true });
-        this.root.setup(m => m.isCC).invokes(() => this.isCC, { isFallback: true });
         this.root.setup(m => m.input).returns(this.input, { isFallback: true });
         this.root.setup(m => m.prefix).invokes(() => this.prefix, { isFallback: true });
         this.root.setup(m => m.ownedMessageIds).returns(this.ownedMessages, { isFallback: true });

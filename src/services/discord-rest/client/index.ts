@@ -2,15 +2,9 @@ import type { AmqpChannel } from '@blargbot/amqp';
 import { getDiscordRestChannel } from '@blargbot/discord-rest-amqp';
 import type { MakeRequestOptions, RequestMethods, RestManager, RestRequestRejection } from '@discordeno/rest';
 
-export interface RequestHandlerOptions {
-    amqp: AmqpChannel;
-    discord: RestManager;
-}
-
-export function createRequestHandler(options: RequestHandlerOptions): RestManager['makeRequest'] {
-    const { amqp, discord } = options;
+export function installRequestHandler<Discord extends RestManager>(discord: Discord, amqp: AmqpChannel): Discord {
     const queue = getDiscordRestChannel(amqp);
-    return async<T>(method: RequestMethods, url: string, options?: MakeRequestOptions): Promise<T> => {
+    discord.makeRequest = async<T>(method: RequestMethods, url: string, options?: MakeRequestOptions): Promise<T> => {
         const path = url.startsWith('/') ? url as `/${string}` : `/${url}` as const;
         const signal = options?.signal;
 
@@ -36,4 +30,5 @@ export function createRequestHandler(options: RequestHandlerOptions): RestManage
 
         return response.body as T;
     };
+    return discord;
 }

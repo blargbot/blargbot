@@ -4,7 +4,7 @@ import type { ClusterOptions } from '@blargbot/cluster';
 import type { Configuration } from '@blargbot/config';
 import type { EvalResult } from '@blargbot/core';
 import { BaseClient, BaseService, ModuleLoader } from '@blargbot/core';
-import { ImageRenderer } from '@blargbot/image-renderer';
+import { ImageRendererClient } from '@blargbot/image-renderer';
 import type { Logger } from '@blargbot/logger';
 import { GatewayIntentBits } from 'discord-api-types/v9';
 import moment from 'moment-timezone';
@@ -40,7 +40,7 @@ export class Cluster extends BaseClient {
     public readonly version: VersionStateManager;
     public readonly guilds: GuildManager;
     public readonly announcements: AnnouncementManager;
-    public readonly images: ImageRenderer;
+    public readonly images: ImageRendererClient;
 
     public constructor(
         worker: ClusterWorker,
@@ -111,7 +111,7 @@ export class Cluster extends BaseClient {
         this.awaiter = new AwaiterManager(this.logger);
         this.version = new VersionStateManager(this.database.vars);
         this.announcements = new AnnouncementManager(this.database.guilds, this.util, this.commands.default);
-        this.images = new ImageRenderer(this.amqp);
+        this.images = new ImageRendererClient(this.amqp);
 
         this.services.on('add', module => void module.start());
         this.services.on('remove', module => void module.stop());

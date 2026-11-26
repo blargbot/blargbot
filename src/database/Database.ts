@@ -3,9 +3,8 @@ import type { Logger } from '@blargbot/logger';
 import { sleep } from '@blargbot/util';
 import Airtable from 'airtable';
 import type { AirtableBase } from 'airtable/lib/airtable_base.js';
-import { auth as CassandraAuth, Client as Cassandra } from 'cassandra-driver';
 
-import { PostgresDb, RethinkDb } from './clients/index.js';
+import { Cassandra, PostgresDb, RethinkDb } from './clients/index.js';
 import type { DatabaseOptions } from './DatabaseOptions.js';
 import { AirtableSuggesterStore } from './stores/AirtableSuggesterStore.js';
 import { AirtableSuggestionStore } from './stores/AirtableSuggestionStore.js';
@@ -50,17 +49,9 @@ export class Database {
         this.#airtable = new Airtable({
             apiKey: options.airtable.key
         }).base(options.airtable.base);
-        this.#rethink = new RethinkDb(options.rethink);
-        this.#postgres = new PostgresDb(options.logger, options.postgres);
-        this.#cassandra = new Cassandra({
-            localDataCenter: 'datacenter1',
-            contactPoints: [...options.cassandra.contactPoints],
-            keyspace: options.cassandra.keyspace,
-            authProvider: new CassandraAuth.PlainTextAuthProvider(
-                options.cassandra.username,
-                options.cassandra.password
-            )
-        });
+        this.#rethink = new RethinkDb(options.rethink, options.logger);
+        this.#postgres = new PostgresDb(options.postgres, options.logger);
+        this.#cassandra = new Cassandra(options.cassandra, options.logger);
         this.#logger = options.logger;
         this.#guilds = new RethinkDbGuildStore(this.#rethink, this.#logger, options.shouldCacheGuild);
         this.#users = new RethinkDbUserStore(this.#rethink, this.#logger, options.shouldCacheUser);

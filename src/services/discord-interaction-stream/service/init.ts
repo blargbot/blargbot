@@ -1,9 +1,9 @@
-import type { DiscordGateway } from '@blargbot/discord-gateway';
+import type { DiscordGatewayClient } from '@blargbot/discord-gateway';
 import type { DiscordInteractionStreamChannel, StreamInteractionsItem } from '@blargbot/discord-interaction-stream-amqp';
 import { createPushIterable, whenAborted } from '@blargbot/util';
 
 export interface Options {
-    readonly gateway: DiscordGateway;
+    readonly gateway: DiscordGatewayClient;
     readonly interactions: DiscordInteractionStreamChannel;
     readonly partitionCount: number;
     readonly partitionId: number;
@@ -12,13 +12,12 @@ export interface Options {
 export async function init(options: Options): Promise<AsyncDisposable> {
     const { gateway, interactions, partitionCount, partitionId } = options;
 
-    const source = await gateway.getCategory('discord-interaction-stream', ['MESSAGE_CREATE'], partitionCount);
+    const source = await gateway.getCategory('discord-interaction-stream', ['INTERACTION_CREATE'], partitionCount);
     const handlerMaps = new Map<StreamInteractionsItem['type'] | typeof anyInteractionType, Set<(message: StreamInteractionsItem) => void>>();
     const anyInteractionType = Symbol();
     const empty = Object.freeze([]);
 
-    const interactionConsumer = await source.subscribe(partitionId, dispatch => {
-        const interaction = dispatch.d as StreamInteractionsItem;
+    const interactionConsumer = await source.subscribe(partitionId, ({ d: interaction }) => {
         for (const type of [interaction.type, anyInteractionType] as const)
             for (const handler of handlerMaps.get(type) ?? empty)
                 handler(interaction);

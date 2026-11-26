@@ -33,20 +33,20 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 const otherSubtag = {
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup(m => m.parseInput(ctx.bbtag, '')).returns({
                     array: [],
@@ -76,19 +76,19 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 const otherSubtag = {
                     content: '{assert}{eval}'
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 0,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup(m => m.parseInput(ctx.bbtag, '')).returns({
                     array: [],
@@ -118,20 +118,20 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 const otherSubtag = {
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup((m, $) => m.parseInput(ctx.bbtag, $(['abc', '\\"def\\"', 'ghi']))).returns({
                     array: ['abc', '\\"def\\"', 'ghi'],
@@ -161,20 +161,20 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 const otherSubtag = {
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup((m, $) => m.parseInput(ctx.bbtag, $(['abc', '{"def":123}']))).returns({
                     array: ['abc', '{"def":123}'],
@@ -221,13 +221,13 @@ await runSubtagTests({
                     content: '{fail}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup(m => m.parseInput(ctx.bbtag, '')).returns({
                     array: [],
@@ -256,7 +256,7 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 ctx.input.flags = { _: 'This is some input text' };
@@ -264,13 +264,13 @@ await runSubtagTests({
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup((m, $) => m.parseInput(ctx.bbtag, $(['arg1', 'arg2', '-f flag value']))).returns({
                     array: ['arg1', 'arg2', '-f flag value'],
@@ -304,7 +304,7 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 ctx.input.flags = { _: 'This is some input text' };
@@ -312,13 +312,13 @@ await runSubtagTests({
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup(m => m.parseInput(ctx.bbtag, 'arg1 arg2 -f flag value')).returns({
                     array: ['arg1', 'arg2', '-f', 'flag', 'value'],
@@ -352,7 +352,7 @@ await runSubtagTests({
                 { start: 8, end: 14, error: new MarkerError('eval', 8) }
             ],
             setup(ctx) {
-                ctx.tagName = 'test tag';
+                ctx.root.setup(m => m.tagName).returns('test tag').mustHappen();
                 ctx.bbtag.root.recursion.depth = 100;
                 ctx.input.array = ['This', 'is', 'some', 'input', 'text'];
                 ctx.input.flags = { _: 'This is some input text' };
@@ -360,13 +360,13 @@ await runSubtagTests({
                     content: '{assert}{eval}',
                     cooldown: 7
                 };
+                ctx.root.setup(m => m.source).returns('foo').mustHappen();
                 features.setup(m => m.getCustomCommand(ctx.guildId, 'othersubtag')).resolves(otherSubtag).mustHappen(1);
                 features.setup((m, $) => m.assertTagCooldown($({
                     guildId: ctx.guildId,
                     userId: ctx.userId,
-                    tagName: 'othersubtag',
                     cooldownMs: 7,
-                    isCC: ctx.isCC
+                    source: 'foo'
                 }))).resolves().mustHappen(1);
                 features.setup(m => m.parseInput(ctx.bbtag, 'arg1 arg2 \\-f flag value')).returns({
                     array: ['arg1', 'arg2', '-f', 'flag', 'value'],

@@ -130,6 +130,8 @@ class NormalizedCommandTag implements ICommand<NamedGuildCommandTag> {
             flagDefinitions: details.flags ?? [],
             silent: false,
             isCC: true,
+            canPing: true,
+            source: `custom command \`${context.commandName}\``,
             tagVars: details.tagVars,
             limit: new CustomCommandLimit(context.channel.guild.memberCount),
             author: details.author ?? undefined,

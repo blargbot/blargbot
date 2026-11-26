@@ -327,7 +327,6 @@ function* generateScopeTestCases(tagVars: boolean): Generator<SubtagTestCase> {
                 })],
                 setup(ctx) {
                     ctx.userId = authorId;
-                    ctx.tagName = tagName;
                     getLock.setup(m => m(scope, 'myLock')).returns(lock.instance).mustHappen(1);
                     lock.setup(m => m[lockMode]()).resolves(lockHandle.instance).mustHappen(1);
                     lockHandle[Symbol.asyncDispose].setup(m => m()).resolves().mustHappen(1);

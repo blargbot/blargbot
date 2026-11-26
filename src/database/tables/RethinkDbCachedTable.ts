@@ -108,16 +108,16 @@ export class RethinkDbCachedTable<Table extends { [P in KeyName]: string }, KeyN
         return returnValue === true ? result : result.length > 0;
     }
 
-    public watchChanges(shouldCache: (id: string) => boolean = () => true): void {
-        void this.#watchChangesCore(shouldCache);
+    public watchChanges(shouldCache: (id: string) => boolean = () => true, signal?: AbortSignal): void {
+        void this.#watchChangesCore(shouldCache, signal);
     }
 
-    async #watchChangesCore(shouldCache: (id: string) => boolean = () => true): Promise<never> {
+    async #watchChangesCore(shouldCache: (id: string) => boolean = () => true, signal?: AbortSignal): Promise<void> {
         this.logger.info(`Registering a ${this.table} changefeed!`);
 
-        while (true) {
+        while (signal?.aborted !== true) {
             try {
-                const changefeed = this.stream(t => t.changes({ squash: true }));
+                const changefeed = this.stream(t => t.changes({ squash: true }), signal);
                 for await (const data of changefeed) {
                     if (!guard.hasValue(data.new_val)) {
                         if (guard.hasValue(data.old_val))

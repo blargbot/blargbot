@@ -1,0 +1,20 @@
+{
+    "name": "@blargbot/greetings-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/bbtag-runner": "workspace:^",
+        "@blargbot/database": "workspace:^",
+        "@blargbot/discord-gateway": "workspace:^",
+        "@blargbot/discord-rest": "workspace:^",
+        "@blargbot/domain": "workspace:^",
+        "@blargbot/greetings-amqp": "workspace:^",
+        "@discordeno/rest": "^22.0.0-beta.2"
+    }
+}

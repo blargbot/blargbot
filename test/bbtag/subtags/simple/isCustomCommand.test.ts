@@ -10,12 +10,16 @@ await runSubtagTests({
         {
             code: '{iscc}',
             expected: 'true',
-            setup(ctx) { ctx.isCC = true; }
+            setup(ctx) {
+                ctx.root.setup(m => m.isCC).returns(true).mustHappen(1);
+            }
         },
         {
             code: '{iscc}',
             expected: 'false',
-            setup(ctx) { ctx.isCC = false; }
+            setup(ctx) {
+                ctx.root.setup(m => m.isCC).returns(false).mustHappen(1);
+            }
         }
     ]
 });

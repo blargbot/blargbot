@@ -11,14 +11,14 @@ await runSubtagTests({
             code: '{commandname}',
             expected: 'My cool command',
             setup(ctx) {
-                ctx.tagName = 'My cool command';
+                ctx.root.setup(m => m.tagName).returns('My cool command').mustHappen(1);
             }
         },
         {
             code: '{commandname}',
             expected: 'My cool command',
             setup(ctx) {
-                ctx.tagName = 'My cool command';
+                ctx.root.setup(m => m.tagName).returns('My cool command').mustHappen(1);
                 ctx.bbtag.enterScope();
                 ctx.bbtag.local.tagName = 'WRONG';
             }

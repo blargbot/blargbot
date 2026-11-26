@@ -63,13 +63,18 @@ export class OutputSubtag extends CompiledSubtag {
             content,
             embeds,
             files,
-            allowedMentions: {
-                everyone: context.root.allowedMentions.everybody
-                    && context.root.isCC
-                    && await this.#features.canPingEveryone(context.root.guildId),
-                roles: context.root.isCC ? context.root.allowedMentions.roles : new Set(),
-                users: context.root.isCC ? context.root.allowedMentions.users : new Set()
-            }
+            allowedMentions: context.root.canPing
+                ? {
+                    everyone: context.root.allowedMentions.everybody
+                        && await this.#features.canPingEveryone(context.root.guildId),
+                    roles: context.root.allowedMentions.roles,
+                    users: context.root.allowedMentions.users
+                }
+                : {
+                    everyone: false,
+                    roles: new Set(),
+                    users: new Set()
+                }
         });
 
         if (response.success) {

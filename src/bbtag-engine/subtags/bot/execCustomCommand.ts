@@ -65,8 +65,7 @@ export class ExecCustomCommandSubtag extends CompiledSubtag {
         await this.#features.assertTagCooldown({
             guildId: context.root.guildId,
             userId: context.root.userId,
-            tagName: context.local.tagName,
-            isCC: context.root.isCC,
+            source: context.root.source,
             cooldownMs: ccommand.cooldown ?? 0
         });
         using _recurse = context.enterRecursion();

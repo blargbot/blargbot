@@ -1,5 +1,5 @@
 import { guard } from '@blargbot/core';
-import type { DiscordTagSet, Dump  } from '@blargbot/domain';
+import type { DiscordTagSet, Snowflake } from '@blargbot/domain';
 import type { APIEmbed } from 'discord-api-types/v9';
 
 import type { Api } from '../Api.js';
@@ -20,18 +20,24 @@ export class DumpsRoute extends BaseRoute<['/dumps']> {
     }
 
     public async getDump(id: string): Promise<ApiResponse> {
-        const dump = await this.#api.database.dumps.get(id);
-        if (dump === undefined)
+        if (!/^\d+$/.test(id))
+            return this.notFound();
+        const dump = await this.#api.dumps.get(BigInt(id));
+        if (dump === null)
             return this.notFound();
 
         const result: ExpandedDump = {
-            ...dump,
+            channelid: dump.channelId.toString(),
+            expiry: dump.expiry.total({ unit: 'milliseconds', relativeTo: Temporal.Now.zonedDateTimeISO() }),
+            id: dump.id.toString(),
+            content: dump.content,
+            embeds: dump.embeds,
             parsedChannels: {},
             parsedRoles: {},
             parsedUsers: {}
         };
 
-        const channel = await this.#api.util.getChannel(dump.channelid.toString());
+        const channel = await this.#api.util.getChannel(dump.channelId.toString());
         if (channel !== undefined && guard.isGuildChannel(channel)) {
             if (dump.content !== undefined)
                 await this.#api.util.loadDiscordTagData(dump.content, channel.guild.id, result);
@@ -51,5 +57,10 @@ export class DumpsRoute extends BaseRoute<['/dumps']> {
     }
 }
 
-interface ExpandedDump extends Dump, DiscordTagSet {
+interface ExpandedDump extends DiscordTagSet {
+    readonly id: Snowflake & string;
+    readonly content?: string;
+    readonly embeds?: object[];
+    readonly channelid: Snowflake & string;
+    readonly expiry: number;
 }

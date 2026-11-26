@@ -7,7 +7,6 @@ export * from './StoredTag.js';
 export * from './tagVariables/index.js';
 export * from './users/index.js';
 export * from './botVariables/index.js';
-export * from './Dump.js';
 export * from './MessageFilter.js';
 export * from './Snowflake.js';
 export * from './StoredTag.js';

@@ -3,7 +3,7 @@ import { createPushIterable, whenAborted } from '@blargbot/util';
 import type { Options } from 'amqplib';
 import { randomUUID } from 'crypto';
 
-import type { AmqpChannel, AmqpConsumeMessage, AmqpConsumer, AmqpExchange, AmqpQueue, AmqpReplyOptions } from './AmqpChannel.js';
+import type { AmqpChannel, AmqpConsumeMessage, AmqpConsumer, AmqpExchange, AmqpQueue, AmqpReplyOptions } from './AmqpConnection.js';
 import type { AmqpMessage } from './AmqpMessage.js';
 
 export class ReplyTarget implements AsyncDisposable {

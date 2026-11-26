@@ -3,9 +3,11 @@ import { inferReturnType } from '@blargbot/amqp';
 
 export type * from './types.js';
 
-export const getTemplateChannel = inferReturnType((channel: AmqpChannel) => {
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const get_TemplateChannel = inferReturnType((channel: AmqpChannel) => {
     void channel;
     return {
     };
 });
-export interface TemplateChannel extends ReturnType<typeof getTemplateChannel> { };
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export interface _TemplateChannel extends ReturnType<typeof get_TemplateChannel> { };

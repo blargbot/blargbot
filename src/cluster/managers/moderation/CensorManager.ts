@@ -79,6 +79,8 @@ export class CensorManager extends ModerationManagerBase {
                 input: message.content,
                 flagDefinitions: [],
                 isCC: true,
+                canPing: true,
+                source: `censor \`${id}\``,
                 tagVars: false,
                 limit: new CustomCommandLimit(),
                 author: tag.author ?? undefined,

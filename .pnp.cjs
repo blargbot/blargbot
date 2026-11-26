@@ -199,6 +199,18 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/services/domain-whitelist/service"\
     },\
     {\
+      "name": "@blargbot/greetings-amqp",\
+      "reference": "workspace:src/services/greetings/amqp"\
+    },\
+    {\
+      "name": "@blargbot/greetings",\
+      "reference": "workspace:src/services/greetings/client"\
+    },\
+    {\
+      "name": "@blargbot/greetings-service",\
+      "reference": "workspace:src/services/greetings/service"\
+    },\
+    {\
       "name": "@blargbot/image-renderer-amqp",\
       "reference": "workspace:src/services/image-renderer/amqp"\
     },\
@@ -303,6 +315,9 @@ const RAW_RUNTIME_STATE =
     ["@blargbot/domain-whitelist-amqp", ["workspace:src/services/domain-whitelist/amqp"]],\
     ["@blargbot/domain-whitelist-service", ["workspace:src/services/domain-whitelist/service"]],\
     ["@blargbot/formatting", ["workspace:src/packages/formatting"]],\
+    ["@blargbot/greetings", ["workspace:src/services/greetings/client"]],\
+    ["@blargbot/greetings-amqp", ["workspace:src/services/greetings/amqp"]],\
+    ["@blargbot/greetings-service", ["workspace:src/services/greetings/service"]],\
     ["@blargbot/image-renderer", ["workspace:src/services/image-renderer/client"]],\
     ["@blargbot/image-renderer-amqp", ["workspace:src/services/image-renderer/amqp"]],\
     ["@blargbot/image-renderer-service", ["workspace:src/services/image-renderer/service"]],\
@@ -1013,6 +1028,45 @@ const RAW_RUNTIME_STATE =
         "linkType": "SOFT"\
       }]\
     ]],\
+    ["@blargbot/greetings", [\
+      ["workspace:src/services/greetings/client", {\
+        "packageLocation": "./src/services/greetings/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/greetings", "workspace:src/services/greetings/client"],\
+          ["@blargbot/greetings-amqp", "workspace:src/services/greetings/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/greetings-amqp", [\
+      ["workspace:src/services/greetings/amqp", {\
+        "packageLocation": "./src/services/greetings/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/greetings-amqp", "workspace:src/services/greetings/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/greetings-service", [\
+      ["workspace:src/services/greetings/service", {\
+        "packageLocation": "./src/services/greetings/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/bbtag-runner", "workspace:src/services/bbtag-runner/client"],\
+          ["@blargbot/database", "workspace:src/database"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-rest", "workspace:src/services/discord-rest/client"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/greetings-amqp", "workspace:src/services/greetings/amqp"],\
+          ["@blargbot/greetings-service", "workspace:src/services/greetings/service"],\
+          ["@discordeno/rest", "npm:22.0.0-beta.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
     ["@blargbot/image-renderer", [\
       ["workspace:src/services/image-renderer/client", {\
         "packageLocation": "./src/services/image-renderer/client/",\
@@ -1096,11 +1150,11 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./src/services/markdown-dump/service/",\
         "packageDependencies": [\
           ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/database", "workspace:src/database"],\
           ["@blargbot/domain", "workspace:src/domain"],\
           ["@blargbot/markdown-dump-amqp", "workspace:src/services/markdown-dump/amqp"],\
           ["@blargbot/markdown-dump-service", "workspace:src/services/markdown-dump/service"],\
-          ["@blargbot/util", "workspace:src/packages/util"],\
-          ["cassandra-driver", "npm:4.6.4"]\
+          ["@blargbot/util", "workspace:src/packages/util"]\
         ],\
         "linkType": "SOFT"\
       }]\

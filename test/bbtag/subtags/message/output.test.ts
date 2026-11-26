@@ -27,7 +27,7 @@ await runSubtagTests({
             code: '{output}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from('test content'), name: 'test.txt' }];
@@ -62,7 +62,7 @@ await runSubtagTests({
             code: '{output}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from('test content'), name: 'test.txt' }];
                 const roleMentions = ['56789043764325674', '345678238285862342'];
@@ -96,7 +96,7 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = true;
+                ctx.root.setup(m => m.canPing).returns(true).mustHappen(1);
                 features.setup(m => m.canPingEveryone(ctx.guildId)).resolves(true).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from('test content'), name: 'test.txt' }];
@@ -131,7 +131,7 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from('test content'), name: 'test.txt' }];
                 const roleMentions = ['56789043764325674', '345678238285862342'];
@@ -165,7 +165,7 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 ctx.bbtag.root.output.embeds = undefined;
                 ctx.bbtag.root.output.files = undefined;
                 ctx.bbtag.root.allowedMentions.everybody = false;
@@ -192,7 +192,6 @@ await runSubtagTests({
             code: '{output}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
                 ctx.bbtag.root.output.messageId = '0987654331234567';
             },
             assert(ctx) {
@@ -204,7 +203,6 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '`Cannot send multiple outputs`',
             setup(ctx) {
-                ctx.isCC = false;
                 ctx.bbtag.root.output.messageId = '0987654331234567';
             },
             errors: [
@@ -219,7 +217,7 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from('test content'), name: 'test.txt' }];
                 const roleMentions = ['56789043764325674', '345678238285862342'];
@@ -255,7 +253,7 @@ await runSubtagTests({
             code: '{output;This is my message content}',
             expected: '0987654331234567',
             setup(ctx) {
-                ctx.isCC = false;
+                ctx.root.setup(m => m.canPing).returns(false).mustHappen(1);
                 const embeds = [{ title: 'abc' }];
                 const files = [{ file: Buffer.from(Buffer.from('test content')), name: 'test.txt' }];
                 const roleMentions = ['56789043764325674', '345678238285862342'];

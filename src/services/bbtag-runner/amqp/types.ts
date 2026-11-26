@@ -3,14 +3,26 @@
 import { amqpJsonCodec } from '@blargbot/amqp';
 import z from 'zod';
 
-export interface EditDomainWhitelistNotification extends z.infer<typeof EditDomainWhitelistNotification> { }
-export const EditDomainWhitelistNotification = amqpJsonCodec(z.strictObject({
-    type: z.enum(['ALLOW', 'DENY']),
-    domains: z.array(z.string())
-}));
-
-export interface SyncDomainWhitelistNotification extends z.infer<typeof SyncDomainWhitelistNotification> { }
-export const SyncDomainWhitelistNotification = amqpJsonCodec(z.strictObject({
-    version: z.number(),
-    domains: z.array(z.string())
+export interface ExecuteBBTagRequest extends z.infer<typeof ExecuteBBTagRequest> { }
+export const ExecuteBBTagRequest = amqpJsonCodec(z.strictObject({
+    guildId: z.bigint().optional(),
+    channelId: z.bigint(),
+    userId: z.bigint(),
+    messageId: z.bigint().optional(),
+    authorId: z.bigint().optional(),
+    authorizerId: z.bigint().optional(),
+    tagName: z.string(),
+    tagVars: z.boolean(),
+    cooldownMs: z.number().nonnegative(),
+    prefix: z.string().optional(),
+    source: z.string(),
+    isCC: z.boolean(),
+    canPing: z.boolean(),
+    flagDefinitions: z.object({
+        flag: z.literal('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')),
+        word: z.string()
+    }).array(),
+    input: z.string(),
+    runtimeTier: z.literal(['unlimited', 'elevated', 'standard', 'reduced', 'strict']),
+    silent: z.boolean()
 }));

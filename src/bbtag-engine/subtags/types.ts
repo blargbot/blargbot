@@ -50,8 +50,7 @@ export interface AsyncRegex {
 export interface CooldownScope {
     readonly guildId: string;
     readonly userId: string;
-    readonly tagName: string;
-    readonly isCC: boolean;
+    readonly source: string;
     readonly cooldownMs: number;
 }
 

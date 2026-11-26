@@ -2,7 +2,7 @@ import type { AmqpChannel, SendOptions } from '@blargbot/amqp';
 import type { DomainWhitelistChannel, SyncDomainWhitelistNotification } from '@blargbot/domain-whitelist-amqp';
 import { getDomainWhitelistChannel } from '@blargbot/domain-whitelist-amqp';
 
-export interface DomainWhitelist extends Iterable<string> {
+export interface DomainWhitelistClient extends Iterable<string> {
     refresh(): Promise<void>;
     allow(domains: string[], options?: SendOptions): Promise<void>;
     deny(domains: string[], options?: SendOptions): Promise<void>;
@@ -10,7 +10,7 @@ export interface DomainWhitelist extends Iterable<string> {
     has(domain: string): boolean;
 }
 // eslint-disable-next-line @typescript-eslint/naming-convention, no-useless-assignment
-export const DomainWhitelist = class implements DomainWhitelist {
+export const DomainWhitelistClient = class implements DomainWhitelistClient {
     readonly #channel: DomainWhitelistChannel;
     #watch?: Promise<AsyncDisposable>;
     #version?: number;

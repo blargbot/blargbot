@@ -7,22 +7,28 @@ import type { RethinkDb } from '../clients/index.js';
 import { RethinkDbCachedTable } from '../tables/RethinkDbCachedTable.js';
 import type { RethinkDbTable } from '../tables/RethinkDbTable.js';
 
-export class RethinkDbGuildStore implements GuildStore {
+export class RethinkDbGuildStore implements GuildStore, Disposable {
     readonly #table: RethinkDbCachedTable<StoredGuild, 'guildid'>;
     readonly #logger: Logger;
+    readonly #controller = new AbortController();
 
     public constructor(
         rethinkDb: RethinkDb,
         logger: Logger,
-        shouldCache: (id: string) => boolean
+        shouldCache?: (id: string) => boolean
     ) {
         this.#table = new RethinkDbCachedTable('guild', 'guildid', rethinkDb, logger);
-        this.#table.watchChanges(shouldCache);
+        if (shouldCache !== undefined)
+            this.#table.watchChanges(shouldCache, this.#controller.signal);
         this.#logger = logger;
     }
 
     public async reset(guild: GuildDetails): Promise<void> {
         await this.#table.set(guild.id, this.#initialState(guild));
+    }
+
+    public [Symbol.dispose](): void {
+        this.#controller.abort(new Error('Store was disposed'));
     }
 
     #initialState(guild: GuildDetails): StoredGuild {

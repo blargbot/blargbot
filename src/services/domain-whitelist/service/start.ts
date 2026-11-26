@@ -8,7 +8,8 @@ await using app = createApp();
 
 await using whitelist = getDomainWhitelistChannel(app.amqp);
 
-const rethinkdb = new RethinkDb(app.config.rethink);
+await using rethinkdb = new RethinkDb(app.config.rethink, app.logger);
+await rethinkdb.connect();
 const database = new RethinkDbBotVariableStore(rethinkdb, app.logger);
 
 await using _service = await init({

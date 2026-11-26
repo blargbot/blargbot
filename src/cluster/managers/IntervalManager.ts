@@ -90,6 +90,8 @@ export class IntervalManager {
                 flagDefinitions: [],
                 silent: true,
                 isCC: true,
+                canPing: true,
+                source: 'interval',
                 tagVars: false,
                 limit: new CustomCommandLimit(channel.guild.memberCount),
                 author: interval.author ?? undefined,

@@ -5,7 +5,7 @@ import { ChannelType, createTagVariableScopeFactory, DiscordPermissions, SubtagP
 import type { ApiResult } from '@blargbot/bbtag-engine/subtags';
 import Emote from '@blargbot/discord-emote';
 import type { GuildStore, TagStore, TagVariableStore } from '@blargbot/domain';
-import type { DomainWhitelist } from '@blargbot/domain-whitelist';
+import type { DomainWhitelistClient } from '@blargbot/domain-whitelist';
 import type { Logger } from '@blargbot/logger';
 import type { AsyncRegexRunner, sleep } from '@blargbot/util';
 import { memoize } from '@blargbot/util';
@@ -42,7 +42,7 @@ export class BBTagService {
     readonly #guilds: GuildStore;
     readonly #regex: AsyncRegexRunner;
     readonly #brainfuck: Brainfuck;
-    readonly #domains: DomainWhitelist;
+    readonly #domains: DomainWhitelistClient;
 
     public constructor(options: BBTagServiceOptions) {
         this.#discord = options.discord;

@@ -1,9 +1,9 @@
-import type { DiscordGateway } from '@blargbot/discord-gateway';
+import type { DiscordGatewayClient } from '@blargbot/discord-gateway';
 import type { DiscordMessageStreamChannel, StreamMessagesItem } from '@blargbot/discord-message-stream-amqp';
 import { createPushIterable, whenAborted } from '@blargbot/util';
 
 export interface Options {
-    readonly gateway: DiscordGateway;
+    readonly gateway: DiscordGatewayClient;
     readonly messages: DiscordMessageStreamChannel;
     readonly partitionCount: number;
     readonly partitionId: number;
@@ -15,8 +15,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     const source = await gateway.getCategory('discord-message-stream', ['MESSAGE_CREATE'], partitionCount);
     const handlerMap = new Map<bigint, Set<(value: StreamMessagesItem) => void>>();
 
-    const messageConsumer = await source.subscribe(partitionId, dispatch => {
-        const message = dispatch.d as StreamMessagesItem;
+    const messageConsumer = await source.subscribe(partitionId, ({ d: message }) => {
         for (const handler of handlerMap.get(BigInt(message.channel_id)) ?? [])
             handler(message);
     });

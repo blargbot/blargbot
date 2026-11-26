@@ -119,6 +119,8 @@ export class AutoresponseManager {
             flagDefinitions: [],
             silent: isEverything,
             isCC: true,
+            canPing: true,
+            source: isEverything ? 'everything autoresponse' : `autoresponse \`${id}\``,
             tagVars: false,
             limit: isEverything
                 ? new EverythingAutoResponseLimit()

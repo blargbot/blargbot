@@ -21,7 +21,7 @@ export class RolemeManager {
             return;
 
         const rolemes = await this.#cluster.database.guilds.getRolemes(message.channel.guild.id);
-        for (const roleme of Object.values(rolemes ?? {})) {
+        for (const [id, roleme] of Object.entries(rolemes ?? {})) {
             if (roleme === undefined)
                 continue;
             if (roleme.channels.length > 0 && !roleme.channels.includes(message.channel.id))
@@ -37,7 +37,7 @@ export class RolemeManager {
                 const newRoleList = [...roleList];
                 await message.member.edit({ roles: newRoleList });
                 message.member.roles = newRoleList;
-                await this.invokeMessage(message, roleme);
+                await this.invokeMessage(id, message, roleme);
 
             } catch {
                 await this.#cluster.util.reply(message, new FormattableMessageContent({ content: templates.roleme.failed }));
@@ -45,7 +45,7 @@ export class RolemeManager {
         }
     }
 
-    public async invokeMessage(trigger: eris.Message<eris.KnownGuildTextableChannel>, roleme: GuildRolemeEntry): Promise<ExecutionResult> {
+    public async invokeMessage(id: string, trigger: eris.Message<eris.KnownGuildTextableChannel>, roleme: GuildRolemeEntry): Promise<ExecutionResult> {
         const tag = roleme.output ?? {
             content: 'Your roles have been edited!',
             author: ''
@@ -61,6 +61,8 @@ export class RolemeManager {
             flagDefinitions: [],
             silent: false,
             isCC: true,
+            canPing: true,
+            source: `roleme \`${id}\``,
             tagVars: false,
             limit: new CustomCommandLimit(trigger.channel.guild.memberCount),
             author: tag.author ?? undefined,

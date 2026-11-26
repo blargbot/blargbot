@@ -32,6 +32,8 @@ export interface BBTagRuntimeInput {
     readonly authorizer: string;
     readonly prefix: string | undefined;
     readonly isCC: boolean;
+    readonly canPing: boolean;
+    readonly source: string;
     readonly tagVars: boolean;
     readonly tagName: string;
     readonly flagDefinitions: readonly BBTagFlagDefinition[];
@@ -113,8 +115,7 @@ export class BBTagManager {
         const cooldown = this.#checkCooldown({
             guildId: context.root.guildId,
             userId: context.root.userId,
-            tagName: context.local.tagName,
-            isCC: context.root.isCC,
+            source: context.root.source,
             cooldownMs: options.cooldown
         });
         if (cooldown !== false) {
@@ -202,7 +203,7 @@ export class BBTagManager {
 
     static readonly #neverRun = Temporal.Instant.fromEpochMilliseconds(-100_000_000 * 24 * 60 * 60 * 1000);
     #checkCooldown(scope: Subtags.CooldownScope): Temporal.Duration | false {
-        const key = `${scope.guildId}:${scope.isCC}:${scope.userId}:${scope.tagName}`;
+        const key = `${scope.guildId}:${scope.source}:${scope.userId}`;
         const start = this.#cooldowns.getOrInsert(key, BBTagManager.#neverRun);
         const end = start.add({ milliseconds: scope.cooldownMs });
         const now = Temporal.Now.instant();
@@ -216,7 +217,7 @@ export class BBTagManager {
     #assertCooldown(scope: Subtags.CooldownScope): void {
         const diff = this.#checkCooldown(scope);
         if (diff !== false)
-            throw new TagCooldownError(scope.tagName, scope.isCC, diff);
+            throw new TagCooldownError(scope.source, diff);
     }
 
     #createContext(options: BBTagRuntimeInput): { context: BBTagContext; metadata: ClusterBBTagContextMetadata; } {
@@ -281,6 +282,8 @@ export class BBTagManager {
                     authorizerId: options.authorizer,
                     prefix: options.prefix,
                     isCC: options.isCC,
+                    canPing: options.canPing,
+                    source: options.source,
                     tagVars: options.tagVars,
                     silent: options.silent,
                     functions: new Map(),
@@ -415,6 +418,8 @@ export class BBTagManager {
             authorizer: obj.authorizer ?? obj.author ?? this.#cluster.discord.user.id,
             input: obj.inputRaw,
             isCC: obj.isCC,
+            canPing: obj.isCC,
+            source: obj.isCC ? `custom command \`${obj.tagName}\`` : `tag \`${obj.tagName}\``,
             limit: BaseRuntimeLimit.deserialize(obj.limit),
             messageId: obj.msg.id,
             channelId: obj.msg.channel.id,
@@ -1531,8 +1536,8 @@ function* getSubtagCalls(statement: BBTagExpression): IterableIterator<SubtagCal
 }
 
 class TagCooldownError extends BBTagRuntimeError {
-    public constructor(public readonly tagName: string, public readonly isCC: boolean, public readonly remaining: Temporal.Duration) {
-        super(`Cooldown: ${remaining.total({ unit: 'milliseconds', relativeTo: Temporal.Now.zonedDateTimeISO() })}`, `${isCC ? 'Custom command' : 'Tag'} ${tagName}`);
+    public constructor(public readonly kind: string, public readonly remaining: Temporal.Duration) {
+        super(`Cooldown: ${remaining.total({ unit: 'milliseconds', relativeTo: Temporal.Now.zonedDateTimeISO() })}`, kind);
     }
 }
 

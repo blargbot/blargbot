@@ -1,10 +1,10 @@
 import Emote from '@blargbot/discord-emote';
-import type { DiscordGateway } from '@blargbot/discord-gateway';
+import type { DiscordGatewayClient } from '@blargbot/discord-gateway';
 import type { DiscordReactionStreamChannel, StreamReactionsItem } from '@blargbot/discord-reaction-stream-amqp';
 import { createPushIterable, whenAborted } from '@blargbot/util';
 
 export interface Options {
-    readonly gateway: DiscordGateway;
+    readonly gateway: DiscordGatewayClient;
     readonly reactions: DiscordReactionStreamChannel;
     readonly partitionCount: number;
     readonly partitionId: number;
@@ -16,8 +16,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     const source = await gateway.getCategory('discord-reaction-stream', ['MESSAGE_REACTION_ADD'], partitionCount);
     const handlerMap = new Map<bigint, Set<(value: StreamReactionsItem) => void>>();
 
-    const reactionConsumer = await source.subscribe(partitionId, dispatch => {
-        const reaction = dispatch.d as StreamReactionsItem;
+    const reactionConsumer = await source.subscribe(partitionId, ({ d: reaction }) => {
         for (const handler of handlerMap.get(BigInt(reaction.message_id)) ?? [])
             handler(reaction);
     });

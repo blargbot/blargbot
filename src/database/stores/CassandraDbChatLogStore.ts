@@ -2,10 +2,11 @@ import { metrics, snowflake, zodStringToJson } from '@blargbot/core';
 import type { ChatLog, ChatLogMessage, ChatLogSearchOptions, ChatLogStore } from '@blargbot/domain';
 import { ChatLogType } from '@blargbot/domain';
 import type { Logger } from '@blargbot/logger';
-import type { Client as Cassandra } from 'cassandra-driver';
 import { types } from 'cassandra-driver';
 import type moment from 'moment-timezone';
 import z from 'zod';
+
+import type { Cassandra } from '../clients/index.js';
 
 export class CassandraDbChatLogStore implements ChatLogStore {
     readonly #db: Cassandra;

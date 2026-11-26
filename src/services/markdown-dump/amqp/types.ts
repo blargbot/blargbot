@@ -54,6 +54,11 @@ export const CreateMarkdownDumpRequest = amqpJsonCodec(z.intersection(
     })
 ));
 
+export interface GetDumpMarkdownRequest extends z.infer<typeof GetDumpMarkdownRequest> { }
+export const GetDumpMarkdownRequest = amqpJsonCodec(z.strictObject({
+    id: z.bigint()
+}));
+
 export interface DumpEntry extends z.infer<typeof DumpEntry> { }
 export const DumpEntry = z.intersection(
     DumpData,
@@ -63,3 +68,9 @@ export const DumpEntry = z.intersection(
         expiry: z.instanceof(Temporal.Duration)
     })
 );
+
+export type GetDumpMarkdownResponse = z.infer<typeof GetDumpMarkdownResponse>;
+export const GetDumpMarkdownResponse = amqpJsonCodec(z.union([
+    z.null(),
+    DumpEntry
+]));

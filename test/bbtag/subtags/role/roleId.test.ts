@@ -47,38 +47,16 @@ await runSubtagTests({
             }
         },
         {
-            title: 'Query from a tag',
             code: '{roleid;General}',
             expected: '983798372948729434',
             setup(ctx) {
-                ctx.isCC = false;
-                ctx.tagName = 'MyCoolTag';
+                ctx.root.setup(m => m.source).returns('foo').mustHappen(1);
                 features.setup((m, $) => m.queryRole($({
                     guildId: ctx.guildId,
                     channelId: ctx.channelId,
                     userId: ctx.userId,
                     searchText: 'General',
-                    source: 'tag `MyCoolTag`'
-                }))).resolves({ success: true, id: '983798372948729434' }).mustHappen(1);
-            },
-            assert(ctx) {
-                assert.equal(ctx.bbtag.root.queryCache.failedQueries, 0);
-                assert.equal(ctx.bbtag.root.queryCache.role.get('general'), '983798372948729434');
-            }
-        },
-        {
-            title: 'Query from a cc',
-            code: '{roleid;General}',
-            expected: '983798372948729434',
-            setup(ctx) {
-                ctx.isCC = true;
-                ctx.tagName = 'MyCoolTag';
-                features.setup((m, $) => m.queryRole($({
-                    guildId: ctx.guildId,
-                    channelId: ctx.channelId,
-                    userId: ctx.userId,
-                    searchText: 'General',
-                    source: 'custom command `MyCoolTag`'
+                    source: 'foo'
                 }))).resolves({ success: true, id: '983798372948729434' }).mustHappen(1);
             },
             assert(ctx) {
@@ -91,8 +69,6 @@ await runSubtagTests({
             code: '{roleid;General}',
             expected: '983798372948729434',
             setup(ctx) {
-                ctx.isCC = true;
-                ctx.tagName = 'MyCoolTag';
                 features.setup((m, $) => m.queryRole($({
                     guildId: ctx.guildId,
                     channelId: ctx.channelId,
@@ -108,38 +84,16 @@ await runSubtagTests({
             }
         },
         {
-            title: 'Query from a tag',
             code: '{roleid;General;}',
             expected: '983798372948729434',
             setup(ctx) {
-                ctx.isCC = false;
-                ctx.tagName = 'MyCoolTag';
+                ctx.root.setup(m => m.source).returns('foo').mustHappen(1);
                 features.setup((m, $) => m.queryRole($({
                     guildId: ctx.guildId,
                     channelId: ctx.channelId,
                     userId: ctx.userId,
                     searchText: 'General',
-                    source: 'tag `MyCoolTag`'
-                }))).resolves({ success: true, id: '983798372948729434' }).mustHappen(1);
-            },
-            assert(ctx) {
-                assert.equal(ctx.bbtag.root.queryCache.failedQueries, 0);
-                assert.equal(ctx.bbtag.root.queryCache.role.get('general'), '983798372948729434');
-            }
-        },
-        {
-            title: 'Query from a cc',
-            code: '{roleid;General;}',
-            expected: '983798372948729434',
-            setup(ctx) {
-                ctx.isCC = true;
-                ctx.tagName = 'MyCoolTag';
-                features.setup((m, $) => m.queryRole($({
-                    guildId: ctx.guildId,
-                    channelId: ctx.channelId,
-                    userId: ctx.userId,
-                    searchText: 'General',
-                    source: 'custom command `MyCoolTag`'
+                    source: 'foo'
                 }))).resolves({ success: true, id: '983798372948729434' }).mustHappen(1);
             },
             assert(ctx) {
@@ -165,14 +119,13 @@ await runSubtagTests({
                 { error: new RoleNotFoundError('General') }
             ],
             setup(ctx) {
-                ctx.isCC = true;
-                ctx.tagName = 'MyCoolTag';
+                ctx.root.setup(m => m.source).returns('foo').mustHappen(1);
                 features.setup((m, $) => m.queryRole($({
                     guildId: ctx.guildId,
                     channelId: ctx.channelId,
                     userId: ctx.userId,
                     searchText: 'General',
-                    source: 'custom command `MyCoolTag`'
+                    source: 'foo'
                 }))).resolves({ success: false, cause: 'notFound' }).mustHappen(1);
             },
             assert(ctx) {
@@ -187,14 +140,13 @@ await runSubtagTests({
                 { error: new RoleNotFoundError('General') }
             ],
             setup(ctx) {
-                ctx.isCC = true;
-                ctx.tagName = 'MyCoolTag';
+                ctx.root.setup(m => m.source).returns('foo').mustHappen(1);
                 features.setup((m, $) => m.queryRole($({
                     guildId: ctx.guildId,
                     channelId: ctx.channelId,
                     userId: ctx.userId,
                     searchText: 'General',
-                    source: 'custom command `MyCoolTag`'
+                    source: 'foo'
                 }))).resolves({ success: false, cause: 'aborted' }).mustHappen(1);
             },
             assert(ctx) {
