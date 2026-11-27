@@ -22,7 +22,7 @@ export const ExecuteBBTagRequest = amqpJsonCodec(z.strictObject({
         flag: z.literal('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')),
         word: z.string()
     }).array(),
-    input: z.string(),
+    input: z.string().or(z.string().array()),
     runtimeTier: z.literal(['unlimited', 'elevated', 'standard', 'reduced', 'strict']),
     silent: z.boolean()
 }));

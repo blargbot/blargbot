@@ -22,7 +22,7 @@ export interface PooledAsyncRegexRunnerOptions {
 
 const defaultTimeout = Temporal.Duration.from({ seconds: 5 });
 
-export class PooledAsyncRegexRunner implements AsyncRegexRunner {
+export class PooledAsyncRegexRunner implements AsyncRegexRunner, Disposable {
     #disposed = false;
     readonly #poolSize: number;
     readonly #timeout: Temporal.Duration;

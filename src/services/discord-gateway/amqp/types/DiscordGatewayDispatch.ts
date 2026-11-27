@@ -1,9 +1,11 @@
 import { amqpJsonCodec } from '@blargbot/amqp';
-import type { DiscordAuditLogEntry, DiscordAutoModerationActionExecution, DiscordAutoModerationRule, DiscordChannel, DiscordChannelPinsUpdate, DiscordEntitlement, DiscordGuild, DiscordGuildApplicationCommandPermissions, DiscordGuildAuditLogEntryCreateExtra, DiscordGuildBanAdd, DiscordGuildBanRemove, DiscordGuildCreateExtra, DiscordGuildEmojisUpdate, DiscordGuildIntegrationsUpdate, DiscordGuildMemberAdd, DiscordGuildMemberRemove, DiscordGuildMembersChunk, DiscordGuildMemberUpdate, DiscordGuildRoleCreate, DiscordGuildRoleDelete, DiscordGuildRoleUpdate, DiscordGuildStickersUpdate, DiscordIntegrationCreateUpdate, DiscordIntegrationDelete, DiscordInteraction, DiscordInviteCreate, DiscordInviteDelete, DiscordMessage, DiscordMessageCreateExtra, DiscordMessageDelete, DiscordMessageDeleteBulk, DiscordMessageReactionAdd, DiscordMessageReactionRemove, DiscordMessageReactionRemoveAll, DiscordMessageReactionRemoveEmoji, DiscordPollVoteAdd, DiscordPollVoteRemove, DiscordPresenceUpdate, DiscordRateLimited, DiscordReady, DiscordScheduledEvent, DiscordScheduledEventUserAdd, DiscordScheduledEventUserRemove, DiscordSoundboardSound, DiscordSoundboardSoundDelete, DiscordSoundboardSounds, DiscordSoundboardSoundsUpdate, DiscordStageInstance, DiscordSubscription, DiscordThreadCreateExtra, DiscordThreadListSync, DiscordThreadMembersUpdate, DiscordThreadMemberUpdate, DiscordTypingStart, DiscordUnavailableGuild, DiscordUser, DiscordVoiceChannelEffectSend, DiscordVoiceServerUpdate, DiscordVoiceState, DiscordWebhookUpdate } from '@discordeno/types';
+import type { DiscordAuditLogEntry, DiscordAutoModerationActionExecution, DiscordAutoModerationRule, DiscordChannel, DiscordChannelPinsUpdate, DiscordEntitlement, DiscordGuild, DiscordGuildApplicationCommandPermissions, DiscordGuildAuditLogEntryCreateExtra, DiscordGuildBanAdd, DiscordGuildBanRemove, DiscordGuildCreateExtra, DiscordGuildEmojisUpdate, DiscordGuildIntegrationsUpdate, DiscordGuildMemberAdd, DiscordGuildMemberRemove, DiscordGuildMembersChunk, DiscordGuildMemberUpdate, DiscordGuildRoleCreate, DiscordGuildRoleDelete, DiscordGuildRoleUpdate, DiscordGuildStickersUpdate, DiscordIntegrationCreateUpdate, DiscordIntegrationDelete, DiscordInteraction, DiscordInviteCreate, DiscordInviteDelete, DiscordMessage, DiscordMessageCreateExtra, DiscordMessageDelete, DiscordMessageDeleteBulk, DiscordMessageReactionAdd, DiscordMessageReactionRemove, DiscordMessageReactionRemoveAll, DiscordMessageReactionRemoveEmoji, DiscordPollVoteAdd, DiscordPollVoteRemove, DiscordPresenceUpdate, DiscordRateLimited, DiscordReady, DiscordScheduledEvent, DiscordScheduledEventUserAdd, DiscordScheduledEventUserRemove, DiscordSoundboardSound, DiscordSoundboardSoundDelete, DiscordSoundboardSounds, DiscordSoundboardSoundsUpdate, DiscordStageInstance, DiscordSubscription, DiscordThreadCreateExtra, DiscordThreadListSync, DiscordThreadMembersUpdate, DiscordThreadMemberUpdate, DiscordTypingStart, DiscordUnavailableGuild, DiscordUser, DiscordVoiceChannelEffectSend, DiscordVoiceServerUpdate, DiscordVoiceState, DiscordWebhookUpdate, GatewayDispatchEventNames } from '@discordeno/types';
 import z from 'zod';
 
+export type GatewayDispatchType = GatewayDispatchEventNames | 'CHANNEL_INFO' | 'VOICE_CHANNEL_STATUS_UPDATE' | 'VOICE_CHANNEL_START_TIME_UPDATE';
+
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export const DiscordGatewayDispatch = amqpJsonCodec(z.strictObject({
+export const GatewayDispatch = amqpJsonCodec(z.strictObject({
     op: z.literal(0),
     d: z.custom<object>(v => typeof v === 'object' && v !== null),
     s: z.int(),
@@ -11,12 +13,11 @@ export const DiscordGatewayDispatch = amqpJsonCodec(z.strictObject({
     shardId: z.int(),
     totalShards: z.int()
 }));
-export type DiscordGatewayDispatch = z.infer<typeof DiscordGatewayDispatch>;
+export type GatewayDispatch<Kind extends GatewayDispatchType | null = null> =
+    | (Kind extends GatewayDispatchType ? Dispatch<Kind, GatewayDispatchData[Kind]> : never)
+    | (Kind extends null ? Dispatch<string, object> : never);
 
-export type KnownDiscordGatewayDispatch = DiscordGatewayDispatchMapping[keyof DiscordGatewayDispatchMapping];
-export type DiscordGatewayDispatchMapping = { [P in keyof GatewayDispatchMapping]: DispatchEvent<P, GatewayDispatchMapping[P]> }
-
-export type DispatchEvent<Type extends string, Data extends object> = {
+export type Dispatch<Type extends string, Data extends object> = {
     op: 0;
     t: Type;
     d: Data;
@@ -27,7 +28,7 @@ export type DispatchEvent<Type extends string, Data extends object> = {
 
 declare const brand: unique symbol;
 /* eslint-disable @typescript-eslint/naming-convention */
-export type GatewayDispatchMapping = {
+export type GatewayDispatchData = {
     'READY': DiscordReady;
     'RESUMED': { [brand]?: undefined; };
     'RATE_LIMITED': DiscordRateLimited;

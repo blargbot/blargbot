@@ -7,7 +7,9 @@ import { createRestManager } from '@discordeno/rest';
 
 import { init } from './init.js';
 
-await using app = createApp();
+const partitionCount = Number(process.env['APP_PARTITION_COUNT'] ?? '1');
+const partitionId = Number(process.env['APP_PARTITION_ID'] ?? '0');
+await using app = createApp({ workerId: `${partitionId}/${partitionCount - 1}` });
 
 const bbtag = new BBTagClient(app.amqp);
 const gateway = new DiscordGatewayClient(app.amqp);
@@ -25,7 +27,9 @@ await using _service = await init({
     bbtag,
     database,
     discord,
-    gateway
+    gateway,
+    partitionId,
+    partitionCount
 });
 
 await app.waitForExit();

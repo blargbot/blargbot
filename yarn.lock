@@ -112,6 +112,41 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@blargbot/autoresponse-amqp@workspace:^, @blargbot/autoresponse-amqp@workspace:src/services/autoresponse/amqp":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/autoresponse-amqp@workspace:src/services/autoresponse/amqp"
+  dependencies:
+    "@blargbot/amqp": "workspace:^"
+    zod: "npm:^4.5.4"
+  languageName: unknown
+  linkType: soft
+
+"@blargbot/autoresponse-service@workspace:src/services/autoresponse/service":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/autoresponse-service@workspace:src/services/autoresponse/service"
+  dependencies:
+    "@blargbot/app-host": "workspace:^"
+    "@blargbot/autoresponse-amqp": "workspace:^"
+    "@blargbot/bbtag-runner": "workspace:^"
+    "@blargbot/database": "workspace:^"
+    "@blargbot/decancer": "workspace:^"
+    "@blargbot/discord-gateway": "workspace:^"
+    "@blargbot/discord-rest": "workspace:^"
+    "@blargbot/domain": "workspace:^"
+    "@blargbot/util": "workspace:^"
+    "@discordeno/rest": "npm:^22.0.0-beta.2"
+  languageName: unknown
+  linkType: soft
+
+"@blargbot/autoresponse@workspace:src/services/autoresponse/client":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/autoresponse@workspace:src/services/autoresponse/client"
+  dependencies:
+    "@blargbot/amqp": "workspace:^"
+    "@blargbot/autoresponse-amqp": "workspace:^"
+  languageName: unknown
+  linkType: soft
+
 "@blargbot/bbtag-engine@workspace:^, @blargbot/bbtag-engine@workspace:src/bbtag-engine":
   version: 0.0.0-use.local
   resolution: "@blargbot/bbtag-engine@workspace:src/bbtag-engine"
@@ -124,7 +159,7 @@ __metadata:
     "@blargbot/util": "workspace:^"
     "@types/color": "npm:^3.0.3"
     "@types/rwlock": "npm:^5.0.3"
-    "@types/unorm": "npm:^1.3.28"
+    "@types/unorm": "npm:^1.3.31"
     color: "npm:^5.0.3"
     html-entities: "npm:^2.3.3"
     limax: "npm:^3.0.0"
@@ -283,7 +318,7 @@ __metadata:
     "@types/cron": "npm:^2.0.0"
     "@types/eris": "workspace:^"
     "@types/safe-regex": "npm:^1.1.4"
-    "@types/unorm": "npm:^1.3.28"
+    "@types/unorm": "npm:^1.3.31"
     airtable: "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch"
     color: "npm:^5.0.3"
     cron: "npm:^2.1.0"
@@ -346,6 +381,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@blargbot/decancer@workspace:^, @blargbot/decancer@workspace:src/packages/decancer":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/decancer@workspace:src/packages/decancer"
+  dependencies:
+    "@types/unorm": "npm:^1.3.31"
+    limax: "npm:^3.0.0"
+    unorm: "npm:^1.6.0"
+  languageName: unknown
+  linkType: soft
+
 "@blargbot/discord-emote@workspace:^, @blargbot/discord-emote@workspace:src/packages/discord-emote":
   version: 0.0.0-use.local
   resolution: "@blargbot/discord-emote@workspace:src/packages/discord-emote"
@@ -375,15 +420,6 @@ __metadata:
     "@discordeno/rest": "npm:^22.0.0-beta.2"
     "@discordeno/types": "npm:^22.0.0-beta.2"
     "@discordeno/utils": "npm:^22.0.0-beta.2"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-gateway-relay@workspace:src/services/discord-gateway/relay":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-gateway-relay@workspace:src/services/discord-gateway/relay"
-  dependencies:
-    "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-gateway-amqp": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -1831,10 +1867,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/unorm@npm:^1.3.28":
-  version: 1.3.28
-  resolution: "@types/unorm@npm:1.3.28"
-  checksum: 10/721e97766dabe6393c844f7ac731786ff2ae722d0a6a7e45d9a151ca0e5cb4075d4a47f25501963e6dd36ff2d35b94e9ef792a3523f10c48f0567f2d11488aac
+"@types/unorm@npm:^1.3.31":
+  version: 1.3.31
+  resolution: "@types/unorm@npm:1.3.31"
+  checksum: 10/8d27b2dca18aa468375f6477ec351f7f7a83411c1b0187e70ff461b5a5fc4665dc2f0bf99e03fde6611ac4706b0af772495333b84705e35d1f9440b87388cdb2
   languageName: node
   linkType: hard
 

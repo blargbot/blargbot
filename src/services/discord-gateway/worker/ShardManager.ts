@@ -1,5 +1,5 @@
 import type { Logger } from '@blargbot/app-host';
-import type { ClusterStats, DiscordGatewayDispatch, DiscordGatewayRequest, IdentifyShardRequest, IdentifyShardResponse, KnownDiscordGatewayDispatch, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetDiscordPresenceMessage, SwitchDiscordShardsMessage } from '@blargbot/discord-gateway-amqp';
+import type { ClusterStats, DiscordGatewayRequest, GatewayDispatch, GatewayDispatchType, IdentifyShardRequest, IdentifyShardResponse, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetDiscordPresenceMessage, SwitchDiscordShardsMessage } from '@blargbot/discord-gateway-amqp';
 import { AsyncResetValue } from '@blargbot/util';
 import type { ShardCreateOptions } from '@discordeno/gateway';
 import { DiscordenoShard, ShardSocketCloseCodes, ShardState } from '@discordeno/gateway';
@@ -9,7 +9,7 @@ export class ShardManager {
     readonly #id: string;
     readonly #logger: Logger;
     readonly #shards = new Map<`${number}/${number}`, DiscordShard>();
-    readonly #gatewayEvent = new AsyncResetValue<(message: DiscordGatewayDispatch) => Promise<void>>();
+    readonly #gatewayEvent = new AsyncResetValue<(message: GatewayDispatch) => Promise<void>>();
     readonly #permitIdentify = new AsyncResetValue<(message: PermitShardIdentifyRequest) => Promise<PermitShardIdentifyResponse>>();
     readonly #postStats = new AsyncResetValue<(message: ClusterStats) => Promise<void>>();
     #activeGroup?: string;
@@ -27,7 +27,7 @@ export class ShardManager {
         this.#logger = logger;
     }
 
-    public handleGatewayMessage(handler: (message: DiscordGatewayDispatch) => Promise<void>, signal?: AbortSignal): void {
+    public handleGatewayMessage(handler: (message: GatewayDispatch) => Promise<void>, signal?: AbortSignal): void {
         this.#gatewayEvent.resolve(handler, signal);
     }
 
@@ -63,7 +63,7 @@ export class ShardManager {
         await shard?.send(payload);
     }
 
-    async #handleGatewayEvent(message: DiscordGatewayDispatch): Promise<void> {
+    async #handleGatewayEvent(message: GatewayDispatch): Promise<void> {
         try {
             const handler = await this.#gatewayEvent.getValue();
             await handler(message);
@@ -206,7 +206,7 @@ export class DiscordShard extends DiscordenoShard {
         return this.#unavailableGuildIds.size;
     }
 
-    public constructor(parent: ShardManager, options: Omit<ShardCreateOptions, 'events'> & { requestIdentify: () => Promise<void>; emit: (message: DiscordGatewayDispatch) => void; }) {
+    public constructor(parent: ShardManager, options: Omit<ShardCreateOptions, 'events'> & { requestIdentify: () => Promise<void>; emit: (message: GatewayDispatch) => void; }) {
         const { requestIdentify, emit, ...coreOptions } = options;
         const shardId = options.id;
         const totalShards = coreOptions.connection.totalShards;
@@ -217,7 +217,7 @@ export class DiscordShard extends DiscordenoShard {
                 message: (_, message) => {
                     if (message.op !== 0)
                         return;
-                    const dispatch = message as KnownDiscordGatewayDispatch;
+                    const dispatch = message as GatewayDispatch<GatewayDispatchType>;
                     switch (dispatch.t) {
                         case 'GUILD_CREATE': {
                             const { id, unavailable = false } = dispatch.d;

@@ -1,13 +1,20 @@
 import { createHash } from 'node:crypto';
 
 import type { AmqpChannel, AmqpExchange, AmqpQueue } from '@blargbot/amqp';
-import { inferReturnType } from '@blargbot/amqp';
+import { amqpJsonCodec, inferReturnType } from '@blargbot/amqp';
 import { Iterable } from '@blargbot/util';
+import z from 'zod';
 
-import { DiscordGatewayDispatch } from './types.js';
+import { GatewayDispatch } from './types.js';
+
+const dispatchHash = amqpJsonCodec(z.object({
+    t: z.string(),
+    op: z.number(),
+    d: z.custom<object>(v => typeof v === 'object' && v !== null)
+}));
 
 export const getDiscordGatewayChannel = inferReturnType((channel: AmqpChannel) => {
-    const dedupePromise = channel.getQueue('discord-gateway-events-dedupe', {
+    const dedupePromise = channel.getExchange('discord-gateway-events-dedupe', 'x-message-deduplication', {
         durable: true,
         arguments: {
             'x-message-deduplication': true,
@@ -16,50 +23,48 @@ export const getDiscordGatewayChannel = inferReturnType((channel: AmqpChannel) =
         }
     });
     let dedupe: Awaited<typeof dedupePromise> | undefined;
-    const eventsPromise = channel.getExchange('discord-gateway-events', 'topic', { durable: true });
+    const eventsPromise = channel.getExchange('discord-gateway-events', 'topic', { durable: true })
+        .then(async events => {
+            await events.bind(await dedupePromise, '');
+            return events;
+        });
     let events: Awaited<typeof eventsPromise> | undefined;
 
     return {
-        async dedupe(message: DiscordGatewayDispatch, signal?: AbortSignal) {
-            const payload = DiscordGatewayDispatch.encode(message);
+        async publish(message: GatewayDispatch, routingKey: string, partitionKey: string, signal?: AbortSignal) {
+            const payload = GatewayDispatch.encode(message);
             const hash = createHash('sha1');
-            hash.update(payload.content);
+            hash.update(dispatchHash.encode(message).content);
             dedupe ??= await dedupePromise;
-            await dedupe.send(payload, {
+            await dedupe.send(routingKey, payload, {
                 signal,
                 persistent: true,
                 headers: {
-                    'x-deduplication-hash': hash.digest('hex')
+                    'x-deduplication-hash': hash.digest('hex'),
+                    'partition-key': partitionKey
                 }
             });
         },
-        async handleDeduped(handler: (message: DiscordGatewayDispatch) => Awaitable<void>) {
-            dedupe ??= await dedupePromise;
-            return await dedupe.consume(async message => {
-                const decoded = await DiscordGatewayDispatch.decodeAsync(message);
-                await handler(decoded);
-            });
+        async assertPartitions(name: string, bindingPatterns: string[], partitionCount: number) {
+            await getPartitionsCore(name, bindingPatterns, partitionCount, false);
         },
-        async assertPartitions(kind: string, bindingPatterns: string[], partitionCount: number) {
-            await getPartitionsCore(kind, bindingPatterns, partitionCount, false);
-        },
-        async deletePartitions(kind: string, partitionCount: number) {
-            const { exchange, queues } = await getPartitionsCore(kind, [], partitionCount, true);
+        async deletePartitions(name: string, partitionCount: number) {
+            const { exchange, queues } = await getPartitionsCore(name, [], partitionCount, true);
             await Promise.all([
                 exchange?.delete(),
                 ...queues.map(q => q.delete())
             ]);
         },
-        async subscribe(kind: string, partitionCount: number, partitionId: number, handler: (message: DiscordGatewayDispatch) => Awaitable<void>) {
+        async subscribe(name: string, partitionCount: number, partitionId: number, handler: (message: GatewayDispatch) => Awaitable<void>) {
             assertPartitionCount(partitionCount);
             assertPartitionId(partitionId, partitionCount);
 
             const queue = partitionCount === 1
-                ? await channel.getQueue(eventsQueueName(kind), { durable: true })
-                : await channel.getQueue(eventsQueueName(kind, partitionCount, partitionId), { durable: true });
+                ? await channel.getQueue(eventsQueueName(name), { durable: true })
+                : await channel.getQueue(eventsQueueName(name, partitionCount, partitionId), { durable: true });
 
             const consumer = await queue.consume(async message => {
-                const decoded = await DiscordGatewayDispatch.decodeAsync(message);
+                const decoded = await GatewayDispatch.decodeAsync(message);
                 await handler(decoded);
             });
             const cancel = consumer[Symbol.asyncDispose];
@@ -69,33 +74,28 @@ export const getDiscordGatewayChannel = inferReturnType((channel: AmqpChannel) =
             };
 
             return consumer;
-        },
-        async publish(message: DiscordGatewayDispatch, routingKey: string, partitionKey: string, signal?: AbortSignal) {
-            const payload = DiscordGatewayDispatch.encode(message);
-            events ??= await eventsPromise;
-            await events.send(routingKey, payload, { signal, persistent: true, headers: { 'partition-key': partitionKey } });
         }
     };
 
-    async function getPartitionsCore(kind: string, bindingPatterns: readonly string[], partitionCount: number, noAssert: boolean): Promise<{ exchange?: AmqpExchange; queues: AmqpQueue[]; }> {
+    async function getPartitionsCore(name: string, bindingPatterns: readonly string[], partitionCount: number, noAssert: boolean): Promise<{ exchange?: AmqpExchange; queues: AmqpQueue[]; }> {
         assertPartitionCount(partitionCount);
         if (bindingPatterns.length === 0)
             bindingPatterns = ['#'];
 
         if (partitionCount === 1) {
-            const queue = await channel.getQueue(eventsQueueName(kind), { durable: true, once: true, noAssert });
+            const queue = await channel.getQueue(eventsQueueName(name), { durable: true, once: true, noAssert });
             const e = events ??= await eventsPromise;
             await Promise.all(bindingPatterns.map(async p => await queue.bind(e, p)));
             return { queues: [queue] };
         }
 
-        const exchange = channel.getExchange(eventsExchangeName(kind, partitionCount), 'x-modulus-hash', { once: true, noAssert, arguments: { 'hash-header': 'partition-key' } });
+        const exchange = channel.getExchange(eventsExchangeName(name, partitionCount), 'x-modulus-hash', { once: true, noAssert, arguments: { 'hash-header': 'partition-key' } });
         const e = events ??= await eventsPromise;
         const [_, ...queues] = await Promise.all([
             exchange.then(exchange => Promise.all(bindingPatterns.map(async p => await exchange.bind(e, p)))),
             ...Iterable.range(partitionCount)
                 .map(async p => {
-                    const queue = await channel.getQueue(eventsQueueName(kind, partitionCount, p), { durable: true, once: true, noAssert });
+                    const queue = await channel.getQueue(eventsQueueName(name, partitionCount, p), { durable: true, once: true, noAssert });
                     await queue.bind(await exchange, '', { once: true });
                     return queue;
                 })

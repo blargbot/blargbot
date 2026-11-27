@@ -87,6 +87,10 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/packages/config"\
     },\
     {\
+      "name": "@blargbot/decancer",\
+      "reference": "workspace:src/packages/decancer"\
+    },\
+    {\
       "name": "@blargbot/discord-emote",\
       "reference": "workspace:src/packages/discord-emote"\
     },\
@@ -105,6 +109,18 @@ const RAW_RUNTIME_STATE =
     {\
       "name": "@blargbot/util",\
       "reference": "workspace:src/packages/util"\
+    },\
+    {\
+      "name": "@blargbot/autoresponse-amqp",\
+      "reference": "workspace:src/services/autoresponse/amqp"\
+    },\
+    {\
+      "name": "@blargbot/autoresponse",\
+      "reference": "workspace:src/services/autoresponse/client"\
+    },\
+    {\
+      "name": "@blargbot/autoresponse-service",\
+      "reference": "workspace:src/services/autoresponse/service"\
     },\
     {\
       "name": "@blargbot/bbtag-runner-amqp",\
@@ -129,10 +145,6 @@ const RAW_RUNTIME_STATE =
     {\
       "name": "@blargbot/discord-gateway-orchestrator",\
       "reference": "workspace:src/services/discord-gateway/orchestrator"\
-    },\
-    {\
-      "name": "@blargbot/discord-gateway-relay",\
-      "reference": "workspace:src/services/discord-gateway/relay"\
     },\
     {\
       "name": "@blargbot/discord-gateway-worker",\
@@ -278,6 +290,9 @@ const RAW_RUNTIME_STATE =
     ["@blargbot/amqp", ["workspace:src/packages/amqp"]],\
     ["@blargbot/api", ["workspace:src/api"]],\
     ["@blargbot/app-host", ["workspace:src/packages/app-host"]],\
+    ["@blargbot/autoresponse", ["workspace:src/services/autoresponse/client"]],\
+    ["@blargbot/autoresponse-amqp", ["workspace:src/services/autoresponse/amqp"]],\
+    ["@blargbot/autoresponse-service", ["workspace:src/services/autoresponse/service"]],\
     ["@blargbot/bbtag-engine", ["workspace:src/bbtag-engine"]],\
     ["@blargbot/bbtag-runner", ["workspace:src/services/bbtag-runner/client"]],\
     ["@blargbot/bbtag-runner-amqp", ["workspace:src/services/bbtag-runner/amqp"]],\
@@ -292,11 +307,11 @@ const RAW_RUNTIME_STATE =
     ["@blargbot/crowdin", ["workspace:src/crowdin"]],\
     ["@blargbot/database", ["workspace:src/database"]],\
     ["@blargbot/database-tests", ["workspace:test/database"]],\
+    ["@blargbot/decancer", ["workspace:src/packages/decancer"]],\
     ["@blargbot/discord-emote", ["workspace:src/packages/discord-emote"]],\
     ["@blargbot/discord-gateway", ["workspace:src/services/discord-gateway/client"]],\
     ["@blargbot/discord-gateway-amqp", ["workspace:src/services/discord-gateway/amqp"]],\
     ["@blargbot/discord-gateway-orchestrator", ["workspace:src/services/discord-gateway/orchestrator"]],\
-    ["@blargbot/discord-gateway-relay", ["workspace:src/services/discord-gateway/relay"]],\
     ["@blargbot/discord-gateway-worker", ["workspace:src/services/discord-gateway/worker"]],\
     ["@blargbot/discord-interaction-stream", ["workspace:src/services/discord-interaction-stream/client"]],\
     ["@blargbot/discord-interaction-stream-amqp", ["workspace:src/services/discord-interaction-stream/amqp"]],\
@@ -484,6 +499,47 @@ const RAW_RUNTIME_STATE =
         "linkType": "SOFT"\
       }]\
     ]],\
+    ["@blargbot/autoresponse", [\
+      ["workspace:src/services/autoresponse/client", {\
+        "packageLocation": "./src/services/autoresponse/client/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/autoresponse", "workspace:src/services/autoresponse/client"],\
+          ["@blargbot/autoresponse-amqp", "workspace:src/services/autoresponse/amqp"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/autoresponse-amqp", [\
+      ["workspace:src/services/autoresponse/amqp", {\
+        "packageLocation": "./src/services/autoresponse/amqp/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/autoresponse-amqp", "workspace:src/services/autoresponse/amqp"],\
+          ["zod", "npm:4.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/autoresponse-service", [\
+      ["workspace:src/services/autoresponse/service", {\
+        "packageLocation": "./src/services/autoresponse/service/",\
+        "packageDependencies": [\
+          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
+          ["@blargbot/autoresponse-amqp", "workspace:src/services/autoresponse/amqp"],\
+          ["@blargbot/autoresponse-service", "workspace:src/services/autoresponse/service"],\
+          ["@blargbot/bbtag-runner", "workspace:src/services/bbtag-runner/client"],\
+          ["@blargbot/database", "workspace:src/database"],\
+          ["@blargbot/decancer", "workspace:src/packages/decancer"],\
+          ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
+          ["@blargbot/discord-rest", "workspace:src/services/discord-rest/client"],\
+          ["@blargbot/domain", "workspace:src/domain"],\
+          ["@blargbot/util", "workspace:src/packages/util"],\
+          ["@discordeno/rest", "npm:22.0.0-beta.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
     ["@blargbot/bbtag-engine", [\
       ["workspace:src/bbtag-engine", {\
         "packageLocation": "./src/bbtag-engine/",\
@@ -497,7 +553,7 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/util", "workspace:src/packages/util"],\
           ["@types/color", "npm:3.0.3"],\
           ["@types/rwlock", "npm:5.0.3"],\
-          ["@types/unorm", "npm:1.3.28"],\
+          ["@types/unorm", "npm:1.3.31"],\
           ["color", "npm:5.0.3"],\
           ["html-entities", "npm:2.3.3"],\
           ["limax", "npm:3.0.0"],\
@@ -662,7 +718,7 @@ const RAW_RUNTIME_STATE =
           ["@types/cron", "npm:2.0.0"],\
           ["@types/eris", "workspace:definitions/eris"],\
           ["@types/safe-regex", "npm:1.1.4"],\
-          ["@types/unorm", "npm:1.3.28"],\
+          ["@types/unorm", "npm:1.3.31"],\
           ["airtable", "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch::version=0.12.2&hash=535749"],\
           ["color", "npm:5.0.3"],\
           ["cron", "npm:2.1.0"],\
@@ -747,6 +803,18 @@ const RAW_RUNTIME_STATE =
         "linkType": "SOFT"\
       }]\
     ]],\
+    ["@blargbot/decancer", [\
+      ["workspace:src/packages/decancer", {\
+        "packageLocation": "./src/packages/decancer/",\
+        "packageDependencies": [\
+          ["@blargbot/decancer", "workspace:src/packages/decancer"],\
+          ["@types/unorm", "npm:1.3.31"],\
+          ["limax", "npm:3.0.0"],\
+          ["unorm", "npm:1.6.0"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
     ["@blargbot/discord-emote", [\
       ["workspace:src/packages/discord-emote", {\
         "packageLocation": "./src/packages/discord-emote/",\
@@ -793,17 +861,6 @@ const RAW_RUNTIME_STATE =
           ["@discordeno/rest", "npm:22.0.0-beta.2"],\
           ["@discordeno/types", "npm:22.0.0-beta.2"],\
           ["@discordeno/utils", "npm:22.0.0-beta.2"]\
-        ],\
-        "linkType": "SOFT"\
-      }]\
-    ]],\
-    ["@blargbot/discord-gateway-relay", [\
-      ["workspace:src/services/discord-gateway/relay", {\
-        "packageLocation": "./src/services/discord-gateway/relay/",\
-        "packageDependencies": [\
-          ["@blargbot/app-host", "workspace:src/packages/app-host"],\
-          ["@blargbot/discord-gateway-amqp", "workspace:src/services/discord-gateway/amqp"],\
-          ["@blargbot/discord-gateway-relay", "workspace:src/services/discord-gateway/relay"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -2479,10 +2536,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@types/unorm", [\
-      ["npm:1.3.28", {\
-        "packageLocation": "./.yarn/cache/@types-unorm-npm-1.3.28-364259e501-721e97766d.zip/node_modules/@types/unorm/",\
+      ["npm:1.3.31", {\
+        "packageLocation": "./.yarn/cache/@types-unorm-npm-1.3.31-f362c17317-8d27b2dca1.zip/node_modules/@types/unorm/",\
         "packageDependencies": [\
-          ["@types/unorm", "npm:1.3.28"]\
+          ["@types/unorm", "npm:1.3.31"]\
         ],\
         "linkType": "HARD"\
       }]\

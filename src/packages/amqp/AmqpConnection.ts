@@ -81,6 +81,11 @@ export class AmqpConnection implements Disposable {
             try {
                 connection = await amqplib.connect(this.#url, this.#options);
                 connection.on('handler-error', err => this.#options.logger.error('Error from AMQP handler', err));
+                connection.on('error', err => this.#options.logger.error('Error from AMQP', err));
+                connection.on('close', err => {
+                    if (!this.#controller.signal.aborted)
+                        this.#options.logger.warn('AMQP connection has closed', err);
+                });
             } catch (error) {
                 this.#options.logger.error('Failed to connect to AMQP', error);
                 break;
@@ -113,7 +118,7 @@ export class AmqpConnection implements Disposable {
             if (this.#connection !== undefined)
                 onConnect(this.#connection).catch(err => this.#emitError(err));
             return this.#onConnect.register(onConnect);
-        });
+        }, this.#options.logger);
         whenAborted(this.#controller.signal, () => void channel[Symbol.asyncDispose]());
         return channel;
     }
@@ -133,7 +138,7 @@ export class AmqpChannel implements AsyncDisposable {
     readonly #rawChannel = new AsyncResetValue<AmqpRawChannel>();
     readonly #topology: AmqpTopology = { queues: new Set(), exchanges: new Set() };
     #waitForClose?: Disposable;
-    readonly #handlerErrorHandlers = new Set<{ handler: (error: unknown) => Awaitable<void>; }>();
+    #disposed = false;
 
     public get hasRawChannel(): boolean {
         return this.#rawChannel.hasValue;
@@ -143,31 +148,22 @@ export class AmqpChannel implements AsyncDisposable {
         return await this.#rawChannel.getValue(signal);
     }
 
-    public constructor(channelSource: (handler: (channel: ConfirmChannel) => void) => Disposable) {
+    public constructor(channelSource: (handler: (channel: ConfirmChannel) => void) => Disposable, logger: Logger) {
         this.#subscription = channelSource(channel => {
             const closed = new AbortController();
             channel.addListener('close', () => closed.abort(new Error('The channel was closed')));
             const rawChannel = Object.assign(channel, { signal: closed.signal });
             this.#waitForClose?.[Symbol.dispose]();
             this.#waitForClose = usingListener(channel, 'close', () => this.#rawChannel.clear());
-            rawChannel.on('handler-error', err => this.#onHandlerError(err));
+            rawChannel.on('handler-error', err => logger.error('Error from AMQP channel handler', err));
+            rawChannel.on('error', err => logger.error('Error from AMQP channel', err));
+            rawChannel.on('close', () => {
+                if (!this.#disposed)
+                    logger.warn('AMQP channel has closed');
+            });
             applyTopology(rawChannel, deepClone(this.#topology))
                 .then(() => this.#rawChannel.resolve(rawChannel), err => this.#rawChannel.reject(err));
         });
-    }
-
-    #onHandlerError(error: unknown): void {
-        Promise.allSettled(
-            this.#handlerErrorHandlers.values().map(async ({ handler }) => await handler(error))
-        ).catch(() => { });
-    }
-
-    public onHandlerError(handler: (error: unknown) => Awaitable<void>): Disposable {
-        const ref = { handler };
-        this.#handlerErrorHandlers.add(ref);
-        return {
-            [Symbol.dispose]: () => void this.#handlerErrorHandlers.delete(ref)
-        };
     }
 
     public async getExchange(name: string, type: string, options?: AmqpGetExchange): Promise<AmqpExchange> {
@@ -212,6 +208,10 @@ export class AmqpChannel implements AsyncDisposable {
     }
 
     public async [Symbol.asyncDispose](): Promise<void> {
+        if (this.#disposed)
+            return;
+
+        this.#disposed = true;
         using _0 = this.#waitForClose;
         using _1 = this.#subscription;
         const channel = this.#rawChannel.hasValue

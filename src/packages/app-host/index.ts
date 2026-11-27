@@ -9,6 +9,9 @@ import { config } from '@blargbot/config';
 import { createLogger, type Logger } from '@blargbot/logger';
 import { createId, waitForAbort, whenAborted } from '@blargbot/util';
 
+if (config.general.isProd !== true)
+    await import('why-is-node-running');
+
 export type { Configuration, ConfigurationRoot, Logger };
 
 export interface AppOptions {
@@ -90,6 +93,8 @@ async function scheduleProcessAbortAsync(gracePeriodMs: number): Promise<void> {
     } catch {
         // NO-OP
     }
+    // eslint-disable-next-line no-console
+    console.error('Active resources:', process.getActiveResourcesInfo());
     await new Promise(resolve => setTimeout(resolve, 100).unref());
     process.kill(process.pid, 'SIGKILL');
     if ('reallyExit' in process && typeof process.reallyExit === 'function')

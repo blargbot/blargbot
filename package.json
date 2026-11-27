@@ -30,7 +30,7 @@
     },
     "scripts": {
         "filecount": "cloc ./ --exclude-dir=node_modules --exclude-ext=js,msj,cjs",
-        "start": "node --js-decorators --enable-source-maps index.js",
+        "main": "node --js-decorators --enable-source-maps index.js",
         "test": "node --js-decorators --enable-source-maps index.test.js",
         "check": "yarn run rebuild && yarn run lint && yarn run test",
         "ci": "yarn run rebuild && yarn run lint && yarn run test --coverage",

@@ -14,7 +14,7 @@ const discord = createRestManager({
 
 await using rest = getDiscordRestChannel(app.amqp);
 
-await init({
+await using _service = await init({
     rest,
     discord,
     logger: app.logger,

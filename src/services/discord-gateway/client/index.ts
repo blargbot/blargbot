@@ -1,8 +1,8 @@
 import type { AmqpChannel } from '@blargbot/amqp';
-import type { DiscordGatewayChannel, DiscordGatewayDispatch, GatewayDispatchMapping } from '@blargbot/discord-gateway-amqp';
+import type { DiscordGatewayChannel, GatewayDispatch, GatewayDispatchData } from '@blargbot/discord-gateway-amqp';
 import { getDiscordGatewayChannel } from '@blargbot/discord-gateway-amqp';
 
-export type { GatewayDispatchMapping };
+export type { GatewayDispatchData as GatewayDispatchMapping };
 
 export class DiscordGatewayClient {
     readonly #channel: DiscordGatewayChannel;
@@ -11,12 +11,12 @@ export class DiscordGatewayClient {
         this.#channel = getDiscordGatewayChannel(channel);
     }
 
-    public async getCategory<Events extends keyof GatewayDispatchMapping>(kind: string, events: Events[], partitionCount: number): Promise<DiscordGatewayCategory<Events>> {
+    public async getCategory<Events extends keyof GatewayDispatchData>(name: string, events: Events[], partitionCount: number): Promise<DiscordGatewayCategory<Events>> {
         const bindingPatterns = events.length === 0 ? ['#'] : events;
 
-        await this.#channel.assertPartitions(kind, bindingPatterns, partitionCount);
+        await this.#channel.assertPartitions(name, bindingPatterns, partitionCount);
 
-        return new DiscordGatewayCategory(this.#channel, kind, partitionCount);
+        return new DiscordGatewayCategory(this.#channel, name, partitionCount);
     }
 
     public async deleteCategory(kind: string, parititionCount: number): Promise<void> {
@@ -29,19 +29,19 @@ export class DiscordGatewayClient {
 }
 
 export type { DiscordGatewayCategory };
-class DiscordGatewayCategory<Events extends keyof GatewayDispatchMapping> {
+class DiscordGatewayCategory<Events extends keyof GatewayDispatchData> {
     readonly #channel: DiscordGatewayChannel;
-    readonly #kind: string;
+    readonly #name: string;
     readonly #partitionCount: number;
 
-    public constructor(channel: DiscordGatewayChannel, kind: string, partitionCount: number) {
+    public constructor(channel: DiscordGatewayChannel, name: string, partitionCount: number) {
         this.#channel = channel;
-        this.#kind = kind;
+        this.#name = name;
         this.#partitionCount = partitionCount;
     }
 
-    public async subscribe(partitionId: number, handler: (message: TypedDiscordDispatch<Events>) => Awaitable<void>): Promise<AsyncDisposable> {
-        const consumer = await this.#channel.subscribe(this.#kind, this.#partitionCount, partitionId, handler as (message: DiscordGatewayDispatch) => Awaitable<void>);
+    public async subscribe(partitionId: number, handler: (message: GatewayDispatch<Events>) => Awaitable<void>): Promise<AsyncDisposable> {
+        const consumer = await this.#channel.subscribe(this.#name, this.#partitionCount, partitionId, handler as (message: GatewayDispatch) => Awaitable<void>);
         return {
             [Symbol.asyncDispose]() {
                 return consumer[Symbol.asyncDispose]();
@@ -49,11 +49,3 @@ class DiscordGatewayCategory<Events extends keyof GatewayDispatchMapping> {
         };
     }
 }
-
-type Clean<T> = { [P in keyof T]: T[P] } & {};
-type TypedDiscordDispatch<Event extends keyof GatewayDispatchMapping> = Clean<{
-    [P in Event]: DiscordGatewayDispatch & {
-        t: P;
-        d: GatewayDispatchMapping[P];
-    }
-}[Event]>;

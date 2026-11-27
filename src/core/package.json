@@ -37,6 +37,6 @@
         "@types/cron": "^2.0.0",
         "@types/eris": "workspace:^",
         "@types/safe-regex": "^1.1.4",
-        "@types/unorm": "^1.3.28"
+        "@types/unorm": "^1.3.31"
     }
 }

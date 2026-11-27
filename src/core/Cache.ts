@@ -25,7 +25,7 @@ export class Cache<TKey, TValue> {
         if (resetTimeToLive !== false) {
             clearTimeout(entry.timeout);
             const ttl = toMS(resetTimeToLive === true ? this.#defaultTTL : resetTimeToLive);
-            entry.timeout = setTimeout(this.#timeout, ttl, key);
+            entry.timeout = setTimeout(this.#timeout, ttl, key).unref();
         }
         return entry.data;
     }
