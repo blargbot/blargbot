@@ -2,13 +2,10 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type $devAvatars from './avatars.dev.json';
-import type $prdAvatars from './avatars.prd.json';
 import type $beemovie from './beemovie.json';
 import type $cah from './cah.json';
 import type $colors from './colors.json';
 import type $contributors from './contributors.json';
-import type $holidays from './holidays.json';
 import type $spells from './spells.json';
 
 class Resource<T> {
@@ -45,11 +42,8 @@ function asJson<T>(value: ArrayBuffer): T {
 }
 
 export const resourceDirectory = import.meta.dirname;
-export const devAvatars = new Resource<typeof $devAvatars>('./avatars.dev.json', asJson);
-export const prdAvatars = new Resource<typeof $prdAvatars>('./avatars.prd.json', asJson);
 export const beemovie = new Resource<typeof $beemovie>('./beemovie.json', asJson);
 export const cah = new Resource<typeof $cah>('./cah.json', asJson);
 export const colors = new Resource<typeof $colors>('./colors.json', asJson);
 export const contributors = new Resource<typeof $contributors>('./contributors.json', asJson);
-export const holidays = new Resource<typeof $holidays>('./holidays.json', asJson);
 export const spells = new Resource<typeof $spells>('./spells.json', asJson);

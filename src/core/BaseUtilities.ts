@@ -338,15 +338,15 @@ export class BaseUtilities {
     }
 
     public async generateDumpPage(payload: eris.AdvancedMessageContent, channel: Snowflake): Promise<Snowflake> {
-        return (await this.client.dumps.createMarkdownDump({
+        const id = snowflake.create();
+        await this.database.dumps.add({
+            id: id,
             content: payload.content ?? undefined,
-            embeds: payload.embeds?.map(({ timestamp, ...rest }) => ({
-                ...rest,
-                timestamp: typeof timestamp === 'string' ? Temporal.Instant.from(timestamp) : undefined
-            })),
-            channelId: BigInt(channel),
-            duration: Temporal.Duration.from({ days: 7 })
-        })).toString();
+            embeds: payload.embeds,
+            channelid: channel,
+            expiry: 604800
+        });
+        return id;
     }
 
     public async canDmErrors(userId: string): Promise<boolean> {

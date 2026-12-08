@@ -1,4 +1,4 @@
-import type { AmqpChannel, SendOptions } from '@blargbot/amqp';
+import type { Amqp, SendOptions } from '@blargbot/amqp';
 import type { ImageChannel, RenderImageRequest, RenderImageResponse } from '@blargbot/image-renderer-amqp';
 import { getImageChannel } from '@blargbot/image-renderer-amqp';
 
@@ -11,11 +11,11 @@ export interface ImageRendererClient {
 export const ImageRendererClient = class implements ImageRendererClient {
     readonly #connection: ImageChannel;
 
-    public constructor(connection: AmqpChannel) {
-        this.#connection = getImageChannel(connection);
+    public constructor(amqp: Amqp) {
+        this.#connection = getImageChannel(amqp);
     }
 
     public async render(request: RenderImageRequest, options?: SendOptions): Promise<RenderImageResponse> {
-        return await this.#connection.render(request, options);;
+        return await this.#connection.render(request, options);
     }
 };

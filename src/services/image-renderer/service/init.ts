@@ -10,7 +10,7 @@ export interface Options {
 export async function init(options: Options): Promise<AsyncDisposable> {
     const { images, generator } = options;
 
-    const consumer = await images.handle(message => generator.render(message));
+    const consumer = await images.render.handle(message => generator.render(message));
 
     return {
         async [Symbol.asyncDispose]() {

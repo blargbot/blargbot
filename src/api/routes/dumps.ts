@@ -22,14 +22,14 @@ export class DumpsRoute extends BaseRoute<['/dumps']> {
     public async getDump(id: string): Promise<ApiResponse> {
         if (!/^\d+$/.test(id))
             return this.notFound();
-        const dump = await this.#api.dumps.get(BigInt(id));
-        if (dump === null)
+        const dump = await this.#api.database.dumps.get(id);
+        if (dump === undefined)
             return this.notFound();
 
         const result: ExpandedDump = {
-            channelid: dump.channelId.toString(),
-            expiry: dump.expiry.total({ unit: 'milliseconds', relativeTo: Temporal.Now.zonedDateTimeISO() }),
-            id: dump.id.toString(),
+            channelid: `${dump.channelid}`,
+            expiry: dump.expiry,
+            id: `${dump.id}`,
             content: dump.content,
             embeds: dump.embeds,
             parsedChannels: {},
@@ -37,7 +37,7 @@ export class DumpsRoute extends BaseRoute<['/dumps']> {
             parsedUsers: {}
         };
 
-        const channel = await this.#api.util.getChannel(dump.channelId.toString());
+        const channel = await this.#api.util.getChannel(dump.channelid.toString());
         if (channel !== undefined && guard.isGuildChannel(channel)) {
             if (dump.content !== undefined)
                 await this.#api.util.loadDiscordTagData(dump.content, channel.guild.id, result);

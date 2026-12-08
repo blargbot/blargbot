@@ -1,4 +1,4 @@
-FROM rethinkdb:2.4
+FROM rethinkdb:2.4.4-bookworm-slim
 RUN apt-get update -y
 RUN apt-get install -y python3.10
 RUN apt-get install -y python3-pip

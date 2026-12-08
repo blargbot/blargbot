@@ -4,7 +4,8 @@ import { ChannelIdSubtag } from '@blargbot/bbtag-engine/subtags';
 import type { Mockable, SetupMock } from '@blargbot/test-util';
 
 import { createSnowflake } from '../../snowflake.js';
-import { createMockSubtag, type SubtagTestCase, type SubtagTestContext } from '../SubtagTestSuite.js';
+import type { SubtagTestCase, SubtagTestContext } from '../SubtagTestSuite.js';
+import { createMockSubtag } from '../SubtagTestSuite.js';
 
 export function createGetMessagePropTestCases<Result>(options: GetMessagePropTestData<Result>): SubtagTestCase[] {
     return [...createGetMessagePropTestCasesIter(options)];

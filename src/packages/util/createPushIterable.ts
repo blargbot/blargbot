@@ -22,9 +22,11 @@ export function createPushIterable<Yield, Return = void>(): PushIterable<Yield, 
     async function* getIterator(): AsyncGenerator<Yield, Return, void> {
         try {
             while (true) {
-                const batch = [...queue];
-                queue.length = 0;
-                yield* batch;
+                while (queue.length > 0) {
+                    const batch = [...queue];
+                    queue.length = 0;
+                    yield* batch;
+                }
                 if (state !== STATE.RUNNING) {
                     if (state === STATE.FAULTED)
                         throw toThrow;

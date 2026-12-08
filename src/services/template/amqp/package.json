@@ -1,5 +1,5 @@
 {
-    "name": "@blargbot/_template-amqp",
+    "name": "@blargbot/template-amqp",
     "version": "1.0.0",
     "private": true,
     "type": "module",
@@ -8,6 +8,6 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "zod": "^4.5.4"
+        "@blargbot/codec": "workspace:^"
     }
 }

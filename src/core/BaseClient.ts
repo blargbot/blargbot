@@ -1,11 +1,9 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import { AmqpConnection } from '@blargbot/amqp';
+import { Amqp } from '@blargbot/amqp';
 import type { Configuration } from '@blargbot/config';
 import { BaseUtilities } from '@blargbot/core';
 import { Database } from '@blargbot/database';
 import * as Formatting from '@blargbot/formatting';
 import type { Logger } from '@blargbot/logger';
-import { MarkdownDumpClient } from '@blargbot/markdown-dump';
 import { Iterable } from '@blargbot/util';
 import * as eris from 'eris';
 
@@ -27,18 +25,15 @@ export class BaseClient {
     public readonly formatCompiler: Formatting.IFormatStringCompiler;
     public readonly database: Database;
     public readonly discord: eris.Client;
-    public readonly amqp: AmqpChannel;
+    public readonly amqp: Amqp;
     public readonly fetch: typeof fetch;
-    public readonly dumps: MarkdownDumpClient;
     public get ownerIds(): readonly string[] { return this.#owners; }
 
     public constructor(options: BaseClientOptions) {
         this.logger = options.logger;
         this.config = options.config;
         this.fetch = options.fetch;
-        this.amqp = new AmqpConnection(options.config.amqp.url, {
-            logger: options.logger
-        }).createChannel();
+        this.amqp = new Amqp(options.config.amqp.url);
         this.formatCompiler = new Formatting.FormatStringCompiler({
             middleware: [...options.formatterOptions?.middleware ?? [], new Formatting.CacheMiddleware()],
             transformers: {
@@ -60,7 +55,6 @@ export class BaseClient {
             shouldCacheGuild: id => this.discord.guilds.has(id),
             shouldCacheUser: id => this.discord.users.has(id)
         });
-        this.dumps = new MarkdownDumpClient(this.amqp);
 
         this.util = new BaseUtilities(this);
     }

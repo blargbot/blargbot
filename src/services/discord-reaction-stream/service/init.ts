@@ -13,15 +13,16 @@ export interface Options {
 export async function init(options: Options): Promise<AsyncDisposable> {
     const { gateway, reactions, partitionCount, partitionId } = options;
 
-    const source = await gateway.getCategory('discord-reaction-stream', ['MESSAGE_REACTION_ADD'], partitionCount);
+    const source = gateway.partition('discord-reaction-stream', ['MESSAGE_REACTION_ADD'], partitionCount);
+    await source.assert();
     const handlerMap = new Map<bigint, Set<(value: StreamReactionsItem) => void>>();
 
-    const reactionConsumer = await source.subscribe(partitionId, ({ d: reaction }) => {
+    const reactionConsumer = await source.handle(partitionId, ({ d: reaction }) => {
         for (const handler of handlerMap.get(BigInt(reaction.message_id)) ?? [])
             handler(reaction);
     });
 
-    const requestConsumer = await reactions.handleStreamRequests(async function* (filter, signal) {
+    const requestConsumer = await reactions.stream.handle(async function* (filter, signal) {
         const stream = createPushIterable<StreamReactionsItem>();
         const testUser = toFilter(filter.userIds);
         const testEmote = toFilter(filter.reactions?.map(v => v.toApi()));

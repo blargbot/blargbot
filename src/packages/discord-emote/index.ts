@@ -41,7 +41,7 @@ export default class Emote {
     public constructor(
         public readonly name: string,
         public readonly id?: bigint,
-        public readonly animated = false
+        public readonly animated?: boolean
     ) { }
 
     public toApi(): string {
@@ -51,7 +51,7 @@ export default class Emote {
     public toString(): string {
         if (this.id === undefined)
             return this.name;
-        if (this.animated)
+        if (this.animated === true)
             return `<a:${this.name}:${this.id}>`;
         return `<:${this.name}:${this.id}>`;
     }

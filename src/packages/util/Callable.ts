@@ -5,14 +5,14 @@ export type Callable =
     | ((this: never, ...args: never) => unknown)
     | (abstract new (...args: never) => unknown);
 
-const brand = defineBrand();
+const brand = defineBrand<void>('callable');
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const Callable = class <T extends Callable> {
     public constructor(instance: T) {
         if (typeof instance !== 'function')
             throw new TypeError('Only functions may be callable');
-        if (!brand.apply(instance))
+        if (!brand.trySet(instance))
             throw new TypeError('The instance passed to the super(...) must not be reused. It should be defined inline and be a per-instance value.');
 
         definePrototypeChain(new.target, Reflect.getPrototypeOf(instance));

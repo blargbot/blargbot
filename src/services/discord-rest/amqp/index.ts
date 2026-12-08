@@ -1,30 +1,19 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import { amqpChannelHelper, inferReturnType } from '@blargbot/amqp';
-import z from 'zod';
+import type { Amqp } from '@blargbot/amqp';
+import { combinePipelines, definePipeline } from '@blargbot/amqp';
 
 import { DiscordRestRequest, DiscordRestResponse } from './types.js';
 
 export type * from './types.js';
 
-export const getDiscordRestChannel = inferReturnType((channel: AmqpChannel) => {
-    return amqpChannelHelper.onQueue(channel, 'discord-rest-requests').defineRequest({
-        send: 'send',
-        handle: 'handle',
-        requestEncoder: DiscordRestRequest,
-        responseEncoder: DiscordRestResponse,
-        badRequest(error) {
-            if (!(error instanceof z.ZodError)) throw error;
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function getDiscordRestChannel(amqp: Amqp) {
+    const channel = amqp.createConfirmChannel();
+    const request = definePipeline('discord-rest-requests', DiscordRestRequest)
+        .withReply(DiscordRestResponse)
+        .build(channel);
 
-            return {
-                status: 400,
-                statusText: 'BadRequest',
-                body: {
-                    ok: false,
-                    body: error.issues,
-                    error: error.message
-                }
-            };
-        }
-    });
-});
+    return combinePipelines({
+        request
+    }, channel);
+};
 export interface DiscordRestChannel extends Awaited<ReturnType<typeof getDiscordRestChannel>> { }

@@ -1,13 +1,17 @@
 import type { PostgresConfiguration } from '@blargbot/config';
 import type { Logger } from '@blargbot/logger';
-import type { Model, ModelAttributes, ModelStatic, QueryInterface, Transaction } from 'sequelize';
+import type { Model, ModelAttributes, ModelStatic, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize';
 
 export class PostgresDb implements AsyncDisposable {
     #disposed = false;
     readonly #client: Sequelize;
-    readonly #escape: QueryInterface['escape'];
     readonly #logger: Logger;
+
+    public get sequelize(): Sequelize {
+        this.#throwIfDisposed();
+        return this.#client;
+    }
 
     public constructor(
         options: PostgresConfiguration,
@@ -24,8 +28,6 @@ export class PostgresDb implements AsyncDisposable {
             }
         );
         this.#logger = logger;
-        const qi = this.#client.getQueryInterface().queryGenerator as QueryInterface;
-        this.#escape = qi.escape.bind(qi);
     }
 
     public async [Symbol.asyncDispose](): Promise<void> {
@@ -53,9 +55,17 @@ export class PostgresDb implements AsyncDisposable {
         return this.#client.define<Model<T>>(name, attributes);
     }
 
-    public async transaction(): Promise<Transaction> {
+    public async transaction(): Promise<Transaction & AsyncDisposable> {
         this.#throwIfDisposed();
-        return await this.#client.transaction();
+        return Object.assign(
+            await this.#client.transaction(),
+            {
+                async [Symbol.asyncDispose](this: Transaction) {
+                    if (!(this as Transaction & { finished: boolean; }).finished)
+                        await this.rollback();
+                }
+            }
+        );
     }
 
     public async connect(): Promise<void> {
@@ -64,29 +74,34 @@ export class PostgresDb implements AsyncDisposable {
         try {
             await this.#client.authenticate();
         } catch (error) {
-            this.#logger.error('Failed to connect to Postgres', error);
+            this.#logger.error('Failed to connect to Postgres', fixError(error));
             throw error;
         }
         this.#logger.debug('Loading Postgres models');
         try {
             await this.#loadModels();
         } catch (error) {
-            this.#logger.error('Failed to load Postgres models', error);
+            this.#logger.error('Failed to load Postgres models', fixError(error));
             throw error;
         }
         this.#logger.init('Connected to Postgres');
     }
 
-    public escape(value: string): string {
-        this.#throwIfDisposed();
-        return this.#escape(value).slice(1, -1);
-    }
-
     async #loadModels(): Promise<void> {
         this.#throwIfDisposed();
-        for (const model of Object.values(this.#client.models)) {
-            this.#throwIfDisposed();
-            await model.sync();
-        }
+        await this.#client.sync();
     }
+}
+
+function fixError(error: unknown): unknown {
+    const prefix = 'Error\n';
+    if (!(error instanceof Error))
+        return error;
+
+    if (error.stack?.startsWith(prefix) !== true)
+        return error;
+
+    error.stack = `${error.name}: ${error.message}\n${error.stack.slice(prefix.length)}`;
+
+    return error;
 }

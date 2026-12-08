@@ -1,13 +1,13 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import { inferReturnType } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
+import { combinePipelines } from '@blargbot/amqp';
 
 export type * from './types.js';
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
-export const get_TemplateChannel = inferReturnType((channel: AmqpChannel) => {
-    void channel;
-    return {
-    };
-});
-// eslint-disable-next-line @typescript-eslint/naming-convention
-export interface _TemplateChannel extends ReturnType<typeof get_TemplateChannel> { };
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function getTemplateChannel(amqp: Amqp) {
+    void amqp;
+    return combinePipelines({
+    });
+};
+
+export interface TemplateChannel extends ReturnType<typeof getTemplateChannel> { };

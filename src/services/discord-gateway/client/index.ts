@@ -1,51 +1,31 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import type { DiscordGatewayChannel, GatewayDispatch, GatewayDispatchData } from '@blargbot/discord-gateway-amqp';
-import { getDiscordGatewayChannel } from '@blargbot/discord-gateway-amqp';
+import type { Amqp, PipelinePartitions } from '@blargbot/amqp';
+import type { DiscordGatewayChannel, DiscordGatewayOrchestrationChannel, GatewayDispatch, GatewayDispatchData, SetDiscordPresenceMessage } from '@blargbot/discord-gateway-amqp';
+import { getDiscordGatewayChannel, getDiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-amqp';
 
-export type { GatewayDispatchData as GatewayDispatchMapping };
+export type { GatewayDispatchType } from '@blargbot/discord-gateway-amqp';
+export type { GatewayDispatchData, GatewayDispatch, SetDiscordPresenceMessage };
 
-export class DiscordGatewayClient {
-    readonly #channel: DiscordGatewayChannel;
+export class DiscordGatewayClient implements AsyncDisposable {
+    readonly #gateway: DiscordGatewayChannel;
+    readonly #orchestration: DiscordGatewayOrchestrationChannel;
 
-    public constructor(channel: AmqpChannel) {
-        this.#channel = getDiscordGatewayChannel(channel);
+    public constructor(amqp: Amqp) {
+        this.#gateway = getDiscordGatewayChannel(amqp);
+        this.#orchestration = getDiscordGatewayOrchestrationChannel(amqp);
     }
 
-    public async getCategory<Events extends keyof GatewayDispatchData>(name: string, events: Events[], partitionCount: number): Promise<DiscordGatewayCategory<Events>> {
-        const bindingPatterns = events.length === 0 ? ['#'] : events;
-
-        await this.#channel.assertPartitions(name, bindingPatterns, partitionCount);
-
-        return new DiscordGatewayCategory(this.#channel, name, partitionCount);
+    public async setPresence(presence: SetDiscordPresenceMessage): Promise<void> {
+        await this.#orchestration.setPresence(presence);
     }
 
-    public async deleteCategory(kind: string, parititionCount: number): Promise<void> {
-        try {
-            await this.#channel.deletePartitions(kind, parititionCount);
-        } catch {
-            // NO-OP
-        }
-    }
-}
-
-export type { DiscordGatewayCategory };
-class DiscordGatewayCategory<Events extends keyof GatewayDispatchData> {
-    readonly #channel: DiscordGatewayChannel;
-    readonly #name: string;
-    readonly #partitionCount: number;
-
-    public constructor(channel: DiscordGatewayChannel, name: string, partitionCount: number) {
-        this.#channel = channel;
-        this.#name = name;
-        this.#partitionCount = partitionCount;
+    public partition<Events extends keyof GatewayDispatchData>(name: string, events: Events[], partitionCount: number): PipelinePartitions<GatewayDispatch<Events>>
+    public partition(name: string, events: undefined, partitionCount: number): PipelinePartitions<GatewayDispatch<keyof GatewayDispatchData>>
+    public partition(name: string, events: Array<keyof GatewayDispatchData> | undefined, partitionCount: number): PipelinePartitions<GatewayDispatch> {
+        return this.#gateway.dispatch.getPartitions(name, partitionCount, events);
     }
 
-    public async subscribe(partitionId: number, handler: (message: GatewayDispatch<Events>) => Awaitable<void>): Promise<AsyncDisposable> {
-        const consumer = await this.#channel.subscribe(this.#name, this.#partitionCount, partitionId, handler as (message: GatewayDispatch) => Awaitable<void>);
-        return {
-            [Symbol.asyncDispose]() {
-                return consumer[Symbol.asyncDispose]();
-            }
-        };
+    public async [Symbol.asyncDispose](): Promise<void> {
+        await using _0 = this.#gateway;
+        await using _1 = this.#orchestration;
     }
 }

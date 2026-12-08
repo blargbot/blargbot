@@ -1,4 +1,4 @@
-import type { BotVariableStore, ChatLogIndexStore, ChatLogStore, EventStore, GuildStore, SuggesterStore, SuggestionStore, TagStore, TagVariableStore, UserStore } from '@blargbot/domain';
+import type { BotVariableStore, ChatLogIndexStore, ChatLogStore, DumpStore, EventStore, GuildStore, SuggesterStore, SuggestionStore, TagStore, TagVariableStore, UserStore } from '@blargbot/domain';
 import type { Logger } from '@blargbot/logger';
 import { sleep } from '@blargbot/util';
 import Airtable from 'airtable';
@@ -9,6 +9,7 @@ import type { DatabaseOptions } from './DatabaseOptions.js';
 import { AirtableSuggesterStore } from './stores/AirtableSuggesterStore.js';
 import { AirtableSuggestionStore } from './stores/AirtableSuggestionStore.js';
 import { CassandraDbChatLogStore } from './stores/CassandraDbChatLogStore.js';
+import { CassandraDbDumpStore } from './stores/CassandraDbDumpStore.js';
 import { PostgresDbTagVariableStore } from './stores/PostgresDbTagVariableStore.js';
 import { RethinkDbBotVariableStore } from './stores/RethinkDbBotVariableStore.js';
 import { RethinkDbChatLogIndexStore } from './stores/RethinkDbChatLogIndexStore.js';
@@ -28,6 +29,7 @@ export class Database {
     readonly #tags: RethinkDbTagStore;
     readonly #logIndex: RethinkDbChatLogIndexStore;
     readonly #chatlogs: CassandraDbChatLogStore;
+    readonly #dumps: CassandraDbDumpStore;
     readonly #tagVariables: PostgresDbTagVariableStore;
     readonly #airtable: AirtableBase;
     readonly #suggestors: AirtableSuggesterStore;
@@ -41,6 +43,7 @@ export class Database {
     public get tags(): TagStore { return this.#tags; }
     public get chatlogIndex(): ChatLogIndexStore { return this.#logIndex; }
     public get chatlogs(): ChatLogStore { return this.#chatlogs; }
+    public get dumps(): DumpStore { return this.#dumps; }
     public get tagVariables(): TagVariableStore { return this.#tagVariables; }
     public get suggesters(): SuggesterStore { return this.#suggestors; }
     public get suggestions(): SuggestionStore { return this.#suggestions; }
@@ -60,6 +63,7 @@ export class Database {
         this.#tags = new RethinkDbTagStore(this.#rethink, this.#logger);
         this.#logIndex = new RethinkDbChatLogIndexStore(this.#rethink, this.#logger);
         this.#chatlogs = new CassandraDbChatLogStore(this.#cassandra, this.#logger);
+        this.#dumps = new CassandraDbDumpStore(this.#cassandra, this.#logger);
         this.#tagVariables = new PostgresDbTagVariableStore(this.#postgres, this.#logger);
         this.#suggestors = new AirtableSuggesterStore(this.#airtable, this.#logger);
         this.#suggestions = new AirtableSuggestionStore(this.#airtable, this.#logger);

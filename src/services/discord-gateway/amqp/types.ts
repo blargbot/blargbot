@@ -2,7 +2,6 @@ export * from './types/ClusterStats.js';
 export * from './types/DiscordGatewayDispatch.js';
 export * from './types/DiscordGatewayRequest.js';
 export * from './types/IdentifyShard.js';
-export * from './types/KillWorkerRequest.js';
 export * from './types/PermitShardIdentify.js';
 export * from './types/SendGatewayMessageRequest.js';
 export * from './types/SetDiscordPresence.js';

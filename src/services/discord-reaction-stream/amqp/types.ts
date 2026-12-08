@@ -1,39 +1,30 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-useless-assignment */
-import { amqpJsonCodec } from '@blargbot/amqp';
+import { Codec } from '@blargbot/codec';
 import Emote from '@blargbot/discord-emote';
 import type { DiscordMessageReactionAdd } from '@discordeno/types';
-import z from 'zod';
 
-export interface StreamReactionsRequest extends z.infer<typeof StreamReactionsRequest> { };
-export const StreamReactionsRequest = amqpJsonCodec(z.strictObject({
-    messageIds: z.bigint().array().nonempty(),
-    userIds: z.bigint().array().optional(),
-    reactions: z.codec(
-        z.object({
-            name: z.string(),
-            id: z.bigint().optional(),
-            animated: z.boolean().optional()
-        }),
-        z.instanceof(Emote),
-        {
-            encode(value) {
-                return {
-                    name: value.name,
-                    id: value.id,
-                    animated: value.animated
-                };
-            },
-            decode(value) {
-                return new Emote(value.name, value.id, value.animated);
-            }
-        }
-    ).array().optional()
-}));
+const emoteCodec = Codec.strictObject({
+    name: Codec.string,
+    id: Codec.uint64.optional(),
+    animated: Codec.boolean.optional()
+});
 
-export interface StreamReactionsItem extends z.infer<typeof StreamReactionsItem> { }
-export const StreamReactionsItem = amqpJsonCodec(
-    z.custom<DiscordMessageReactionAdd>(() => true)
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        .refine(v => typeof v === 'object' && v !== null)
-);
+export interface StreamReactionsRequest extends Codec.Infer<typeof StreamReactionsRequest> { };
+export const StreamReactionsRequest = Codec.strictObject({
+    messageIds: Codec.uint64.array(),
+    userIds: Codec.uint64.array().optional(),
+    reactions: emoteCodec.transform<Emote>({
+        test: v => v instanceof Emote,
+        encode: v => ({ name: v.name, id: v.id, animated: v.animated }),
+        decode: v => new Emote(v.name, v.id, v.animated)
+    }).array().optional()
+});
+
+export interface StreamReactionsItem extends Codec.Infer<typeof StreamReactionsItem> { }
+export const StreamReactionsItem = Codec.unknown()
+    .transform<DiscordMessageReactionAdd>({
+        test: v => typeof v === 'object' && v !== null,
+        encode: v => v,
+        decode: v => v as DiscordMessageReactionAdd
+    });

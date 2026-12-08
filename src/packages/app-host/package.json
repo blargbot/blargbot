@@ -8,9 +8,11 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
+        "@blargbot/codec": "workspace:^",
         "@blargbot/config": "workspace:^",
         "@blargbot/logger": "workspace:^",
         "@blargbot/util": "workspace:^",
+        "amqplib": "^2.4.3",
         "why-is-node-running": "^3.2.3"
     }
 }

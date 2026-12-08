@@ -1,4 +1,4 @@
-FROM cassandra:3.11
+FROM cassandra:6.0-trixie
 RUN echo "authenticator: PasswordAuthenticator" >> /etc/cassandra/cassandra.yaml
 COPY configure.sh /configure.sh
 COPY entrypoint.sh /entrypoint.sh

@@ -59,7 +59,7 @@ export async function installDistributedSharding(
     const onReshardingComplete = debounce(
         () => void (async () => {
             using _lock = await lockSharding.enter();
-            await channel.pruneShards(undefined);
+            await channel.pruneShards();
         })().catch(err => gateway.logger.error('[Resharding] Failed to prune old shards.', err)),
         pruneDelayMs,
         pruneDelayMs * 5
@@ -102,7 +102,7 @@ export async function installDistributedSharding(
         if (clusterId === undefined)
             return;
         const totalShards = gateway.totalShards;
-        const result = await channel.identifyShard({
+        const result = await channel.requestIdentify(clusterId, {
             shardId,
             totalShards,
             groupId: topology.id,
@@ -110,7 +110,7 @@ export async function installDistributedSharding(
             token: gateway.token,
             url: gateway.url,
             version: gateway.version
-        }, clusterId);
+        });
         if (result.error !== undefined) {
             throw new Error(`Failed to identify ${shardId}/${totalShards} on cluster ${clusterId}: ${result.error}`);
         }
@@ -134,16 +134,16 @@ export async function installDistributedSharding(
         const clusterId = activeTopology.shardsWorker.get(shardId);
         if (clusterId === undefined)
             throw new Error('That shard does not exist.');
-        await channel.sendToGateway({
-            ...payload,
+        await channel.sendGatewayEvent(clusterId, {
+            payload,
             totalShards: gateway.totalShards,
             shardId: shardId
-        }, clusterId);
+        });
     };
 
     gateway.editBotStatus = async (data) => await channel.setPresence(data);
 
-    const permitIdentifyHandle = await channel.handlePermitIdentify(async message => {
+    const permitIdentifyHandle = await channel.permitIdentify.handle(async message => {
         try {
             await gateway.requestIdentify(message.shardId);
             return {};
@@ -163,7 +163,7 @@ export async function installDistributedSharding(
         unhealthyClusters.set(clusterId, lastStats);
     }
 
-    const statsHandle = await channel.handleStats(message => {
+    const statsHandle = await channel.clusterStats.handle(message => {
         const cluster = activeClusters.get(message.clusterId) ?? { shards: [] };
         const isNewCluster = cluster.timeout === undefined;
         clearTimeout(cluster.timeout);
@@ -195,7 +195,7 @@ export async function installDistributedSharding(
             if (!activeTopology.workers.has(clusterId) && now - unhealthyTime > clusterTimeoutMs * 5) {
                 unhealthyClusters.delete(clusterId);
                 gateway.logger.warn(`Cluster ${clusterId} has not posted stats for ${now - unhealthyTime}ms, it may be stuck or offline. Issuing kill command incase it is still up.`);
-                channel.killWorker({ workerId: clusterId })
+                channel.killWorker(clusterId)
                     .catch(err => gateway.logger.error(`Failed to issue kill command to cluster ${clusterId}`, err));
             }
         }

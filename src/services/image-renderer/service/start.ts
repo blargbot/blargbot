@@ -7,7 +7,7 @@ import { init } from './init.js';
 
 await using app = createApp();
 
-const images = getImageChannel(app.amqp);
+await using images = getImageChannel(app.amqp);
 
 const generator = createImageGenerator({
     fetch,

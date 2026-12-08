@@ -12,18 +12,19 @@ export interface Options {
 export async function init(options: Options): Promise<AsyncDisposable> {
     const { gateway, interactions, partitionCount, partitionId } = options;
 
-    const source = await gateway.getCategory('discord-interaction-stream', ['INTERACTION_CREATE'], partitionCount);
+    const source = gateway.partition('discord-interaction-stream', ['INTERACTION_CREATE'], partitionCount);
     const handlerMaps = new Map<StreamInteractionsItem['type'] | typeof anyInteractionType, Set<(message: StreamInteractionsItem) => void>>();
     const anyInteractionType = Symbol();
     const empty = Object.freeze([]);
+    await source.assert();
 
-    const interactionConsumer = await source.subscribe(partitionId, ({ d: interaction }) => {
+    const interactionConsumer = await source.handle(partitionId, ({ d: interaction }) => {
         for (const type of [interaction.type, anyInteractionType] as const)
             for (const handler of handlerMaps.get(type) ?? empty)
                 handler(interaction);
     });
 
-    const requestConsumer = await interactions.handleStreamRequests(async function* (filter, signal) {
+    const requestConsumer = await interactions.stream.handle(async function* (filter, signal) {
         const testGuild = toFilter(filter.guildIds);
         const testChannel = toFilter(filter.channelIds);
         const testUser = toFilter(filter.userIds);

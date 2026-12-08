@@ -7,9 +7,10 @@
         ".": "./index.js"
     },
     "dependencies": {
+        "@blargbot/codec": "workspace:*",
         "@blargbot/logger": "workspace:*",
         "@blargbot/util": "workspace:^",
-        "amqplib": "^2.0.1",
+        "amqplib": "^2.4.3",
         "zod": "^4.5.4"
     }
 }

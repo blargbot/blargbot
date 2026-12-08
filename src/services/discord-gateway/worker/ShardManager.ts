@@ -3,13 +3,13 @@ import type { ClusterStats, DiscordGatewayRequest, GatewayDispatch, GatewayDispa
 import { AsyncResetValue } from '@blargbot/util';
 import type { ShardCreateOptions } from '@discordeno/gateway';
 import { DiscordenoShard, ShardSocketCloseCodes, ShardState } from '@discordeno/gateway';
-import { GatewayOpcodes } from '@discordeno/types';
+import { ActivityTypes, GatewayOpcodes } from '@discordeno/types';
 
 export class ShardManager {
     readonly #id: string;
     readonly #logger: Logger;
     readonly #shards = new Map<`${number}/${number}`, DiscordShard>();
-    readonly #gatewayEvent = new AsyncResetValue<(message: GatewayDispatch) => Promise<void>>();
+    readonly #gatewayEvent = new AsyncResetValue<(message: GatewayDispatch<GatewayDispatchType>) => Promise<void>>();
     readonly #permitIdentify = new AsyncResetValue<(message: PermitShardIdentifyRequest) => Promise<PermitShardIdentifyResponse>>();
     readonly #postStats = new AsyncResetValue<(message: ClusterStats) => Promise<void>>();
     #activeGroup?: string;
@@ -27,7 +27,7 @@ export class ShardManager {
         this.#logger = logger;
     }
 
-    public handleGatewayMessage(handler: (message: GatewayDispatch) => Promise<void>, signal?: AbortSignal): void {
+    public handleGatewayMessage(handler: (message: GatewayDispatch<GatewayDispatchType>) => Promise<void>, signal?: AbortSignal): void {
         this.#gatewayEvent.resolve(handler, signal);
     }
 
@@ -50,20 +50,17 @@ export class ShardManager {
 
     public async setPresence(message: SetDiscordPresenceMessage): Promise<void> {
         await Promise.allSettled(
-            this.#shards.values().map(shard => shard.send({
-                op: GatewayOpcodes.PresenceUpdate,
-                d: message
-            }))
+            this.#shards.values().map(shard => shard.setPresence(message))
         );
     }
 
     public async send(message: DiscordGatewayRequest): Promise<void> {
-        const { shardId, totalShards, ...payload } = message;
+        const { shardId, totalShards, payload } = message;
         const shard = this.#shards.get(`${shardId}/${totalShards}`);
         await shard?.send(payload);
     }
 
-    async #handleGatewayEvent(message: GatewayDispatch): Promise<void> {
+    async #handleGatewayEvent(message: GatewayDispatch<GatewayDispatchType>): Promise<void> {
         try {
             const handler = await this.#gatewayEvent.getValue();
             await handler(message);
@@ -196,6 +193,7 @@ const shardStateMap: { [P in Extract<keyof typeof ShardState, string> as typeof 
 export class DiscordShard extends DiscordenoShard {
     readonly #guildIds = new Set<string>();
     readonly #unavailableGuildIds = new Set<string>();
+    #hasPresence = false;
     public readonly groupIds = new Set<string>();
 
     public get guilds(): number {
@@ -206,7 +204,10 @@ export class DiscordShard extends DiscordenoShard {
         return this.#unavailableGuildIds.size;
     }
 
-    public constructor(parent: ShardManager, options: Omit<ShardCreateOptions, 'events'> & { requestIdentify: () => Promise<void>; emit: (message: GatewayDispatch) => void; }) {
+    public constructor(parent: ShardManager, options: Omit<ShardCreateOptions, 'events'> & {
+        requestIdentify: () => Promise<void>;
+        emit: (message: GatewayDispatch<GatewayDispatchType>) => void;
+    }) {
         const { requestIdentify, emit, ...coreOptions } = options;
         const shardId = options.id;
         const totalShards = coreOptions.connection.totalShards;
@@ -243,6 +244,18 @@ export class DiscordShard extends DiscordenoShard {
                                 this.#guildIds.add(id);
                                 this.#unavailableGuildIds[unavailable ? 'add' : 'delete'](id);
                             }
+                            if (!this.#hasPresence) {
+                                this.setPresence({
+                                    afk: false,
+                                    since: null,
+                                    status: 'online',
+                                    activities: [{
+                                        name: 'Waking up from a nap',
+                                        state: 'Waking up from a nap',
+                                        type: ActivityTypes.Custom
+                                    }]
+                                }).catch(() => { });
+                            }
                             break;
                         }
 
@@ -268,5 +281,13 @@ export class DiscordShard extends DiscordenoShard {
             }
         });
         this.requestIdentify = requestIdentify;
+    }
+
+    public async setPresence(message: SetDiscordPresenceMessage): Promise<void> {
+        this.#hasPresence = true;
+        await this.send({
+            op: GatewayOpcodes.PresenceUpdate,
+            d: message
+        });
     }
 }

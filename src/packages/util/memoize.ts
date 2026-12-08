@@ -1,17 +1,22 @@
 export function memoize<Result>(impl: () => Result): () => Result {
-    let done: undefined | { success: true; value: Result; } | { success: false; error: unknown; };
+    let success = null as null | boolean;
+    let result: unknown;
     return function () {
-        if (done !== undefined) {
-            if (done.success)
-                return done.value;
-            throw done.error;
-        }
-        try {
-            done = { success: true, value: impl() };
-            return done.value;
-        } catch (error) {
-            done = { success: false, error: error };
-            throw error;
+        switch (success) {
+            case true:
+                return result as Result;
+            case false:
+                throw result;
+            case null:
+                try {
+                    result = impl();
+                    success = true;
+                    return result as Result;
+                } catch (error) {
+                    result = error;
+                    success = false;
+                    throw error;
+                }
         }
     };
 }

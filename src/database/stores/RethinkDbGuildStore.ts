@@ -217,7 +217,7 @@ export class RethinkDbGuildStore implements GuildStore, Disposable {
         for (const [key, value] of Object.entries(guild?.log ?? {})) {
             if (value === undefined)
                 continue;
-            if (key.startsWith('role:'))
+            if (startsWith(key, 'role:'))
                 setProp(result.roles, key.slice(5), value);
             else
                 setProp(result.events, key, value);
@@ -873,3 +873,7 @@ type IsTrueRecord<T> = T extends Record<infer Key, unknown>
 
 type OptionalProperties<T> = IsTrueRecord<T> extends true ? keyof T :
     Exclude<keyof T, { [P in keyof T]-?: Pick<T, P> extends { [K in P]-?: T[P] } ? IsTrueRecord<Pick<T, P>> extends true ? P : never : never }[keyof T]>;
+
+function startsWith<const Value extends string, const Filter extends string>(value: Value, filter: Filter): value is Value & `${Filter}${string}` {
+    return value.startsWith(filter);
+}

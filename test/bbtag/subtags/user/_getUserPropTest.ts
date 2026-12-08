@@ -3,7 +3,8 @@ import { UserNotFoundError } from '@blargbot/bbtag-engine';
 import { UserIdSubtag } from '@blargbot/bbtag-engine/subtags';
 
 import { createSnowflake } from '../../snowflake.js';
-import { createMockSubtag, type SubtagTestCase, type SubtagTestContext } from '../SubtagTestSuite.js';
+import type { SubtagTestCase, SubtagTestContext } from '../SubtagTestSuite.js';
+import { createMockSubtag } from '../SubtagTestSuite.js';
 
 export function createGetUserPropTestCases(options: GetUserPropTestData): SubtagTestCase[] {
     return [...createGetUserPropTestCasesIter(options)];

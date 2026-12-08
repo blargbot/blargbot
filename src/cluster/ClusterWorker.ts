@@ -1,12 +1,9 @@
 import type { Configuration } from '@blargbot/config';
 import { BaseWorker } from '@blargbot/core';
 import type { Logger } from '@blargbot/logger';
-import { holidays } from '@blargbot/res';
 
 import { Cluster } from './Cluster.js';
 import type { ClusterIPCContract } from './types.js';
-
-await holidays.ensureLoaded();
 
 export class ClusterWorker extends BaseWorker<ClusterIPCContract> {
     public readonly cluster: Cluster;
@@ -25,8 +22,7 @@ export class ClusterWorker extends BaseWorker<ClusterIPCContract> {
             id: clusterId,
             shardCount: envNumber(this.env, 'SHARDS_MAX'),
             firstShardId: envNumber(this.env, 'SHARDS_FIRST'),
-            lastShardId: envNumber(this.env, 'SHARDS_LAST'),
-            holidays: holidays.data
+            lastShardId: envNumber(this.env, 'SHARDS_LAST')
         });
     }
 

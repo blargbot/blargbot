@@ -1,130 +1,145 @@
-import { createHash } from 'node:crypto';
+import { randomUUIDv7 } from 'node:crypto';
 
-import type { AmqpChannel, AmqpExchange, AmqpQueue } from '@blargbot/amqp';
-import { amqpJsonCodec, inferReturnType } from '@blargbot/amqp';
-import { Iterable } from '@blargbot/util';
-import z from 'zod';
+import type { Amqp } from '@blargbot/amqp';
+import { combinePipelines, definePipeline } from '@blargbot/amqp';
+import type { Codec } from '@blargbot/codec';
 
+import type { GatewayDispatchType } from './types.js';
 import { GatewayDispatch } from './types.js';
 
-const dispatchHash = amqpJsonCodec(z.object({
-    t: z.string(),
-    op: z.number(),
-    d: z.custom<object>(v => typeof v === 'object' && v !== null)
-}));
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function getDiscordGatewayChannel(amqp: Amqp) {
+    const channel = amqp.createConfirmChannel();
+    const dispatch = definePipeline('discord-gateway-events', GatewayDispatch as Codec<GatewayDispatch<GatewayDispatchType>>)
+        .dedupeBy(m => GatewayDispatch.encode({ ...m, s: 0, shardId: 0, totalShards: 0 }))
+        .partitionBy(computePartition)
+        .keyedBy<GatewayDispatchType>(m => m)
+        .build(channel);
 
-export const getDiscordGatewayChannel = inferReturnType((channel: AmqpChannel) => {
-    const dedupePromise = channel.getExchange('discord-gateway-events-dedupe', 'x-message-deduplication', {
-        durable: true,
-        arguments: {
-            'x-message-deduplication': true,
-            'x-cache-size': 1000,
-            'x-cache-ttl': 1000
-        }
-    });
-    let dedupe: Awaited<typeof dedupePromise> | undefined;
-    const eventsPromise = channel.getExchange('discord-gateway-events', 'topic', { durable: true })
-        .then(async events => {
-            await events.bind(await dedupePromise, '');
-            return events;
-        });
-    let events: Awaited<typeof eventsPromise> | undefined;
+    return combinePipelines({
+        dispatch
+    }, channel);
+}
+export interface DiscordGatewayChannel extends ReturnType<typeof getDiscordGatewayChannel> { };
 
-    return {
-        async publish(message: GatewayDispatch, routingKey: string, partitionKey: string, signal?: AbortSignal) {
-            const payload = GatewayDispatch.encode(message);
-            const hash = createHash('sha1');
-            hash.update(dispatchHash.encode(message).content);
-            dedupe ??= await dedupePromise;
-            await dedupe.send(routingKey, payload, {
-                signal,
-                persistent: true,
-                headers: {
-                    'x-deduplication-hash': hash.digest('hex'),
-                    'partition-key': partitionKey
-                }
-            });
-        },
-        async assertPartitions(name: string, bindingPatterns: string[], partitionCount: number) {
-            await getPartitionsCore(name, bindingPatterns, partitionCount, false);
-        },
-        async deletePartitions(name: string, partitionCount: number) {
-            const { exchange, queues } = await getPartitionsCore(name, [], partitionCount, true);
-            await Promise.all([
-                exchange?.delete(),
-                ...queues.map(q => q.delete())
-            ]);
-        },
-        async subscribe(name: string, partitionCount: number, partitionId: number, handler: (message: GatewayDispatch) => Awaitable<void>) {
-            assertPartitionCount(partitionCount);
-            assertPartitionId(partitionId, partitionCount);
+function computePartition(message: GatewayDispatch): string {
+    const t = message.t;
+    if (Object.hasOwn(handlers, t))
+        return handlers[t](message as never);
+    return partitionAs.none(message);
+}
 
-            const queue = partitionCount === 1
-                ? await channel.getQueue(eventsQueueName(name), { durable: true })
-                : await channel.getQueue(eventsQueueName(name, partitionCount, partitionId), { durable: true });
-
-            const consumer = await queue.consume(async message => {
-                const decoded = await GatewayDispatch.decodeAsync(message);
-                await handler(decoded);
-            });
-            const cancel = consumer[Symbol.asyncDispose];
-            consumer[Symbol.asyncDispose] = async () => {
-                using _0 = queue;
-                await cancel.call(consumer);
-            };
-
-            return consumer;
-        }
+function partition(entityType: string): (message: GatewayDispatch<GatewayDispatchType>) => string;
+function partition(entityType: undefined): (message: GatewayDispatch) => string;
+function partition(entityType: string | undefined) {
+    return function partition(message: GatewayDispatch): string {
+        if ('guild_id' in message.d && typeof message.d.guild_id === 'string')
+            return `guild.${message.d.guild_id}`;
+        if ('channel_id' in message.d && typeof message.d.channel_id === 'string')
+            return `channel.${message.d.channel_id}`;
+        if ('user_id' in message.d && typeof message.d.user_id === 'string')
+            return `user.${message.d.user_id}`;
+        if (entityType !== undefined && 'id' in message.d && typeof message.d.id === 'string')
+            return `${entityType}.${message.d.id}`;
+        return `unknown.${randomUUIDv7()}`;
     };
-
-    async function getPartitionsCore(name: string, bindingPatterns: readonly string[], partitionCount: number, noAssert: boolean): Promise<{ exchange?: AmqpExchange; queues: AmqpQueue[]; }> {
-        assertPartitionCount(partitionCount);
-        if (bindingPatterns.length === 0)
-            bindingPatterns = ['#'];
-
-        if (partitionCount === 1) {
-            const queue = await channel.getQueue(eventsQueueName(name), { durable: true, once: true, noAssert });
-            const e = events ??= await eventsPromise;
-            await Promise.all(bindingPatterns.map(async p => await queue.bind(e, p)));
-            return { queues: [queue] };
-        }
-
-        const exchange = channel.getExchange(eventsExchangeName(name, partitionCount), 'x-modulus-hash', { once: true, noAssert, arguments: { 'hash-header': 'partition-key' } });
-        const e = events ??= await eventsPromise;
-        const [_, ...queues] = await Promise.all([
-            exchange.then(exchange => Promise.all(bindingPatterns.map(async p => await exchange.bind(e, p)))),
-            ...Iterable.range(partitionCount)
-                .map(async p => {
-                    const queue = await channel.getQueue(eventsQueueName(name, partitionCount, p), { durable: true, once: true, noAssert });
-                    await queue.bind(await exchange, '', { once: true });
-                    return queue;
-                })
-        ]);
-        return { exchange: await exchange, queues };
-    }
-});
-export interface DiscordGatewayChannel extends Awaited<ReturnType<typeof getDiscordGatewayChannel>> { }
-
-function getPartitionName(partitionCount: number, partitionIndex: number | null): string {
-    const digits = Math.floor(Math.log10(partitionCount)) + 1;
-    const id = partitionIndex?.toString().padStart(digits, '0') ?? '*'.repeat(digits);
-    return `partition(${id}/${partitionCount - 1})`;
 }
 
-function assertPartitionCount(value: number): void {
-    if (value < 1 || !Number.isInteger(value))
-        throw new Error('partitionCount must be a positive integer.');
-}
-function assertPartitionId(value: number, count: number): void {
-    if (value >= count || value < 0 || !Number.isInteger(value))
-        throw new Error('partitionId must be an integer in the range [0 <= parititonId < partitionCount].');
-}
+const partitionAs = {
+    user: partition('user'),
+    command: partition('command'),
+    guild: partition('guild'),
+    message: partition('message'),
+    audit: partition('audit'),
+    stage: partition('stage'),
+    channel: partition('channel'),
+    automod: partition('automod'),
+    subscription: partition('subscription'),
+    entitlement: partition('entitlement'),
+    interaction: partition('interaction'),
+    integration: partition('integration'),
+    event: partition('event'),
+    none: partition(undefined)
+};
 
-function eventsQueueName(kind: string, ...args: [] | [partitionCount: number, partitionId: number]): string {
-    return args.length === 0
-        ? `discord-gateway-events.${kind}`
-        : `discord-gateway-events.${kind}.${getPartitionName(...args)}`;
-}
-function eventsExchangeName(kind: string, partitionCount: number): string {
-    return `discord-gateway-events.${kind}.${getPartitionName(partitionCount, null)}`;
-}
+const handlers: { [P in GatewayDispatchType]: (message: GatewayDispatch<P>) => string } = {
+    READY: partition(undefined),
+    RESUMED: partition(undefined),
+    RATE_LIMITED: partition(undefined),
+    APPLICATION_COMMAND_PERMISSIONS_UPDATE: partitionAs.command,
+    AUTO_MODERATION_RULE_CREATE: partitionAs.automod,
+    AUTO_MODERATION_RULE_UPDATE: partitionAs.automod,
+    AUTO_MODERATION_RULE_DELETE: partitionAs.automod,
+    AUTO_MODERATION_ACTION_EXECUTION: partitionAs.none,
+    CHANNEL_CREATE: partitionAs.channel,
+    CHANNEL_UPDATE: partitionAs.channel,
+    CHANNEL_DELETE: partitionAs.channel,
+    CHANNEL_PINS_UPDATE: partitionAs.none,
+    CHANNEL_INFO: partitionAs.none,
+    VOICE_CHANNEL_STATUS_UPDATE: partitionAs.channel,
+    VOICE_CHANNEL_START_TIME_UPDATE: partitionAs.channel,
+    THREAD_CREATE: partitionAs.channel,
+    THREAD_UPDATE: partitionAs.channel,
+    THREAD_DELETE: partitionAs.channel,
+    THREAD_LIST_SYNC: partitionAs.none,
+    THREAD_MEMBER_UPDATE: partitionAs.channel,
+    THREAD_MEMBERS_UPDATE: partitionAs.channel,
+    GUILD_AUDIT_LOG_ENTRY_CREATE: partitionAs.audit,
+    GUILD_CREATE: partitionAs.guild,
+    GUILD_UPDATE: partitionAs.guild,
+    GUILD_DELETE: partitionAs.guild,
+    GUILD_BAN_ADD: partitionAs.none,
+    GUILD_BAN_REMOVE: partitionAs.none,
+    GUILD_EMOJIS_UPDATE: partitionAs.none,
+    GUILD_STICKERS_UPDATE: partitionAs.none,
+    GUILD_INTEGRATIONS_UPDATE: partitionAs.none,
+    GUILD_MEMBER_ADD: partitionAs.none,
+    GUILD_MEMBER_REMOVE: partitionAs.none,
+    GUILD_MEMBER_UPDATE: partitionAs.none,
+    GUILD_MEMBERS_CHUNK: partitionAs.none,
+    GUILD_ROLE_CREATE: partitionAs.none,
+    GUILD_ROLE_UPDATE: partitionAs.none,
+    GUILD_ROLE_DELETE: partitionAs.none,
+    GUILD_SCHEDULED_EVENT_CREATE: partitionAs.event,
+    GUILD_SCHEDULED_EVENT_UPDATE: partitionAs.event,
+    GUILD_SCHEDULED_EVENT_DELETE: partitionAs.event,
+    GUILD_SCHEDULED_EVENT_USER_ADD: partitionAs.none,
+    GUILD_SCHEDULED_EVENT_USER_REMOVE: partitionAs.none,
+    SOUNDBOARD_SOUNDS: partitionAs.none,
+    GUILD_SOUNDBOARD_SOUND_CREATE: partitionAs.none,
+    GUILD_SOUNDBOARD_SOUND_UPDATE: partitionAs.none,
+    GUILD_SOUNDBOARD_SOUND_DELETE: partitionAs.none,
+    GUILD_SOUNDBOARD_SOUNDS_UPDATE: partitionAs.none,
+    INTEGRATION_CREATE: partitionAs.integration,
+    INTEGRATION_UPDATE: partitionAs.integration,
+    INTEGRATION_DELETE: partitionAs.integration,
+    INTERACTION_CREATE: partitionAs.interaction,
+    INVITE_CREATE: partitionAs.none,
+    INVITE_DELETE: partitionAs.none,
+    MESSAGE_CREATE: partitionAs.message,
+    MESSAGE_UPDATE: partitionAs.message,
+    MESSAGE_DELETE: partitionAs.message,
+    MESSAGE_DELETE_BULK: partitionAs.none,
+    MESSAGE_REACTION_ADD: partitionAs.none,
+    MESSAGE_REACTION_REMOVE: partitionAs.none,
+    MESSAGE_REACTION_REMOVE_ALL: partitionAs.none,
+    MESSAGE_REACTION_REMOVE_EMOJI: partitionAs.none,
+    PRESENCE_UPDATE: partitionAs.none,
+    STAGE_INSTANCE_CREATE: partitionAs.stage,
+    STAGE_INSTANCE_UPDATE: partitionAs.stage,
+    STAGE_INSTANCE_DELETE: partitionAs.stage,
+    TYPING_START: partitionAs.none,
+    USER_UPDATE: partitionAs.user,
+    VOICE_CHANNEL_EFFECT_SEND: partitionAs.none,
+    VOICE_STATE_UPDATE: partitionAs.none,
+    VOICE_SERVER_UPDATE: partitionAs.none,
+    ENTITLEMENT_CREATE: partitionAs.entitlement,
+    ENTITLEMENT_UPDATE: partitionAs.entitlement,
+    ENTITLEMENT_DELETE: partitionAs.entitlement,
+    SUBSCRIPTION_CREATE: partitionAs.subscription,
+    SUBSCRIPTION_UPDATE: partitionAs.subscription,
+    SUBSCRIPTION_DELETE: partitionAs.subscription,
+    MESSAGE_POLL_VOTE_ADD: partitionAs.none,
+    MESSAGE_POLL_VOTE_REMOVE: partitionAs.none,
+    WEBHOOKS_UPDATE: partitionAs.none
+};

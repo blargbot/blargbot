@@ -1,12 +1,12 @@
-import type { AmqpChannel } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
 import type { DiscordMessageStreamChannel, StreamMessagesItem, StreamMessagesRequest } from '@blargbot/discord-message-stream-amqp';
 import { getDiscordMessageStreamChannel } from '@blargbot/discord-message-stream-amqp';
 
 export class DiscordMessageStream {
     readonly #channel: DiscordMessageStreamChannel;
 
-    public constructor(channel: AmqpChannel) {
-        this.#channel = getDiscordMessageStreamChannel(channel);
+    public constructor(amqp: Amqp) {
+        this.#channel = getDiscordMessageStreamChannel(amqp);
     }
 
     public async* stream(
@@ -15,6 +15,6 @@ export class DiscordMessageStream {
         }
     ): AsyncGenerator<StreamMessagesItem> {
         const { signal, ...payload } = request;
-        yield* this.#channel.streamRequests(payload, { signal });
+        yield* this.#channel.stream(payload, { signal });
     }
 }

@@ -1,18 +1,18 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import { amqpChannelHelper, inferReturnType } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
+import { combinePipelines, definePipeline } from '@blargbot/amqp';
 
 import { ExecuteBBTagRequest } from './types.js';
 
 export type * from './types.js';
 
-export const getBBTagChannel = inferReturnType((channel: AmqpChannel) => {
-    return {
-        ...amqpChannelHelper.onQueue(channel, 'execute-bbtag')
-            .defineNotification({
-                handle: 'handleExecute',
-                send: 'execute',
-                encoder: ExecuteBBTagRequest
-            })
-    };
-});
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function getBBTagChannel(amqp: Amqp) {
+    const channel = amqp.createConfirmChannel();
+    const execute = definePipeline('execute-bbtag', ExecuteBBTagRequest)
+        .build(channel);
+
+    return combinePipelines({
+        execute
+    }, channel);
+};
 export interface BBTagChannel extends ReturnType<typeof getBBTagChannel> { };

@@ -10,14 +10,15 @@ await using app = createApp();
 
 await using shards = new ShardManager(app.instanceId, app.logger);
 
-const gateway = getDiscordGatewayChannel(app.amqp);
-await using orchestration = getDiscordGatewayOrchestrationChannel(app.amqp, app.instanceId);
+await using gateway = getDiscordGatewayChannel(app.amqp);
+await using orchestration = getDiscordGatewayOrchestrationChannel(app.amqp);
 
 await using _service = await init({
     shards,
     gateway,
     orchestration,
-    logger: app.logger
+    logger: app.logger,
+    workerId: app.instanceId
 });
 
 await app.waitForExit();

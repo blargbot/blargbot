@@ -52,8 +52,20 @@ services:
     ports:
       - 15672:15672
       - 5672:5672
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+
+  redis:
+    build: redis
+    command: redis-server --appendonly yes --user default off --user blargbot on >BlargPass123 ~* &* +@all
+    ports:
+      - 6379:6379
+    volumes:
+      - redis:/data
 
 volumes:
   rethink:
   cassandra:
   postgres:
+  rabbitmq:
+  redis:

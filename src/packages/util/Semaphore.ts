@@ -17,7 +17,7 @@ export class Semaphore {
 
     public async enter(signal?: AbortSignal): Promise<Disposable> {
         await this.wait(signal);
-        return disposable.create(() => this.release());
+        return disposable.callback(() => this.release());
     }
 
     public async wait(signal?: AbortSignal): Promise<void> {

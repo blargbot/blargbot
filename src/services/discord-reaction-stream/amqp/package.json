@@ -8,9 +8,9 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
+        "@blargbot/codec": "workspace:^",
         "@blargbot/discord-emote": "workspace:^",
         "@blargbot/util": "workspace:^",
-        "@discordeno/types": "^22.0.0-beta.2",
-        "zod": "^4.5.4"
+        "@discordeno/types": "^22.0.0-beta.2"
     }
 }

@@ -12,5 +12,5 @@ export function usingEventListener<
     ...args: Args
 ): Disposable {
     target.addEventListener(...args);
-    return disposable.create(() => target.removeEventListener(...args));
+    return disposable.callback(() => target.removeEventListener(...args));
 }

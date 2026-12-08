@@ -8,6 +8,6 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "zod": "^4.5.4"
+        "@blargbot/codec": "workspace:^"
     }
 }

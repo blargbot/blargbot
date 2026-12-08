@@ -8,8 +8,8 @@ const partitionCount = Number(process.env['APP_PARTITION_COUNT'] ?? '1');
 const partitionId = Number(process.env['APP_PARTITION_ID'] ?? '0');
 await using app = createApp({ workerId: `${partitionId}/${partitionCount - 1}` });
 
-const gateway = new DiscordGatewayClient(app.amqp);
-const messages = getDiscordMessageStreamChannel(app.amqp);
+await using gateway = new DiscordGatewayClient(app.amqp);
+await using messages = getDiscordMessageStreamChannel(app.amqp);
 
 await using _service = await init({
     gateway,

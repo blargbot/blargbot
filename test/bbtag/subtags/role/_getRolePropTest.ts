@@ -3,7 +3,8 @@ import { RoleNotFoundError } from '@blargbot/bbtag-engine';
 import { RoleIdSubtag } from '@blargbot/bbtag-engine/subtags';
 
 import { createSnowflake } from '../../snowflake.js';
-import { createMockSubtag, type SubtagTestCase, type SubtagTestContext } from '../SubtagTestSuite.js';
+import type { SubtagTestCase, SubtagTestContext } from '../SubtagTestSuite.js';
+import { createMockSubtag } from '../SubtagTestSuite.js';
 
 export function createGetRolePropTestCases(options: GetRolePropTestData): SubtagTestCase[] {
     return [...createGetRolePropTestCasesIter(options)];

@@ -1,5 +1,6 @@
 export * from './ChatLogIndexStore.js';
 export * from './ChatLogStore.js';
+export * from './DumpStore.js';
 export * from './EventStore.js';
 export * from './GuildStore.js';
 export * from './SuggestionStore.js';

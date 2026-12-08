@@ -310,7 +310,6 @@ export interface ClusterOptions {
     readonly shardCount: number;
     readonly firstShardId: number;
     readonly lastShardId: number;
-    readonly holidays: Record<string, string>;
 }
 
 export interface ClusterPoolOptions {

@@ -1,5 +1,5 @@
 {
-    "name": "@blargbot/_template-service",
+    "name": "@blargbot/template-service",
     "version": "1.0.0",
     "private": true,
     "type": "module",
@@ -8,7 +8,7 @@
         "start": "node ./start.js"
     },
     "dependencies": {
-        "@blargbot/_template-amqp": "workspace:^",
-        "@blargbot/app-host": "workspace:^"
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/template-amqp": "workspace:^"
     }
 }

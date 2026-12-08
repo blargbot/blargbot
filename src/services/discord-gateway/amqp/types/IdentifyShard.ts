@@ -1,20 +1,19 @@
-import { amqpJsonCodec } from '@blargbot/amqp';
-import z from 'zod';
+import { Codec } from '@blargbot/codec';
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export const IdentifyShardRequest = amqpJsonCodec(z.strictObject({
-    shardId: z.number(),
-    totalShards: z.number(),
-    groupId: z.string(),
-    intents: z.number(),
-    token: z.string(),
-    url: z.url(),
-    version: z.number()
-}));
-export type IdentifyShardRequest = z.infer<typeof IdentifyShardRequest>;
+export const IdentifyShardRequest = Codec.strictObject({
+    shardId: Codec.uint32,
+    totalShards: Codec.uint32,
+    groupId: Codec.string,
+    intents: Codec.uint32,
+    token: Codec.string,
+    url: Codec.string,
+    version: Codec.uint32
+});
+export type IdentifyShardRequest = Codec.Infer<typeof IdentifyShardRequest>;
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export const IdentifyShardResponse = amqpJsonCodec(z.strictObject({
-    error: z.string().optional()
-}));
-export type IdentifyShardResponse = z.infer<typeof IdentifyShardResponse>;
+export const IdentifyShardResponse = Codec.strictObject({
+    error: Codec.string.optional()
+});
+export type IdentifyShardResponse = Codec.Infer<typeof IdentifyShardResponse>;

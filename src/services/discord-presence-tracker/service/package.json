@@ -1,0 +1,14 @@
+{
+    "name": "@blargbot/template-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/template-amqp": "workspace:^"
+    }
+}

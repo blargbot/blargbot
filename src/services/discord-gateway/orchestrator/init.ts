@@ -24,6 +24,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
             | GatewayIntents.GuildModeration
             | GatewayIntents.GuildPresences
             | GatewayIntents.GuildMessages
+            | GatewayIntents.MessageContent
             | GatewayIntents.GuildMessageReactions
             | GatewayIntents.GuildExpressions
             | GatewayIntents.DirectMessages

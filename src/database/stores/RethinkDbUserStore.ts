@@ -7,14 +7,20 @@ import { RethinkDbCachedTable } from '../tables/RethinkDbCachedTable.js';
 
 export class RethinkDbUserStore implements UserStore {
     readonly #table: RethinkDbCachedTable<StoredUser, 'userid'>;
+    readonly #controller = new AbortController();
 
     public constructor(
         rethinkDb: RethinkDb,
         logger: Logger,
-        shouldCache: (id: string) => boolean
+        shouldCache?: (id: string) => boolean
     ) {
         this.#table = new RethinkDbCachedTable('user', 'userid', rethinkDb, logger);
-        this.#table.watchChanges(shouldCache);
+        if (shouldCache !== undefined)
+            this.#table.watchChanges(shouldCache, this.#controller.signal);
+    }
+
+    public [Symbol.dispose](): void {
+        this.#controller.abort(new Error('Store was disposed'));
     }
 
     public async getProp<K extends keyof StoredUser>(userId: string, key: K, skipCache?: boolean): Promise<StoredUser[K] | undefined> {

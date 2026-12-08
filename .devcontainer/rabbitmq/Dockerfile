@@ -1,4 +1,4 @@
-FROM rabbitmq:4.3.5-management-alpine
+FROM rabbitmq:4.4.1-alpine
 COPY config/ /etc/rabbitmq/
 COPY plugins/ plugins
 

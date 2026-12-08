@@ -1,0 +1,13 @@
+{
+    "name": "@blargbot/discord-presence-tracker-database",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/redis": "workspace:^",
+        "@blargbot/codec": "workspace:^"
+    }
+}

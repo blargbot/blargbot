@@ -1,0 +1,18 @@
+{
+    "name": "@blargbot/chat-logger-service",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {},
+    "scripts": {
+        "start": "node ./start.js"
+    },
+    "dependencies": {
+        "@blargbot/app-host": "workspace:^",
+        "@blargbot/database": "workspace:^",
+        "@blargbot/discord-gateway": "workspace:^",
+        "@blargbot/domain": "workspace:^",
+        "@blargbot/settings": "workspace:^",
+        "@blargbot/util": "workspace:^"
+    }
+}

@@ -1,18 +1,18 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-useless-assignment */
-import { amqpJsonCodec } from '@blargbot/amqp';
+import { Codec } from '@blargbot/codec';
 import type { DiscordMessage, DiscordMessageCreateExtra } from '@discordeno/types';
-import z from 'zod';
 
-export interface StreamMessagesRequest extends z.infer<typeof StreamMessagesRequest> { };
-export const StreamMessagesRequest = amqpJsonCodec(z.strictObject({
-    channelIds: z.bigint().array().nonempty(),
-    authorIds: z.bigint().array().optional()
-}));
+export interface StreamMessagesRequest extends Codec.Infer<typeof StreamMessagesRequest> { };
+export const StreamMessagesRequest = Codec.strictObject({
+    channelIds: Codec.uint64.array(),
+    authorIds: Codec.uint64.array().optional()
+});
 
-export interface StreamMessagesItem extends z.infer<typeof StreamMessagesItem> { }
-export const StreamMessagesItem = amqpJsonCodec(
-    z.custom<DiscordMessage & DiscordMessageCreateExtra>(() => true)
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        .refine(v => typeof v === 'object' && v !== null)
-);
+export interface StreamMessagesItem extends Codec.Infer<typeof StreamMessagesItem> { }
+export const StreamMessagesItem = Codec.unknown()
+    .transform<DiscordMessage & DiscordMessageCreateExtra>({
+        test: v => typeof v === 'object' && v !== null,
+        encode: v => v,
+        decode: v => v as DiscordMessage & DiscordMessageCreateExtra
+    });

@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { amqpJsonCodec, AmqpMessage, asBuffer, asUint8Array, bufferToJson, cleanType, jsonToBuffer, takeBytes } from '@blargbot/amqp';
-import z from 'zod';
+import { Codec } from '@blargbot/codec';
 
-export type SupportedFont = z.infer<typeof SupportedFont>;
-export const SupportedFont = z.literal([
+export type SupportedFont = Codec.Infer<typeof SupportedFont>;
+export const SupportedFont = Codec.enum([
     'ARCENA.ttf',
     'arial.ttf',
     'animeace.ttf',
@@ -19,62 +18,59 @@ export const SupportedFont = z.literal([
     'whitney.ttf'
 ]);
 
-export type RenderImageRequest = z.infer<typeof RenderImageRequest>;
-export const RenderImageRequest = amqpJsonCodec(z.discriminatedUnion(
-    'type',
-    [
-        z.strictObject({
-            type: z.literal(['truth', 'clyde', 'clippy', 'delete', 'pccheck', 'sonicsays', 'thesearch']),
-            text: z.string()
-        }),
-        z.strictObject({
-            type: z.literal(['starVsTheForcesOf', 'distort', 'art', 'clint', 'linus']),
-            imageUrl: z.url()
-        }),
-        z.strictObject({
-            type: z.literal('stupid'),
-            imageUrl: z.url().optional(),
-            text: z.string()
-        }),
-        z.strictObject({
-            type: z.literal('pixelate'),
-            imageUrl: z.url(),
-            scale: z.number()
-        }),
-        z.strictObject({
-            type: z.literal('free'),
-            top: z.string(),
-            bottom: z.string().optional()
-        }),
-        z.strictObject({
-            type: z.literal('caption'),
-            imageUrl: z.url(),
-            top: z.string().optional(),
-            bottom: z.string().optional(),
-            font: SupportedFont
-        }),
-        z.strictObject({
-            type: z.literal('cah'),
-            white: z.string().array(),
-            black: z.string()
-        }),
-        z.strictObject({
-            type: z.literal('emoji'),
-            name: z.string(),
-            size: z.number(),
-            svg: z.boolean()
-        }),
-        z.strictObject({
-            type: z.literal('color'),
-            color: z.string().array().readonly()
-        }),
-        z.strictObject({
-            type: z.literal('shit'),
-            text: z.string(),
-            plural: z.boolean()
-        })
-    ]
-));
+export type RenderImageRequest = Codec.Infer<typeof RenderImageRequest>;
+export const RenderImageRequest = Codec.taggedUnion('type', [
+    Codec.strictObject({
+        type: Codec.enum(['truth', 'clyde', 'clippy', 'delete', 'pccheck', 'sonicsays', 'thesearch']),
+        text: Codec.string
+    }),
+    Codec.strictObject({
+        type: Codec.enum(['starVsTheForcesOf', 'distort', 'art', 'clint', 'linus']),
+        imageUrl: Codec.string
+    }),
+    Codec.strictObject({
+        type: Codec.literal('stupid'),
+        imageUrl: Codec.string.optional(),
+        text: Codec.string
+    }),
+    Codec.strictObject({
+        type: Codec.literal('pixelate'),
+        imageUrl: Codec.string,
+        scale: Codec.number
+    }),
+    Codec.strictObject({
+        type: Codec.literal('free'),
+        top: Codec.string,
+        bottom: Codec.string.optional()
+    }),
+    Codec.strictObject({
+        type: Codec.literal('caption'),
+        imageUrl: Codec.string,
+        top: Codec.string.optional(),
+        bottom: Codec.string.optional(),
+        font: SupportedFont
+    }),
+    Codec.strictObject({
+        type: Codec.literal('cah'),
+        white: Codec.string.array(),
+        black: Codec.string
+    }),
+    Codec.strictObject({
+        type: Codec.literal('emoji'),
+        name: Codec.string,
+        size: Codec.number,
+        svg: Codec.boolean
+    }),
+    Codec.strictObject({
+        type: Codec.literal('color'),
+        color: Codec.string.readonlyArray()
+    }),
+    Codec.strictObject({
+        type: Codec.literal('shit'),
+        text: Codec.string,
+        plural: Codec.boolean
+    })
+]);
 export type RenderImageRequestData<Type extends RenderImageRequest['type']> = RenderImageRequest extends infer Payload
     ? Payload extends { type: infer R; }
     ? Type extends R
@@ -83,104 +79,8 @@ export type RenderImageRequestData<Type extends RenderImageRequest['type']> = Re
     : never
     : never;
 
-const output = z.strictObject({
-    fileName: z.string(),
-    data: z.instanceof(Uint8Array<ArrayBufferLike>)
-}).or(z.null());
-
-const metaSchema = z.compile(z.strictObject({
-    fileName: z.string(),
-    dataLength: z.number()
-}));
-
-export const RenderImageResponse = cleanType(z.compile(z.codec(
-    AmqpMessage,
-    output,
-    {
-        encode(value) {
-            if (value === null) {
-                return {
-                    content: new Uint8Array(0),
-                    properties: {}
-                };
-            }
-
-            const meta: z.infer<typeof metaSchema> = {
-                fileName: value.fileName,
-                dataLength: value.data.byteLength
-            };
-
-            const metaChunk = jsonToBuffer(meta);
-            const metaLength = Buffer.alloc(4);
-            metaLength.writeInt32BE(metaChunk.length);
-
-            return {
-                content: asUint8Array(Buffer.concat([
-                    asUint8Array(metaLength),
-                    metaChunk,
-                    value.data
-                ])),
-                properties: {
-                    contentType: undefined,
-                    contentEncoding: 'utf-8' as const
-                }
-            };
-        },
-        decode(value, ctx) {
-            if (value.content.length === 0)
-                return null;
-
-            let remain = value.content;
-            function takeNextBytes(count: number): typeof remain {
-                const result = takeBytes(remain, count);
-                remain = result[1];
-                return result[0];
-            }
-            function notEnoughBytes(count: number): never {
-                const taken = value.content.byteLength - remain.byteLength;
-                ctx.issues.push({
-                    code: 'too_small',
-                    minimum: taken + count,
-                    input: value.content.byteLength,
-                    message: `Buffer too small. Attempted to take ${taken + count} bytes, but only ${value.content.byteLength} are available.`,
-                    origin: 'file'
-                });
-                return z.NEVER;
-            }
-
-            if (remain.byteLength < 4)
-                return notEnoughBytes(4);
-            const metaLength = asBuffer(takeNextBytes(4)).readInt32BE();
-
-            if (remain.byteLength < metaLength)
-                return notEnoughBytes(metaLength);
-            const metaResult = metaSchema.safeParse(bufferToJson(takeNextBytes(metaLength)));
-            if (!metaResult.success) {
-                ctx.issues.push(...metaResult.error.issues as never[]);
-                return z.NEVER;
-            }
-            const meta = metaResult.data;
-            if (remain.byteLength < meta.dataLength)
-                return notEnoughBytes(meta.dataLength);
-            const data = takeNextBytes(meta.dataLength);
-
-            if (remain.byteLength !== 0) {
-                const taken = value.content.byteLength - remain.byteLength;
-                ctx.issues.push({
-                    code: 'too_big',
-                    maximum: taken,
-                    input: value.content.byteLength,
-                    message: `Unexpected extra data. Expected ${taken} bytes but got ${value.content.byteLength}`,
-                    origin: 'file'
-                });
-                return z.NEVER;
-            }
-
-            return {
-                fileName: meta.fileName,
-                data
-            };
-        }
-    }
-)));
-export type RenderImageResponse = z.infer<typeof RenderImageResponse>;
+export const RenderImageResponse = Codec.strictObject({
+    fileName: Codec.string,
+    data: Codec.bytesView
+}).nullable();
+export type RenderImageResponse = Codec.Infer<typeof RenderImageResponse>;

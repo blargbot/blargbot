@@ -1,22 +1,59 @@
-import type { AmqpChannel } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
+import type { DiscordRestRequest } from '@blargbot/discord-rest-amqp';
 import { getDiscordRestChannel } from '@blargbot/discord-rest-amqp';
 import type { MakeRequestOptions, RequestMethods, RestManager, RestRequestRejection } from '@discordeno/rest';
 
-export function installRequestHandler<Discord extends RestManager>(discord: Discord, amqp: AmqpChannel): Discord {
+export function installRequestHandler<Discord extends RestManager>(discord: Discord, amqp: Amqp): Discord & AsyncDisposable {
     const queue = getDiscordRestChannel(amqp);
     discord.makeRequest = async<T>(method: RequestMethods, url: string, options?: MakeRequestOptions): Promise<T> => {
         const path = url.startsWith('/') ? url as `/${string}` : `/${url}` as const;
-        const signal = options?.signal;
 
-        const response = await queue.send(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        const { body, files, headers, reason, runThroughQueue, signal, unauthorized } = options ?? {};
+
+        let bodyVal: DiscordRestRequest['body'];
+        if (body instanceof FormData) {
+            bodyVal = {
+                kind: 'formData',
+                entries: []
+            };
+            const e = bodyVal.entries;
+            await Promise.all(body.entries().map(async ([field, entry]) => e.push(typeof entry === 'string' ? {
+                kind: 'text',
+                field,
+                value: entry
+            } : {
+                kind: 'file',
+                field,
+                contentType: entry.type,
+                name: entry.name,
+                bytes: await entry.bytes()
+            })));
+        } else {
+            bodyVal = {
+                kind: 'json',
+                value: body
+            };
+        }
+
+        const response = await queue.request(
             {
                 method,
                 url: path,
-                ...options
+                headers,
+                reason,
+                runThroughQueue,
+                unauthorized,
+                files: files === undefined ? undefined : await Promise.all(files.map(async f => ({
+                    name: f.name,
+                    contentType: f.blob.type,
+                    bytes: await f.blob.bytes()
+                }))),
+                body: bodyVal
             },
             {
                 signal,
-                ttl: discord.requestTimeout
+                expiry: Temporal.Now.instant().add({ milliseconds: discord.requestTimeout })
             }
         );
 
@@ -30,5 +67,31 @@ export function installRequestHandler<Discord extends RestManager>(discord: Disc
 
         return response.body as T;
     };
-    return discord;
+
+    if (isAsyncDisposable(discord) || isDisposable(discord)) {
+        const previous = (Symbol.asyncDispose in discord ? discord[Symbol.asyncDispose] : discord[Symbol.dispose]).bind(discord);
+        const scope = new AsyncDisposableStack();
+        scope.defer(previous);
+        scope.use(queue);
+        return Object.defineProperty(
+            discord,
+            Symbol.asyncDispose,
+            {
+                value: () => scope.disposeAsync(),
+                configurable: true,
+                writable: true,
+                enumerable: false
+            }
+        );
+    }
+
+    return Object.assign(discord, { [Symbol.asyncDispose]: queue[Symbol.asyncDispose].bind(queue) });
+}
+
+function isDisposable(target: object): target is Disposable {
+    return Symbol.dispose in target && typeof target[Symbol.dispose] === 'function';
+}
+
+function isAsyncDisposable(target: object): target is AsyncDisposable {
+    return Symbol.asyncDispose in target && typeof target[Symbol.asyncDispose] === 'function';
 }

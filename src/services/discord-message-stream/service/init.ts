@@ -12,15 +12,16 @@ export interface Options {
 export async function init(options: Options): Promise<AsyncDisposable> {
     const { gateway, messages, partitionCount, partitionId } = options;
 
-    const source = await gateway.getCategory('discord-message-stream', ['MESSAGE_CREATE'], partitionCount);
+    const source = gateway.partition('discord-message-stream', ['MESSAGE_CREATE'], partitionCount);
+    await source.assert();
     const handlerMap = new Map<bigint, Set<(value: StreamMessagesItem) => void>>();
 
-    const messageConsumer = await source.subscribe(partitionId, ({ d: message }) => {
+    const messageConsumer = await source.handle(partitionId, ({ d: message }) => {
         for (const handler of handlerMap.get(BigInt(message.channel_id)) ?? [])
             handler(message);
     });
 
-    const requestConsumer = await messages.handleStreamRequests(async function* (filter, signal) {
+    const requestConsumer = await messages.stream.handle(async function* (filter, signal) {
         const stream = createPushIterable<StreamMessagesItem>();
         const testAuthor = toFilter(filter.authorIds);
         function handler(message: StreamMessagesItem): void {

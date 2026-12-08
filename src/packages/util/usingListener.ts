@@ -12,5 +12,5 @@ export function usingListener<
     ...args: Args
 ): Disposable {
     target.addListener(...args);
-    return disposable.create(() => target.removeListener(...args));
+    return disposable.callback(() => target.removeListener(...args));
 }

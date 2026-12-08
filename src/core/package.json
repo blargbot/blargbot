@@ -16,7 +16,6 @@
         "@blargbot/domain": "workspace:^",
         "@blargbot/formatting": "workspace:^",
         "@blargbot/logger": "workspace:^",
-        "@blargbot/markdown-dump": "workspace:^",
         "@blargbot/res": "workspace:^",
         "@blargbot/util": "workspace:^",
         "airtable": "patch:airtable@npm%3A0.12.2#~/.yarn/patches/airtable-npm-0.12.2-ef934b1a03.patch",

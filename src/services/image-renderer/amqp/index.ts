@@ -1,16 +1,19 @@
-import type { AmqpChannel } from '@blargbot/amqp';
-import { amqpChannelHelper, inferReturnType } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
+import { combinePipelines, definePipeline } from '@blargbot/amqp';
 
 import { RenderImageRequest, RenderImageResponse } from './types.js';
 
 export type * from './types.js';
 
-export const getImageChannel = inferReturnType((channel: AmqpChannel) => {
-    return amqpChannelHelper.onQueue(channel, 'image-requests').defineRequest({
-        send: 'render',
-        handle: 'handle',
-        requestEncoder: RenderImageRequest,
-        responseEncoder: RenderImageResponse
-    });
-});
-export interface ImageChannel extends ReturnType<typeof getImageChannel> { };
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function getImageChannel(amqp: Amqp) {
+    const channel = amqp.createConfirmChannel();
+    const render = definePipeline('render-image', RenderImageRequest)
+        .withReply(RenderImageResponse)
+        .build(channel);
+
+    return combinePipelines({
+        render
+    }, channel);
+};
+export interface ImageChannel extends ReturnType<typeof getImageChannel> { }

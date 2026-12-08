@@ -1,12 +1,12 @@
-import type { AmqpChannel } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
 import type { DiscordInteractionStreamChannel, StreamInteractionsItem, StreamInteractionsRequest } from '@blargbot/discord-interaction-stream-amqp';
 import { getDiscordInteractionStreamChannel } from '@blargbot/discord-interaction-stream-amqp';
 
 export class DiscordInteractionStream {
     readonly #channel: DiscordInteractionStreamChannel;
 
-    public constructor(channel: AmqpChannel) {
-        this.#channel = getDiscordInteractionStreamChannel(channel);
+    public constructor(amqp: Amqp) {
+        this.#channel = getDiscordInteractionStreamChannel(amqp);
     }
 
     public async* stream(
@@ -15,6 +15,6 @@ export class DiscordInteractionStream {
         }
     ): AsyncGenerator<StreamInteractionsItem> {
         const { signal, ...payload } = request;
-        yield* this.#channel.streamRequests(payload, { signal });
+        yield* this.#channel.stream(payload, { signal });
     }
 }

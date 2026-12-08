@@ -1,4 +1,4 @@
-import type { AmqpChannel } from '@blargbot/amqp';
+import type { Amqp } from '@blargbot/amqp';
 import type { BBTagChannel, ExecuteBBTagRequest } from '@blargbot/bbtag-runner-amqp';
 import { getBBTagChannel } from '@blargbot/bbtag-runner-amqp';
 
@@ -11,8 +11,8 @@ export interface BBTagClient {
 // eslint-disable-next-line @typescript-eslint/naming-convention, no-useless-assignment
 export const BBTagClient = class implements BBTagClient {
     readonly #channel: BBTagChannel;
-    public constructor(channel: AmqpChannel) {
-        this.#channel = getBBTagChannel(channel);
+    public constructor(amqp: Amqp) {
+        this.#channel = getBBTagChannel(amqp);
     }
 
     public async execute(options: ExecuteBBTagRequest): Promise<void> {
