@@ -2,6 +2,7 @@ import { BBTagEngine, subtags } from '@blargbot/bbtag';
 import { ClusterOptions } from '@blargbot/cluster/types';
 import { Configuration } from '@blargbot/config';
 import { BaseClient } from '@blargbot/core/BaseClient';
+import { metrics } from '@blargbot/core/Metrics';
 import { ModuleLoader } from '@blargbot/core/modules';
 import { BaseService } from '@blargbot/core/serviceTypes';
 import { EvalResult } from '@blargbot/core/types';
@@ -87,6 +88,20 @@ export class Cluster extends BaseClient {
         this.id = options.id;
         this.worker = worker;
         this.createdAt = Object.freeze(moment());
+        this.discord.on('rawWS', packet => {
+            if (packet.op !== 0)
+                return;
+
+            const data = packet.d as Record<string, unknown>;
+            const t = packet.t as string;
+
+            const guildId = data.guild_id
+                ?? (t.startsWith('GUILD_') && !t.startsWith('GUILD_MEMBER')
+                    ? data.id
+                    : undefined);
+
+            metrics.gateway.inc({ event: t, guild_id: String(guildId ?? 'none') });
+        });
         this.guilds = new GuildManager(this);
         this.domains = new DomainManager(this.database.vars);
         this.images = new ImagePool(this.id, config.discord.images, this.logger);

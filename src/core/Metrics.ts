@@ -2,6 +2,11 @@ import Prometheus, { metric } from 'prom-client';
 
 export const metrics = {
     registryCache: <metric[][]>[],
+    gateway: new Prometheus.Gauge({
+        name: 'discord_gateway_events_total',
+        help: 'Discord gateway events received',
+        labelNames: ['event', 'guild_id']
+    }),
     guildGauge: new Prometheus.Gauge({
         name: 'bot_guild_gauge', help: 'How many guilds the bot is in'
     }),
