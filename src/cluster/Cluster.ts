@@ -92,15 +92,7 @@ export class Cluster extends BaseClient {
             if (packet.op !== 0)
                 return;
 
-            const data = packet.d as Record<string, unknown>;
-            const t = packet.t as string;
-
-            const guildId = data.guild_id
-                ?? (t.startsWith('GUILD_') && !t.startsWith('GUILD_MEMBER')
-                    ? data.id
-                    : undefined);
-
-            metrics.gateway.inc({ event: t, guild_id: String(guildId ?? 'none') });
+            metrics.gateway.inc({ event: packet.t as string });
         });
         this.guilds = new GuildManager(this);
         this.domains = new DomainManager(this.database.vars);

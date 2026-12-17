@@ -5,7 +5,7 @@ export const metrics = {
     gateway: new Prometheus.Gauge({
         name: 'discord_gateway_events_total',
         help: 'Discord gateway events received',
-        labelNames: ['event', 'guild_id']
+        labelNames: ['event']
     }),
     guildGauge: new Prometheus.Gauge({
         name: 'bot_guild_gauge', help: 'How many guilds the bot is in'
