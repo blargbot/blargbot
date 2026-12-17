@@ -1,5 +1,5 @@
 import { createApp } from '@blargbot/app-host';
-import { getDiscordRestChannel } from '@blargbot/discord-rest-amqp';
+import { getDiscordRestChannel } from '@blargbot/discord-rest-common';
 import { createRestManager } from '@discordeno/rest';
 
 import { init } from './init.js';
@@ -20,5 +20,7 @@ await using _service = await init({
     logger: app.logger,
     config: app.config
 });
+
+await app.ready();
 
 await app.waitForExit();

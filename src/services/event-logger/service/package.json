@@ -5,16 +5,22 @@
     "type": "module",
     "exports": {},
     "scripts": {
-        "start": "node ./start.js"
+        "start": "node ./start.js --enable-source-maps"
     },
     "dependencies": {
+        "@blargbot/amqp": "workspace:^",
         "@blargbot/app-host": "workspace:^",
+        "@blargbot/crowdin": "workspace:^",
         "@blargbot/database": "workspace:^",
-        "@blargbot/discord-change-detector": "workspace:^",
+        "@blargbot/discord-gateway": "workspace:^",
         "@blargbot/discord-rest": "workspace:^",
         "@blargbot/domain": "workspace:^",
+        "@blargbot/formatting": "workspace:^",
         "@blargbot/settings": "workspace:^",
         "@blargbot/util": "workspace:^",
-        "@discordeno/rest": "^22.0.0-beta.2"
+        "@discordeno/rest": "^22.0.0-beta.2",
+        "@discordeno/types": "^22.0.0-beta.2",
+        "@discordeno/utils": "^22.0.0-beta.2",
+        "sequelize": "^6.25.8"
     }
 }

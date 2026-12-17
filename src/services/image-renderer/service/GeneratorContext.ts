@@ -1,4 +1,4 @@
-import type { RenderImageResponse } from '@blargbot/image-renderer-amqp';
+import type { RenderImageResponse } from '@blargbot/image-renderer-common';
 import type { CommandMap } from 'blargbot-image-api';
 import type gm from 'gm';
 

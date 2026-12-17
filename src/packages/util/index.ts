@@ -1,5 +1,6 @@
 import type { ImplicitArrayBuffer } from 'node:buffer';
 
+export * from './AsyncCache.js';
 export * from './AsyncIterable.js';
 export * from './AsyncRegexRunner.js';
 export * from './AsyncResetValue.js';
@@ -33,9 +34,7 @@ export * from './streamEventTarget.js';
 export * from './throttle.js';
 export * from './Timer.js';
 export * from './usingEventListener.js';
-export * from './usingInterval.js';
 export * from './usingListener.js';
-export * from './usingTimeout.js';
 export * from './waitForAbort.js';
 export * from './waitForSignal.js';
 export * from './whenAborted.js';

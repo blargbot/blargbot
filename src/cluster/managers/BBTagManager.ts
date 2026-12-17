@@ -10,7 +10,7 @@ import type { FlagDefinition, TagEventOptions } from '@blargbot/domain';
 import { TagVariableType } from '@blargbot/domain';
 import type { IFormattable } from '@blargbot/formatting';
 import { util } from '@blargbot/formatting';
-import { memoize, raceAsyncIterable, sleep, Timer, usingTimeout } from '@blargbot/util';
+import { memoize, raceAsyncIterable, sleep, Timer } from '@blargbot/util';
 import Brainfuck from 'brainfuck-node';
 import type { FileContent } from 'eris';
 import Eris from 'eris';
@@ -892,7 +892,7 @@ export class BBTagManager {
             },
             streamMessages: (channelIds, timeoutMs) => {
                 const abort = new AbortController();
-                using _onTimeout = usingTimeout(() => abort.abort(), timeoutMs);
+                using _onTimeout = setTimeout(() => abort.abort(), timeoutMs);
                 const messages = this.#cluster.awaiter.messages;
                 const partitions = Iterator.from(channelIds).map(async function* (x) {
                     for await (const message of messages.getPartition(x)) {
@@ -910,7 +910,7 @@ export class BBTagManager {
             },
             streamReactions: (messageIds, timeoutMs) => {
                 const abort = new AbortController();
-                using _onTimeout = usingTimeout(() => abort.abort(), timeoutMs);
+                using _onTimeout = setTimeout(() => abort.abort(), timeoutMs);
                 const partitions = Iterator.from(messageIds).map(x => this.#cluster.awaiter.reactions.getPartition(x));
                 return raceAsyncIterable(partitions, abort.signal);
             },

@@ -1,5 +1,5 @@
 import type { ConfigurationRoot, Logger } from '@blargbot/app-host';
-import type { DiscordRestChannel } from '@blargbot/discord-rest-amqp';
+import type { DiscordRestChannel } from '@blargbot/discord-rest-common';
 import type { RestManager } from '@discordeno/rest';
 
 import { consumeRestProxyMessages } from './consumeRestProxyMessages.js';

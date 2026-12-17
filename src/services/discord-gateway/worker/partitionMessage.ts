@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { GatewayDispatch, GatewayDispatchType } from '@blargbot/discord-gateway-amqp';
+import type { GatewayDispatch, GatewayDispatchType } from '@blargbot/discord-gateway-common';
 
 type Partition = { message: GatewayDispatch; key: string; };
 

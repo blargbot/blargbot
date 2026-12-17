@@ -11,3 +11,4 @@ export * from './plural.js';
 export * from './rand.js';
 export * from './split.js';
 export * from './upper.js';
+export * from './math.js';

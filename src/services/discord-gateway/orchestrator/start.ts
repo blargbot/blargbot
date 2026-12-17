@@ -1,7 +1,7 @@
 import './protomod.js';
 
 import { createApp } from '@blargbot/app-host';
-import { getDiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-amqp';
+import { getDiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-common';
 import { installRequestHandler } from '@blargbot/discord-rest';
 import { createRestManager } from '@discordeno/rest';
 
@@ -22,5 +22,7 @@ await using _service = await init({
     discord,
     orchestration: gatewayOrchestrationChannel
 });
+
+await app.ready();
 
 await app.waitForExit();

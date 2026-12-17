@@ -1,7 +1,7 @@
 import type { PostgresConfiguration } from '@blargbot/config';
 import type { Logger } from '@blargbot/logger';
 import type { Model, ModelAttributes, ModelStatic, Transaction } from 'sequelize';
-import { Sequelize } from 'sequelize';
+import { BaseError, Sequelize } from 'sequelize';
 
 export class PostgresDb implements AsyncDisposable {
     #disposed = false;
@@ -27,6 +27,14 @@ export class PostgresDb implements AsyncDisposable {
                 logging: logger.database
             }
         );
+        const query = this.#client.query.bind(this.#client);
+        this.#client.query = async function queryWrapper(...args: Parameters<typeof query>) {
+            try {
+                return await query(...args) as never;
+            } catch (error) {
+                throw fixError(error);
+            }
+        };
         this.#logger = logger;
     }
 
@@ -74,14 +82,14 @@ export class PostgresDb implements AsyncDisposable {
         try {
             await this.#client.authenticate();
         } catch (error) {
-            this.#logger.error('Failed to connect to Postgres', fixError(error));
+            this.#logger.error('Failed to connect to Postgres', error);
             throw error;
         }
         this.#logger.debug('Loading Postgres models');
         try {
             await this.#loadModels();
         } catch (error) {
-            this.#logger.error('Failed to load Postgres models', fixError(error));
+            this.#logger.error('Failed to load Postgres models', error);
             throw error;
         }
         this.#logger.init('Connected to Postgres');
@@ -93,15 +101,35 @@ export class PostgresDb implements AsyncDisposable {
     }
 }
 
+interface PgErrorFields {
+    code?: string;
+    detail?: string;
+    constraint?: string;
+    table?: string;
+    column?: string;
+    schema?: string;
+}
+
+interface WithDriverError extends BaseError {
+    original?: Error & PgErrorFields;
+    parent?: Error & PgErrorFields;
+    sql?: string;
+    parameters?: unknown;
+}
+
 function fixError(error: unknown): unknown {
-    const prefix = 'Error\n';
-    if (!(error instanceof Error))
-        return error;
+    if (!(error instanceof BaseError)) return error;
 
-    if (error.stack?.startsWith(prefix) !== true)
-        return error;
+    const err = error as WithDriverError;
+    const pg = err.original ?? err.parent;
+    const frames = (error.stack ?? '').split('\n').slice(1).join('\n');
 
-    error.stack = `${error.name}: ${error.message}\n${error.stack.slice(prefix.length)}`;
+    const extra = typeof pg === 'object'
+        ? ` [code=${pg.code ?? ''} detail=${pg.detail ?? ''} constraint=${pg.constraint ?? ''} table=${pg.table ?? ''}]`
+        : '';
 
+    error.stack = `${error.name}: ${error.message}${extra}\n${frames}`;
+    if (typeof pg === 'object' && error.cause === undefined)
+        error.cause = pg;
     return error;
 }

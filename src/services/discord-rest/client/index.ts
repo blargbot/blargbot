@@ -1,10 +1,11 @@
-import type { Amqp } from '@blargbot/amqp';
-import type { DiscordRestRequest } from '@blargbot/discord-rest-amqp';
-import { getDiscordRestChannel } from '@blargbot/discord-rest-amqp';
+import type { AmqpConnection } from '@blargbot/amqp';
+import type { DiscordRestRequest } from '@blargbot/discord-rest-common';
+import { getDiscordRestChannel } from '@blargbot/discord-rest-common';
+import { waitWithAbort } from '@blargbot/util';
 import type { MakeRequestOptions, RequestMethods, RestManager, RestRequestRejection } from '@discordeno/rest';
 
-export function installRequestHandler<Discord extends RestManager>(discord: Discord, amqp: Amqp): Discord & AsyncDisposable {
-    const queue = getDiscordRestChannel(amqp);
+export function installRequestHandler<Discord extends RestManager>(discord: Discord, amqp: AmqpConnection): Discord & AsyncDisposable {
+    const queue = getDiscordRestChannel(amqp, { timeoutMs: discord.requestTimeout });
     discord.makeRequest = async<T>(method: RequestMethods, url: string, options?: MakeRequestOptions): Promise<T> => {
         const path = url.startsWith('/') ? url as `/${string}` : `/${url}` as const;
 
@@ -18,7 +19,7 @@ export function installRequestHandler<Discord extends RestManager>(discord: Disc
                 entries: []
             };
             const e = bodyVal.entries;
-            await Promise.all(body.entries().map(async ([field, entry]) => e.push(typeof entry === 'string' ? {
+            await waitWithAbort(Promise.all(body.entries().map(async ([field, entry]) => e.push(typeof entry === 'string' ? {
                 kind: 'text',
                 field,
                 value: entry
@@ -28,7 +29,7 @@ export function installRequestHandler<Discord extends RestManager>(discord: Disc
                 contentType: entry.type,
                 name: entry.name,
                 bytes: await entry.bytes()
-            })));
+            }))), signal);
         } else {
             bodyVal = {
                 kind: 'json',
@@ -36,7 +37,7 @@ export function installRequestHandler<Discord extends RestManager>(discord: Disc
             };
         }
 
-        const response = await queue.request(
+        const response = await waitWithAbort(queue.request(
             {
                 method,
                 url: path,
@@ -44,18 +45,14 @@ export function installRequestHandler<Discord extends RestManager>(discord: Disc
                 reason,
                 runThroughQueue,
                 unauthorized,
-                files: files === undefined ? undefined : await Promise.all(files.map(async f => ({
+                files: files === undefined ? undefined : await waitWithAbort(Promise.all(files.map(async f => ({
                     name: f.name,
                     contentType: f.blob.type,
                     bytes: await f.blob.bytes()
-                }))),
+                }))), signal),
                 body: bodyVal
-            },
-            {
-                signal,
-                expiry: Temporal.Now.instant().add({ milliseconds: discord.requestTimeout })
             }
-        );
+        ), signal);
 
         if (response.status < 200 || response.status >= 400) {
             throw discord.createRequestError(new Error(), {

@@ -2,13 +2,14 @@ import path from 'node:path';
 
 import type { ITranslationSource, LanguageDetails } from '@blargbot/formatting';
 
-export class CrowdinTranslationSource implements ITranslationSource {
+export class CrowdinTranslationSource implements ITranslationSource, Disposable {
     readonly #fetch: typeof globalThis.fetch;
     readonly #manifestUrl: string;
     readonly #contentUrl: (fileName: string, timestamp: number) => string;
     readonly #languageMapUrl: string;
     readonly #languageKeys: Map<string, LanguageDetails>;
     readonly #languageData: Map<string, ReadonlyMap<string, string>>;
+    readonly #controller = new AbortController();
     #loadPromise?: Promise<void>;
 
     public readonly languages: ReadonlyMap<string, LanguageDetails>;
@@ -23,6 +24,10 @@ export class CrowdinTranslationSource implements ITranslationSource {
         this.#languageData = new Map();
 
         this.#loadPromise = this.#load();
+    }
+
+    public [Symbol.dispose](): void {
+        this.#controller.abort(new Error('Source was disposed.'));
     }
 
     public load(): Promise<void> {
@@ -59,7 +64,7 @@ export class CrowdinTranslationSource implements ITranslationSource {
     async #loadLanguageFiles(fileUrls: URL[], language: CrowdinLanguage): Promise<void> {
         const strings: Array<[string, string]> = [];
         for (const fileUrl of fileUrls) {
-            const response = await this.#fetch(fileUrl, { headers: { ['Accept']: 'application/json' } });
+            const response = await this.#fetch(fileUrl, { headers: { ['Accept']: 'application/json' }, signal: this.#controller.signal });
             const data = await response.json() as CrowdinLanguageTree;
             strings.push(...this.#flattenJson([path.basename(fileUrl.pathname, '.json')], data));
         }
@@ -98,13 +103,13 @@ export class CrowdinTranslationSource implements ITranslationSource {
     }
 
     async #getLanguageMap(): Promise<CrowdinLanguage[]> {
-        const response = await this.#fetch(this.#languageMapUrl, { headers: { ['Accept']: 'application/json' } });
+        const response = await this.#fetch(this.#languageMapUrl, { headers: { ['Accept']: 'application/json' }, signal: this.#controller.signal });
         const json = await response.json() as { data: Array<{ data: CrowdinLanguage; }>; };
         return json.data.map(({ data }) => data);
     }
 
     async #getManifest(): Promise<CrowdinManifest> {
-        const response = await this.#fetch(this.#manifestUrl, { headers: { ['Accept']: 'application/json' } });
+        const response = await this.#fetch(this.#manifestUrl, { headers: { ['Accept']: 'application/json' }, signal: this.#controller.signal });
         const manifest = await response.json() as CrowdinManifest;
         return manifest;
     }

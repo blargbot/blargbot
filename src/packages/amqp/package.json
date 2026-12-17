@@ -10,7 +10,7 @@
         "@blargbot/codec": "workspace:*",
         "@blargbot/logger": "workspace:*",
         "@blargbot/util": "workspace:^",
-        "amqplib": "^2.4.3",
+        "rabbitmq-client": "^5.2.0",
         "zod": "^4.5.4"
     }
 }

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-amqp';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-common';
 import sharp from 'sharp';
 import twemoji from 'twemoji';
 

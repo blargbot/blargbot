@@ -1,4 +1,4 @@
-import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-amqp';
+import type { RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-common';
 import { asBuffer } from '@blargbot/util';
 import type { OverlayOptions } from 'sharp';
 import sharp from 'sharp';

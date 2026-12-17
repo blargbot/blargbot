@@ -120,7 +120,7 @@ export class CassandraDbChatLogStore implements ChatLogStore {
 
 const mapLongToString = z.instanceof(types.Long).transform(v => v.toString());
 
-const mapChatLog = z.strictObject({
+const mapChatLog = z.object({
     attachment: z.union([
         zodStringToJson.pipe(z.string().array()),
         z.string().transform(v => [v]),

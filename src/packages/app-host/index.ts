@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { Amqp } from '@blargbot/amqp';
+import { AmqpConnection } from '@blargbot/amqp';
 import type { ConfigurationRoot } from '@blargbot/config';
 import { config } from '@blargbot/config';
 import type { Logger } from '@blargbot/logger';
@@ -10,7 +10,6 @@ import { createLogger } from '@blargbot/logger';
 import { createId, waitForAbort, whenAborted } from '@blargbot/util';
 
 export { Codec } from '@blargbot/codec';
-export type * as aqmp from 'amqplib';
 
 if (config.general.isProd !== true)
     await import('why-is-node-running');
@@ -31,8 +30,9 @@ export interface App extends AsyncDisposable {
     readonly logger: Logger;
     readonly config: ConfigurationRoot;
     readonly instanceId: string;
-    readonly amqp: Amqp;
+    readonly amqp: AmqpConnection;
     waitForExit(killProcess?: boolean): Promise<void>;
+    ready(): Promise<void>;
 }
 
 const trimAppName = /-(?:service|app|runner)$/i;
@@ -55,26 +55,24 @@ export function createApp(options: AppOptions = {}): App {
     logger.setGlobal();
     whenAborted(controller.signal, reason => logger.fatal(reason));
 
-    const warn = logger.warn.bind(logger);
-    logger.warn = (...args) => {
-        warn(...args);
-    };
+    logger.init('App initializing');
 
-    const amqp = new Amqp(config.amqp.url);
-    amqp.onStarting(conn => {
-        conn.on('connect', () => logger.init('Connected to AMQP'));
-        conn.on('connect-failed', error => logger.error('Failed to connect to AMQP', error));
-        conn.on('reconnect-scheduled', info => logger.info('Reconnecting to AMQP', info));
-        conn.on('reconnect-failed', error => logger.fatal('Abandoning AMQP connection', error));
-        conn.on('disconnect', error => logger.warn('Connection to AMQP lost', error));
-        conn.on('error', error => logger.error('Error from AMQP', error));
-        logger.info('Connecting to AMQP');
+    const amqp = new AmqpConnection(config.amqp);
+    amqp.catch(error => logger.error('Error from AMQP', error));
+    amqp.raw.on('connection', () => logger.info('AMQP connected'));
+
+    const ready = Promise.allSettled([
+        amqp.raw.onConnect()
+    ]).then(results => {
+        const failed = results.filter(x => x.status === 'rejected').map(x => x.reason as unknown);
+        switch (failed.length) {
+            case 0: break;
+            case 1: throw failed[0];
+            default: throw new AggregateError(failed);
+        }
     });
-    amqp.onConnected(conn => {
-        conn.on('handler-error', error => logger.error('Error from AMQP handler', error));
-        conn.on('error', error => logger.error('Error from AMQP', error));
-    });
-    const amqpConnection = amqp.connect();
+    ready.catch(() => { });
+    let readyLogged;
 
     return {
         name: appName,
@@ -88,9 +86,12 @@ export function createApp(options: AppOptions = {}): App {
             if (killProcess)
                 scheduleProcessAbort();
         },
+        async ready() {
+            await (readyLogged ??= ready.then(() => logger.init('App started')));
+        },
         async [Symbol.asyncDispose]() {
             using _0 = processAbort;
-            await using _1 = await amqpConnection;
+            await using _1 = amqp;
             controller.abort(new Error('Shutdown requested (App disposed)'));
         }
     };

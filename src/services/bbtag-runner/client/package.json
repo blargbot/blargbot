@@ -8,6 +8,6 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "@blargbot/bbtag-runner-amqp": "workspace:^"
+        "@blargbot/bbtag-runner-common": "workspace:^"
     }
 }

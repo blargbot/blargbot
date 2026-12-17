@@ -8,6 +8,6 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "@blargbot/image-renderer-amqp": "workspace:^"
+        "@blargbot/image-renderer-common": "workspace:^"
     }
 }

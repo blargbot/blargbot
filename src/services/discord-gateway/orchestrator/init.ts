@@ -1,5 +1,5 @@
 import type { Configuration, Logger } from '@blargbot/app-host';
-import type { DiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-amqp';
+import type { DiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-common';
 import { createGatewayManager } from '@discordeno/gateway';
 import type { RestManager } from '@discordeno/rest';
 import { GatewayIntents } from '@discordeno/types';
@@ -39,7 +39,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
             getSessionInfo: discord.getGatewayBot
         }
     });
-    const sharding = await installDistributedSharding({
+    const sharding = installDistributedSharding({
         gateway,
         channel: orchestration,
         clusterTimeoutMs: 15_000,

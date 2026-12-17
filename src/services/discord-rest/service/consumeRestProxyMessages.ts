@@ -1,6 +1,6 @@
 import type { BlobPart } from 'node:buffer';
 
-import type { DiscordRestChannel } from '@blargbot/discord-rest-amqp';
+import type { DiscordRestChannel } from '@blargbot/discord-rest-common';
 import type { RestManager } from '@discordeno/rest';
 import z from 'zod';
 
@@ -17,9 +17,9 @@ function toArrayBuffer(value: ArrayBufferView): BlobPart {
     return u8;
 }
 
-export async function consumeRestProxyMessages(options: RestProxyOptions): Promise<AsyncDisposable> {
+export function consumeRestProxyMessages(options: RestProxyOptions): AsyncDisposable {
     const { channel, discord } = options;
-    return await channel.request.handle(
+    return channel.request.handle(
         async ({ method, url, files, body, ...options }) => {
             try {
                 const realFiles = files?.map(f => ({ name: f.name, blob: new Blob([toArrayBuffer(f.bytes)], { type: f.contentType }) }));

@@ -1,8 +1,8 @@
-import type { DiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-amqp';
-import { BalancedWorkerShardMap, debounce, Iterable, Semaphore, usingInterval } from '@blargbot/util';
+import type { DiscordGatewayOrchestrationChannel } from '@blargbot/discord-gateway-common';
+import { BalancedWorkerShardMap, debounce, Iterable, Semaphore } from '@blargbot/util';
 import type { GatewayManager } from '@discordeno/gateway';
 
-export async function installDistributedSharding(
+export function installDistributedSharding(
     options: {
         gateway: GatewayManager;
         channel: DiscordGatewayOrchestrationChannel;
@@ -10,7 +10,7 @@ export async function installDistributedSharding(
         topologyDebounceMs?: number;
         pruneDelayMs?: number;
     }
-): Promise<AsyncDisposable> {
+): AsyncDisposable {
     const { gateway, channel, clusterTimeoutMs = 5 * 60_000, topologyDebounceMs = 2 * 60_000, pruneDelayMs = 30_000 } = options;
     assertTimeout(clusterTimeoutMs);
     assertTimeout(topologyDebounceMs);
@@ -134,7 +134,7 @@ export async function installDistributedSharding(
         const clusterId = activeTopology.shardsWorker.get(shardId);
         if (clusterId === undefined)
             throw new Error('That shard does not exist.');
-        await channel.sendGatewayEvent(clusterId, {
+        await channel.sendEvent(clusterId, {
             payload,
             totalShards: gateway.totalShards,
             shardId: shardId
@@ -143,7 +143,7 @@ export async function installDistributedSharding(
 
     gateway.editBotStatus = async (data) => await channel.setPresence(data);
 
-    const permitIdentifyHandle = await channel.permitIdentify.handle(async message => {
+    const permitIdentifyHandle = channel.permitIdentify.handle(async message => {
         try {
             await gateway.requestIdentify(message.shardId);
             return {};
@@ -163,7 +163,7 @@ export async function installDistributedSharding(
         unhealthyClusters.set(clusterId, lastStats);
     }
 
-    const statsHandle = await channel.clusterStats.handle(message => {
+    const statsHandle = channel.clusterStats.handle(message => {
         const cluster = activeClusters.get(message.clusterId) ?? { shards: [] };
         const isNewCluster = cluster.timeout === undefined;
         clearTimeout(cluster.timeout);
@@ -189,7 +189,7 @@ export async function installDistributedSharding(
 
     });
 
-    const unhealthySweep = usingInterval(() => {
+    const unhealthySweep = setInterval(() => {
         const now = Date.now();
         for (const [clusterId, unhealthyTime] of unhealthyClusters) {
             if (!activeTopology.workers.has(clusterId) && now - unhealthyTime > clusterTimeoutMs * 5) {

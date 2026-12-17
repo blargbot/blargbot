@@ -1,32 +1,74 @@
-import { type Amqp, combinePipelines, definePipeline } from '@blargbot/amqp';
+import { randomUUIDv7 } from 'node:crypto';
+
+import type { AmqpConnection, AmqpConsumer, AmqpConsumerOptions, AmqpPublisher } from '@blargbot/amqp';
 import type { ObjectCodec } from '@blargbot/codec';
 import { Codec } from '@blargbot/codec';
 import type { ChannelSettings, GuildStore, StoredGuildEventLogType, StoredGuildSettings } from '@blargbot/domain';
+import { disposable } from '@blargbot/util';
+
+const topology = {
+    ephemeral: { autoDelete: true, exclusive: true } satisfies AmqpConsumerOptions['queueOptions'],
+    exchange: { exchange: 'guild-setting-changed', type: 'topic', durable: true } satisfies NonNullable<AmqpConsumerOptions['exchanges']>[number],
+    queue: () => `guild-setting-changed.consumer(${randomUUIDv7()})`,
+    guildKey({ guildId, key }: { guildId: bigint | undefined; key: keyof StoredGuildSettings | undefined; }) {
+        return `guild.${guildId ?? '*'}.${key ?? '*'}`;
+    },
+    channelKey({ guildId, channelId, key }: { guildId: bigint | undefined; channelId: bigint | undefined; key: keyof ChannelSettings | undefined; }) {
+        return `channel.${guildId ?? '*'}.${channelId ?? '*'}.${key ?? '*'}`;
+    },
+    eventKey({ guildId, event }: { guildId: bigint | undefined; event: StoredGuildEventLogType | 'ignores' | undefined; }) {
+        if (event === undefined)
+            return `events.${guildId ?? '*'}.#`;
+        if (event === 'role:')
+            return `events.${guildId ?? '*'}.role.*`;
+        if (event.startsWith('role:'))
+            return `events.${guildId ?? '*'}.role.${event.slice(5)}`;
+        return `events.${guildId ?? '*'}.${event}`;
+    }
+};
 
 export class GuildSettingsClient implements AsyncDisposable {
-    readonly #changes: ChangeChannel;
+    readonly #amqp: AmqpConnection;
     readonly #store: GuildStore;
+    readonly #publisher: AmqpPublisher;
+    readonly #track = disposable.asyncTracker();
 
-    public constructor(store: GuildStore, amqp: Amqp) {
-        this.#changes = makeChannel(amqp);
+    public constructor(store: GuildStore, amqp: AmqpConnection) {
+        this.#amqp = amqp;
+        this.#publisher = amqp.createPublisher({
+            exchanges: [topology.exchange]
+        });
         this.#store = store;
     }
 
-    public async watch<const Key extends keyof StoredGuildSettings>(
+    public watch<const Key extends keyof StoredGuildSettings>(
         filter: {
             guildIds?: bigint[];
             keys?: Key[];
         },
-        handler: (message: Extract<GuildChange, { key: Key; }>) => Awaitable<void>
-    ): Promise<AsyncDisposable> {
+        handler: (message: [Key] extends [never] ? GuildChange : Extract<GuildChange, { key: Key; }>) => Awaitable<void>
+    ): AmqpConsumer;
+    public watch(
+        filter: {
+            guildIds?: bigint[];
+            keys?: Array<keyof StoredGuildSettings>;
+        },
+        handler: (message: GuildChange) => Awaitable<void>
+    ): AmqpConsumer {
         const { guildIds = [undefined], keys = [undefined] } = filter;
-
-        return await this.#changes.guild.handle(
-            guildIds.flatMap(guildId =>
-                keys.map(key => ({ guildId, key }))
-            ),
-            handler as never
-        );
+        const queue = topology.queue();
+        return this.#track(this.#amqp.createConsumer({
+            queue,
+            queueOptions: topology.ephemeral,
+            exchanges: [topology.exchange],
+            noAck: true,
+            queueBindings: guildIds.flatMap(guildId => keys.map(key => ({ guildId, key })))
+                .map(x => ({
+                    queue,
+                    exchange: topology.exchange.exchange,
+                    routingKey: topology.guildKey(x)
+                }))
+        }, async (msg) => await handler(guildChange.decode(msg.rawBody))));
     }
 
     public async get<const Key extends keyof StoredGuildSettings>(guildId: bigint, key: Key): Promise<StoredGuildSettings[Key]> {
@@ -35,27 +77,45 @@ export class GuildSettingsClient implements AsyncDisposable {
 
     public async set<const Key extends keyof StoredGuildSettings>(guildId: bigint, key: Key, value: StoredGuildSettings[Key]): Promise<void> {
         await this.#store.setSetting(guildId.toString(), key, value);
-        await this.#changes.guild({ key, guildId }, { key, value, guildId });
+        await this.#publisher.send(
+            guildChange.encode({ key, value: value as never, guildId }),
+            {
+                exchange: topology.exchange.exchange,
+                routingKey: topology.guildKey({ guildId, key })
+            }
+        );
     }
 
-    public async watchChannel<const Key extends keyof ChannelSettings>(
+    public watchChannel<const Key extends keyof ChannelSettings>(
         filter: {
             guildIds?: bigint[];
             channelIds?: bigint[];
             keys?: Key[];
         },
-        handler: (message: Extract<ChannelChange, { key: Key; }>) => Awaitable<void>
-    ): Promise<AsyncDisposable> {
+        handler: (message: [Key] extends [never] ? ChannelChange : Extract<ChannelChange, { key: Key; }>) => Awaitable<void>
+    ): AsyncDisposable
+    public watchChannel(
+        filter: {
+            guildIds?: bigint[];
+            channelIds?: bigint[];
+            keys?: Array<keyof ChannelSettings>;
+        },
+        handler: (message: ChannelChange) => Awaitable<void>
+    ): AsyncDisposable {
         const { guildIds = [undefined], channelIds = [undefined], keys = [undefined] } = filter;
-
-        return await this.#changes.channel.handle(
-            guildIds.flatMap(guildId =>
-                channelIds.flatMap(channelId =>
-                    keys.map(key => ({ guildId, channelId, key }))
-                )
-            ),
-            handler as never
-        );
+        const queue = topology.queue();
+        return this.#track(this.#amqp.createConsumer({
+            queue,
+            queueOptions: topology.ephemeral,
+            exchanges: [topology.exchange],
+            noAck: true,
+            queueBindings: guildIds.flatMap(guildId => channelIds.flatMap(channelId => keys.map(key => ({ guildId, channelId, key }))))
+                .map(x => ({
+                    queue,
+                    exchange: topology.exchange.exchange,
+                    routingKey: topology.channelKey(x)
+                }))
+        }, async (msg) => await handler(channelChange.decode(msg.rawBody))));
     }
 
     public async getChannel<const Key extends keyof ChannelSettings>(guildId: bigint, channelId: bigint, key: Key): Promise<ChannelSettings[Key]> {
@@ -64,17 +124,43 @@ export class GuildSettingsClient implements AsyncDisposable {
 
     public async setChannel<const Key extends keyof ChannelSettings>(guildId: bigint, channelId: bigint, key: Key, value: ChannelSettings[Key]): Promise<void> {
         await this.#store.setChannelSetting(guildId.toString(), channelId.toString(), key, value);
-        await this.#changes.channel({ key, guildId, channelId }, { key, guildId, channelId, value });
+        await this.#publisher.send(
+            channelChange.encode({ key, value: value as never, guildId, channelId }),
+            {
+                exchange: topology.exchange.exchange,
+                routingKey: topology.channelKey({ channelId, guildId, key })
+            }
+        );
     }
 
-    public async watchEventLog(
+    public watchEventLog<const Event extends StoredGuildEventLogType | 'ignores'>(
         filter: {
             guildIds?: bigint[];
+            keys?: Event[];
+        },
+        handler: (value: PickEventLogChange<Event>) => Awaitable<void>
+    ): AsyncDisposable
+    public watchEventLog(
+        filter: {
+            guildIds?: bigint[];
+            keys: Array<StoredGuildEventLogType | 'role:' | 'ignores'>;
         },
         handler: (value: EventLogChange) => Awaitable<void>
-    ): Promise<AsyncDisposable> {
+    ): AsyncDisposable {
         const { guildIds = [undefined] } = filter;
-        return await this.#changes.eventlog.handle(guildIds, handler);
+        const queue = topology.queue();
+        return this.#track(this.#amqp.createConsumer({
+            queue,
+            queueOptions: topology.ephemeral,
+            exchanges: [topology.exchange],
+            noAck: true,
+            queueBindings: guildIds
+                .map(guildId => ({
+                    queue,
+                    exchange: topology.exchange.exchange,
+                    routingKey: topology.eventKey({ guildId, event: undefined })
+                }))
+        }, async (msg) => await handler(eventLogChange.decode(msg.rawBody))));
     }
 
     public async getEventLog(guildId: bigint): Promise<EventLogConfig> {
@@ -85,77 +171,74 @@ export class GuildSettingsClient implements AsyncDisposable {
 
         return {
             ignoreUsers: new Set(exempt.values().map(BigInt)),
-            eventChannels: new Map(
-                Object.entries(config.events)
-                    .filter(x => x[1] !== undefined).map(x => [x[0], BigInt(x[1]!)])
-            ),
-            roleChannels: new Map(
-                Object.entries(config.roles)
+            eventChannels: new Map([
+                ...Object.entries(config.events)
                     .filter(x => x[1] !== undefined)
-                    .map(x => [BigInt(x[0]), BigInt(x[1]!)])
-            )
+                    .map(x => [x[0], BigInt(x[1]!)] as const),
+                ...Object.entries(config.roles)
+                    .filter(x => x[1] !== undefined)
+                    .map(x => [`role:${x[0]}`, BigInt(x[1]!)] as const)
+            ])
         };
     }
 
     public async setEventLog(guildId: bigint, event: EventLogExceptRole, channelId: bigint | null): Promise<void> {
         await this.#store.setLogChannel(guildId.toString(), event, channelId?.toString());
-        await this.#changes.eventlog(guildId, {
-            guildId,
-            type: 'general',
-            channelId,
-            event
-        });
+        await this.#publisher.send(
+            eventLogChange.encode({
+                guildId,
+                type: 'general',
+                channelId,
+                event
+            }),
+            {
+                exchange: topology.exchange.exchange,
+                routingKey: topology.eventKey({ guildId, event })
+            }
+        );
     }
 
     public async setRoleEventLog(guildId: bigint, roleId: bigint, channelId: bigint | null): Promise<void> {
         await this.#store.setLogChannel(guildId.toString(), `role:${roleId}`, channelId?.toString());
-        await this.#changes.eventlog(guildId, {
-            guildId,
-            type: 'role',
-            channelId,
-            roleId
-        });
+        await this.#publisher.send(
+            eventLogChange.encode({
+                guildId,
+                type: 'role',
+                channelId,
+                roleId
+            }),
+            {
+                exchange: topology.exchange.exchange,
+                routingKey: topology.eventKey({ guildId, event: `role:${roleId}` })
+            }
+        );
     }
 
     public async setEventLogIgnores(guildId: bigint, userIds: bigint[], ignore: boolean): Promise<void> {
         await this.#store.setLogIgnores(guildId.toString(), userIds.map(String), ignore);
-        await this.#changes.eventlog(guildId, {
-            guildId,
-            type: 'ignores',
-            userIds,
-            ignore
-        });
+        await this.#publisher.send(
+            eventLogChange.encode({
+                guildId,
+                type: 'ignores',
+                userIds,
+                ignore
+            }),
+            {
+                exchange: topology.exchange.exchange,
+                routingKey: topology.eventKey({ guildId, event: 'ignores' })
+            }
+        );
     }
 
     public async [Symbol.asyncDispose](): Promise<void> {
-        await this.#changes[Symbol.asyncDispose]();
+        await using scope = new AsyncDisposableStack();
+        scope.use(this.#publisher);
+        scope.use(this.#track);
     }
 }
 
-type ChangeChannel = ReturnType<typeof makeChannel>;
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-function makeChannel(amqp: Amqp) {
-    const c = amqp.createConfirmChannel();
-    const guild = definePipeline('guild-setting-changed', guildChange)
-        .filteredBy<{ guildId: bigint; key: keyof StoredGuildSettings; }>(k => [k.guildId?.toString(), k.key])
-        .build(c);
-    const channel = definePipeline('channel-setting-changed', channelChange)
-        .filteredBy<{ guildId: bigint; channelId: bigint; key: keyof ChannelSettings; }>(k => [k.guildId?.toString(), k.channelId?.toString(), k.key])
-        .build(c);
-    const eventlog = definePipeline('guild-eventlog-changed', eventLogChange)
-        .filteredBy<bigint | undefined>(k => [k?.toString()])
-        .build(c);
-
-    return combinePipelines({
-        guild,
-        channel,
-        eventlog
-    }, c);
-}
-
-function guildSettingCodec<const Key, Value>(key: Key, value: Codec<Value>): ObjectCodec<{ key: Key; value: Value | undefined; guildId: bigint; }> {
+function guildSettingCodec<Value>(value: Codec<Value>): ObjectCodec<{ value: Value | undefined; guildId: bigint; }> {
     return Codec.strictObject({
-        key: Codec.literal(key),
         guildId: Codec.uint64,
         value: Codec.union([
             value,
@@ -171,37 +254,36 @@ type GuildChange = NonNullable<{
         value: StoredGuildSettings[P];
     }
 }[keyof StoredGuildSettings]>;
-const guildChange: Codec<{ key: keyof StoredGuildSettings; guildId: bigint; value: unknown; }> = Codec.taggedUnion('key', Object.values({
-    actonlimitsonly: guildSettingCodec('actonlimitsonly', Codec.boolean),
-    adminrole: guildSettingCodec('adminrole', Codec.string),
-    antimention: guildSettingCodec('antimention', Codec.number),
-    banat: guildSettingCodec('banat', Codec.number),
-    banoverride: guildSettingCodec('banoverride', Codec.string),
-    cahnsfw: guildSettingCodec('cahnsfw', Codec.boolean),
-    deletenotif: guildSettingCodec('deletenotif', Codec.boolean),
-    disableeveryone: guildSettingCodec('disableeveryone', Codec.boolean),
-    disablenoperms: guildSettingCodec('disablenoperms', Codec.boolean),
-    dmhelp: guildSettingCodec('dmhelp', Codec.boolean),
-    farewellchan: guildSettingCodec('farewellchan', Codec.string),
-    greetchan: guildSettingCodec('greetchan', Codec.string),
-    kickat: guildSettingCodec('kickat', Codec.number),
-    kickoverride: guildSettingCodec('kickoverride', Codec.string),
-    makelogs: guildSettingCodec('makelogs', Codec.boolean),
-    modlog: guildSettingCodec('modlog', Codec.string),
-    mutedrole: guildSettingCodec('mutedrole', Codec.string),
-    nocleverbot: guildSettingCodec('nocleverbot', Codec.boolean),
-    prefix: guildSettingCodec('prefix', Codec.string.array()),
-    social: guildSettingCodec('social', Codec.boolean),
-    staffperms: guildSettingCodec('staffperms', Codec.string),
-    tableflip: guildSettingCodec('tableflip', Codec.boolean),
-    timeoutat: guildSettingCodec('timeoutat', Codec.number),
-    timeoutoverride: guildSettingCodec('timeoutoverride', Codec.string),
-    language: guildSettingCodec('language', Codec.string)
-} satisfies { [P in keyof StoredGuildSettings]-?: unknown }));
+const guildChange = Codec.taggedUnion('key', {
+    actonlimitsonly: guildSettingCodec(Codec.boolean),
+    adminrole: guildSettingCodec(Codec.string),
+    antimention: guildSettingCodec(Codec.number),
+    banat: guildSettingCodec(Codec.number),
+    banoverride: guildSettingCodec(Codec.string),
+    cahnsfw: guildSettingCodec(Codec.boolean),
+    deletenotif: guildSettingCodec(Codec.boolean),
+    disableeveryone: guildSettingCodec(Codec.boolean),
+    disablenoperms: guildSettingCodec(Codec.boolean),
+    dmhelp: guildSettingCodec(Codec.boolean),
+    farewellchan: guildSettingCodec(Codec.string),
+    greetchan: guildSettingCodec(Codec.string),
+    kickat: guildSettingCodec(Codec.number),
+    kickoverride: guildSettingCodec(Codec.string),
+    makelogs: guildSettingCodec(Codec.boolean),
+    modlog: guildSettingCodec(Codec.string),
+    mutedrole: guildSettingCodec(Codec.string),
+    nocleverbot: guildSettingCodec(Codec.boolean),
+    prefix: guildSettingCodec(Codec.string.array()),
+    social: guildSettingCodec(Codec.boolean),
+    staffperms: guildSettingCodec(Codec.string),
+    tableflip: guildSettingCodec(Codec.boolean),
+    timeoutat: guildSettingCodec(Codec.number),
+    timeoutoverride: guildSettingCodec(Codec.string),
+    language: guildSettingCodec(Codec.string)
+} satisfies { [P in keyof StoredGuildSettings]-?: unknown });
 
-function channelSettingCodec<const Key, Value>(key: Key, value: Codec<Value>): ObjectCodec<{ key: Key; value: Value | undefined; guildId: bigint; channelId: bigint; }> {
+function channelSettingCodec<Value>(value: Codec<Value>): ObjectCodec<{ value: Value | undefined; guildId: bigint; channelId: bigint; }> {
     return Codec.strictObject({
-        key: Codec.literal(key),
         guildId: Codec.uint64,
         channelId: Codec.uint64,
         value: Codec.union([
@@ -219,15 +301,14 @@ type ChannelChange = NonNullable<{
         value: ChannelSettings[P];
     }
 }[keyof ChannelSettings]>;
-const channelChange: Codec<{ key: keyof ChannelSettings; guildId: bigint; channelId: bigint; value: unknown; }> = Codec.taggedUnion('key', Object.values({
-    blacklisted: channelSettingCodec('blacklisted', Codec.boolean),
-    nsfw: channelSettingCodec('nsfw', Codec.boolean)
+const channelChange = Codec.taggedUnion('key', ({
+    blacklisted: channelSettingCodec(Codec.boolean),
+    nsfw: channelSettingCodec(Codec.boolean)
 } satisfies { [P in keyof ChannelSettings]-?: unknown }));
 
 export interface EventLogConfig {
     readonly ignoreUsers: Set<bigint>;
-    readonly eventChannels: Map<EventLogExceptRole, bigint>;
-    readonly roleChannels: Map<bigint, bigint>;
+    readonly eventChannels: Map<StoredGuildEventLogType, bigint>;
 }
 
 type EventLogExceptRole = Exclude<StoredGuildEventLogType, `role:${string}`>
@@ -266,3 +347,15 @@ const eventLogChange = Codec.taggedUnion('type', [
         ignore: Codec.boolean
     })
 ]);
+
+type PickEventLogChange<K extends StoredGuildEventLogType | 'ignores'> = Extract<EventLogChange,
+    [K] extends [never]
+    ? object
+    : K extends 'ignores'
+    ? { type: 'ignores'; }
+    : K extends (`role:${string}` | 'role:')
+    ? { type: 'role'; }
+    : K extends EventLogExceptRole
+    ? { type: 'general'; event: K; }
+    : object
+>

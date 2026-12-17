@@ -8,6 +8,6 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "@blargbot/discord-gateway-amqp": "workspace:^"
+        "@blargbot/discord-gateway-common": "workspace:^"
     }
 }

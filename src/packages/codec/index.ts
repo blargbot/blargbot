@@ -372,6 +372,13 @@ export class Codec<T> {
     });
     static readonly #string = Codec.string.encoder;
 
+    public static readonly url = new Codec<URL>({
+        test: v => v instanceof URL,
+        measure: (v, ctx) => Codec.#string.measure(v.toString(), ctx),
+        read: (b, ctx) => new URL(Codec.#string.read(b, ctx)),
+        write: (v, b, ctx) => Codec.#string.write(v.toString(), b, ctx)
+    });
+
     static #wellKnownNames(this: void): ReadonlyMap<symbol, string> {
         const names = new Map<symbol, string>();
         for (const key of Reflect.ownKeys(Symbol)) {

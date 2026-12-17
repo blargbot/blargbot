@@ -12,7 +12,7 @@
         "@blargbot/config": "workspace:^",
         "@blargbot/logger": "workspace:^",
         "@blargbot/util": "workspace:^",
-        "amqplib": "^2.4.3",
+        "rabbitmq-client": "^5.2.0",
         "why-is-node-running": "^3.2.3"
     }
 }

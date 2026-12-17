@@ -21,7 +21,7 @@ __metadata:
     "@blargbot/codec": "workspace:*"
     "@blargbot/logger": "workspace:*"
     "@blargbot/util": "workspace:^"
-    amqplib: "npm:^2.4.3"
+    rabbitmq-client: "npm:^5.2.0"
     zod: "npm:^4.5.4"
   languageName: unknown
   linkType: soft
@@ -61,7 +61,7 @@ __metadata:
     "@blargbot/config": "workspace:^"
     "@blargbot/logger": "workspace:^"
     "@blargbot/util": "workspace:^"
-    amqplib: "npm:^2.4.3"
+    rabbitmq-client: "npm:^5.2.0"
     why-is-node-running: "npm:^3.2.3"
   languageName: unknown
   linkType: soft
@@ -89,9 +89,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@blargbot/bbtag-runner-amqp@workspace:^, @blargbot/bbtag-runner-amqp@workspace:src/services/bbtag-runner/amqp":
+"@blargbot/bbtag-runner-common@workspace:^, @blargbot/bbtag-runner-common@workspace:src/services/bbtag-runner/common":
   version: 0.0.0-use.local
-  resolution: "@blargbot/bbtag-runner-amqp@workspace:src/services/bbtag-runner/amqp"
+  resolution: "@blargbot/bbtag-runner-common@workspace:src/services/bbtag-runner/common"
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/codec": "workspace:^"
@@ -103,7 +103,7 @@ __metadata:
   resolution: "@blargbot/bbtag-runner-service@workspace:src/services/bbtag-runner/service"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/bbtag-runner-amqp": "workspace:^"
+    "@blargbot/bbtag-runner-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -112,7 +112,7 @@ __metadata:
   resolution: "@blargbot/bbtag-runner@workspace:src/services/bbtag-runner/client"
   dependencies:
     "@blargbot/amqp": "workspace:^"
-    "@blargbot/bbtag-runner-amqp": "workspace:^"
+    "@blargbot/bbtag-runner-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -340,46 +340,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@blargbot/discord-change-detector-amqp@workspace:^, @blargbot/discord-change-detector-amqp@workspace:src/services/discord-change-detector/amqp":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-change-detector-amqp@workspace:src/services/discord-change-detector/amqp"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/codec": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-change-detector-service@workspace:src/services/discord-change-detector/service":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-change-detector-service@workspace:src/services/discord-change-detector/service"
-  dependencies:
-    "@blargbot/app-host": "workspace:^"
-    "@blargbot/database": "workspace:^"
-    "@blargbot/discord-change-detector-amqp": "workspace:^"
-    "@blargbot/discord-gateway": "workspace:^"
-    "@discordeno/types": "npm:^22.0.0-beta.2"
-    sequelize: "npm:^6.25.8"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-change-detector@workspace:^, @blargbot/discord-change-detector@workspace:src/services/discord-change-detector/client":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-change-detector@workspace:src/services/discord-change-detector/client"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-change-detector-amqp": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
 "@blargbot/discord-emote@workspace:^, @blargbot/discord-emote@workspace:src/packages/discord-emote":
   version: 0.0.0-use.local
   resolution: "@blargbot/discord-emote@workspace:src/packages/discord-emote"
   languageName: unknown
   linkType: soft
 
-"@blargbot/discord-gateway-amqp@workspace:^, @blargbot/discord-gateway-amqp@workspace:src/services/discord-gateway/amqp":
+"@blargbot/discord-gateway-common@workspace:^, @blargbot/discord-gateway-common@workspace:src/services/discord-gateway/common":
   version: 0.0.0-use.local
-  resolution: "@blargbot/discord-gateway-amqp@workspace:src/services/discord-gateway/amqp"
+  resolution: "@blargbot/discord-gateway-common@workspace:src/services/discord-gateway/common"
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/codec": "workspace:^"
@@ -393,7 +362,7 @@ __metadata:
   resolution: "@blargbot/discord-gateway-orchestrator@workspace:src/services/discord-gateway/orchestrator"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-gateway-amqp": "workspace:^"
+    "@blargbot/discord-gateway-common": "workspace:^"
     "@blargbot/discord-rest": "workspace:^"
     "@blargbot/util": "workspace:^"
     "@discordeno/gateway": "npm:^22.0.0-beta.2"
@@ -408,7 +377,7 @@ __metadata:
   resolution: "@blargbot/discord-gateway-worker@workspace:src/services/discord-gateway/worker"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-gateway-amqp": "workspace:^"
+    "@blargbot/discord-gateway-common": "workspace:^"
     "@blargbot/util": "workspace:^"
     "@discordeno/gateway": "npm:^22.0.0-beta.2"
     "@discordeno/types": "npm:^22.0.0-beta.2"
@@ -421,108 +390,13 @@ __metadata:
   resolution: "@blargbot/discord-gateway@workspace:src/services/discord-gateway/client"
   dependencies:
     "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-gateway-amqp": "workspace:^"
+    "@blargbot/discord-gateway-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
-"@blargbot/discord-interaction-stream-amqp@workspace:^, @blargbot/discord-interaction-stream-amqp@workspace:src/services/discord-interaction-stream/amqp":
+"@blargbot/discord-rest-common@workspace:^, @blargbot/discord-rest-common@workspace:src/services/discord-rest/common":
   version: 0.0.0-use.local
-  resolution: "@blargbot/discord-interaction-stream-amqp@workspace:src/services/discord-interaction-stream/amqp"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/codec": "workspace:^"
-    "@blargbot/util": "workspace:^"
-    "@discordeno/types": "npm:^22.0.0-beta.2"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-interaction-stream-service@workspace:src/services/discord-interaction-stream/service":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-interaction-stream-service@workspace:src/services/discord-interaction-stream/service"
-  dependencies:
-    "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-gateway": "workspace:^"
-    "@blargbot/discord-interaction-stream-amqp": "workspace:^"
-    "@blargbot/util": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-interaction-stream@workspace:src/services/discord-interaction-stream/client":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-interaction-stream@workspace:src/services/discord-interaction-stream/client"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-interaction-stream-amqp": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-message-stream-amqp@workspace:^, @blargbot/discord-message-stream-amqp@workspace:src/services/discord-message-stream/amqp":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-message-stream-amqp@workspace:src/services/discord-message-stream/amqp"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/codec": "workspace:^"
-    "@blargbot/util": "workspace:^"
-    "@discordeno/types": "npm:^22.0.0-beta.2"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-message-stream-service@workspace:src/services/discord-message-stream/service":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-message-stream-service@workspace:src/services/discord-message-stream/service"
-  dependencies:
-    "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-gateway": "workspace:^"
-    "@blargbot/discord-message-stream-amqp": "workspace:^"
-    "@blargbot/util": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-message-stream@workspace:src/services/discord-message-stream/client":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-message-stream@workspace:src/services/discord-message-stream/client"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-message-stream-amqp": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-reaction-stream-amqp@workspace:^, @blargbot/discord-reaction-stream-amqp@workspace:src/services/discord-reaction-stream/amqp":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-reaction-stream-amqp@workspace:src/services/discord-reaction-stream/amqp"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/codec": "workspace:^"
-    "@blargbot/discord-emote": "workspace:^"
-    "@blargbot/util": "workspace:^"
-    "@discordeno/types": "npm:^22.0.0-beta.2"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-reaction-stream-service@workspace:src/services/discord-reaction-stream/service":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-reaction-stream-service@workspace:src/services/discord-reaction-stream/service"
-  dependencies:
-    "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-emote": "workspace:^"
-    "@blargbot/discord-gateway": "workspace:^"
-    "@blargbot/discord-reaction-stream-amqp": "workspace:^"
-    "@blargbot/util": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-reaction-stream@workspace:src/services/discord-reaction-stream/client":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-reaction-stream@workspace:src/services/discord-reaction-stream/client"
-  dependencies:
-    "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-reaction-stream-amqp": "workspace:^"
-  languageName: unknown
-  linkType: soft
-
-"@blargbot/discord-rest-amqp@workspace:^, @blargbot/discord-rest-amqp@workspace:src/services/discord-rest/amqp":
-  version: 0.0.0-use.local
-  resolution: "@blargbot/discord-rest-amqp@workspace:src/services/discord-rest/amqp"
+  resolution: "@blargbot/discord-rest-common@workspace:src/services/discord-rest/common"
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/codec": "workspace:^"
@@ -534,7 +408,7 @@ __metadata:
   resolution: "@blargbot/discord-rest-service@workspace:src/services/discord-rest/service"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/discord-rest-amqp": "workspace:^"
+    "@blargbot/discord-rest-common": "workspace:^"
     "@discordeno/rest": "npm:^22.0.0-beta.2"
     zod: "npm:^4.5.4"
   languageName: unknown
@@ -545,7 +419,8 @@ __metadata:
   resolution: "@blargbot/discord-rest@workspace:src/services/discord-rest/client"
   dependencies:
     "@blargbot/amqp": "workspace:^"
-    "@blargbot/discord-rest-amqp": "workspace:^"
+    "@blargbot/discord-rest-common": "workspace:^"
+    "@blargbot/util": "workspace:^"
     "@discordeno/rest": "npm:^22.0.0-beta.2"
     "@discordeno/types": "npm:^22.0.0-beta.2"
   languageName: unknown
@@ -564,14 +439,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@blargbot/event-logger-service@workspace:src/services/event-logger/service"
   dependencies:
+    "@blargbot/amqp": "workspace:^"
     "@blargbot/app-host": "workspace:^"
+    "@blargbot/crowdin": "workspace:^"
     "@blargbot/database": "workspace:^"
-    "@blargbot/discord-change-detector": "workspace:^"
+    "@blargbot/discord-gateway": "workspace:^"
     "@blargbot/discord-rest": "workspace:^"
     "@blargbot/domain": "workspace:^"
+    "@blargbot/formatting": "workspace:^"
     "@blargbot/settings": "workspace:^"
     "@blargbot/util": "workspace:^"
     "@discordeno/rest": "npm:^22.0.0-beta.2"
+    "@discordeno/types": "npm:^22.0.0-beta.2"
+    "@discordeno/utils": "npm:^22.0.0-beta.2"
+    sequelize: "npm:^6.25.8"
   languageName: unknown
   linkType: soft
 
@@ -581,9 +462,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@blargbot/image-renderer-amqp@workspace:^, @blargbot/image-renderer-amqp@workspace:src/services/image-renderer/amqp":
+"@blargbot/image-renderer-common@workspace:^, @blargbot/image-renderer-common@workspace:src/services/image-renderer/common":
   version: 0.0.0-use.local
-  resolution: "@blargbot/image-renderer-amqp@workspace:src/services/image-renderer/amqp"
+  resolution: "@blargbot/image-renderer-common@workspace:src/services/image-renderer/common"
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/codec": "workspace:^"
@@ -595,7 +476,7 @@ __metadata:
   resolution: "@blargbot/image-renderer-service@workspace:src/services/image-renderer/service"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/image-renderer-amqp": "workspace:^"
+    "@blargbot/image-renderer-common": "workspace:^"
     "@blargbot/res": "workspace:^"
     "@blargbot/util": "workspace:^"
     "@types/blargbot-image-api": "workspace:^"
@@ -614,7 +495,7 @@ __metadata:
   resolution: "@blargbot/image-renderer@workspace:src/services/image-renderer/client"
   dependencies:
     "@blargbot/amqp": "workspace:^"
-    "@blargbot/image-renderer-amqp": "workspace:^"
+    "@blargbot/image-renderer-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -667,9 +548,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@blargbot/template-amqp@workspace:^, @blargbot/template-amqp@workspace:src/services/template/amqp":
+"@blargbot/template-common@workspace:^, @blargbot/template-common@workspace:src/services/template/common":
   version: 0.0.0-use.local
-  resolution: "@blargbot/template-amqp@workspace:src/services/template/amqp"
+  resolution: "@blargbot/template-common@workspace:src/services/template/common"
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/codec": "workspace:^"
@@ -681,7 +562,7 @@ __metadata:
   resolution: "@blargbot/template-service@workspace:src/services/template/service"
   dependencies:
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/template-amqp": "workspace:^"
+    "@blargbot/template-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -690,7 +571,7 @@ __metadata:
   resolution: "@blargbot/template@workspace:src/services/template/client"
   dependencies:
     "@blargbot/amqp": "workspace:^"
-    "@blargbot/template-amqp": "workspace:^"
+    "@blargbot/template-common": "workspace:^"
   languageName: unknown
   linkType: soft
 
@@ -2178,13 +2059,6 @@ __metadata:
     json-schema-traverse: "npm:^0.4.1"
     uri-js: "npm:^4.2.2"
   checksum: 10/0916dda09c152fb5857bc1cc7ce61718e9cec5b7faeff44a74f5e324eed8a556e1a84856724ea322a067b436ecad9f74ac8295fd395449788cca52f0c25bd5fb
-  languageName: node
-  linkType: hard
-
-"amqplib@npm:^2.4.3":
-  version: 2.4.3
-  resolution: "amqplib@npm:2.4.3"
-  checksum: 10/8d169d9c3e02e29981c5787e0eab388681629b6a6370b61273405d5cfb3eedc3abe2f86974d8f20515e732cffbd270bc38e54964a9fddc7b6ce0764e9cd8d1f1
   languageName: node
   linkType: hard
 
@@ -5327,6 +5201,13 @@ __metadata:
   version: 5.1.1
   resolution: "quick-lru@npm:5.1.1"
   checksum: 10/a516faa25574be7947969883e6068dbe4aa19e8ef8e8e0fd96cddd6d36485e9106d85c0041a27153286b0770b381328f4072aa40d3b18a19f5f7d2b78b94b5ed
+  languageName: node
+  linkType: hard
+
+"rabbitmq-client@npm:^5.2.0":
+  version: 5.2.0
+  resolution: "rabbitmq-client@npm:5.2.0"
+  checksum: 10/9b82b30c924ab1845e732475e72b4226ab0be9233d1d2dd17966471e6ae1653786c56a54f8269c4a8b02fce6271750e6466818b3e864825f81c45185e6c4fabb
   languageName: node
   linkType: hard
 

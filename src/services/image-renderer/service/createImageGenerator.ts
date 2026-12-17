@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import type { RenderImageRequest, RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-amqp';
+import type { RenderImageRequest, RenderImageRequestData, RenderImageResponse } from '@blargbot/image-renderer-common';
 import { asBuffer, asUint8Array, BufferWriter } from '@blargbot/util';
 import GIFEncoder from 'gif-encoder';
 import gm from 'gm';

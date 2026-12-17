@@ -1,4 +1,4 @@
-import { Amqp } from '@blargbot/amqp';
+import { AmqpConnection } from '@blargbot/amqp';
 import type { Configuration } from '@blargbot/config';
 import { BaseUtilities } from '@blargbot/core';
 import { Database } from '@blargbot/database';
@@ -25,7 +25,7 @@ export class BaseClient {
     public readonly formatCompiler: Formatting.IFormatStringCompiler;
     public readonly database: Database;
     public readonly discord: eris.Client;
-    public readonly amqp: Amqp;
+    public readonly amqp: AmqpConnection;
     public readonly fetch: typeof fetch;
     public get ownerIds(): readonly string[] { return this.#owners; }
 
@@ -33,7 +33,7 @@ export class BaseClient {
         this.logger = options.logger;
         this.config = options.config;
         this.fetch = options.fetch;
-        this.amqp = new Amqp(options.config.amqp.url);
+        this.amqp = new AmqpConnection(options.config.amqp);
         this.formatCompiler = new Formatting.FormatStringCompiler({
             middleware: [...options.formatterOptions?.middleware ?? [], new Formatting.CacheMiddleware()],
             transformers: {

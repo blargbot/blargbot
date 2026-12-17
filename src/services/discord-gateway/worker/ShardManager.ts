@@ -1,5 +1,5 @@
 import type { Logger } from '@blargbot/app-host';
-import type { ClusterStats, DiscordGatewayRequest, GatewayDispatch, GatewayDispatchType, IdentifyShardRequest, IdentifyShardResponse, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetDiscordPresenceMessage, SwitchDiscordShardsMessage } from '@blargbot/discord-gateway-amqp';
+import type { ClusterStats, DiscordGatewayRequest, GatewayDispatch, GatewayDispatchType, IdentifyShardRequest, IdentifyShardResponse, PermitShardIdentifyRequest, PermitShardIdentifyResponse, SetDiscordPresenceMessage, SwitchDiscordShardsMessage } from '@blargbot/discord-gateway-common';
 import { AsyncResetValue } from '@blargbot/util';
 import type { ShardCreateOptions } from '@discordeno/gateway';
 import { DiscordenoShard, ShardSocketCloseCodes, ShardState } from '@discordeno/gateway';

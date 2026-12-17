@@ -1,9 +1,8 @@
 import type { DiscordGatewayClient } from '@blargbot/discord-gateway';
 import type { ChatLogMessage, ChatLogStore } from '@blargbot/domain';
 import { ChatLogType } from '@blargbot/domain';
-import { usingInterval } from '@blargbot/util';
-
-import type { GuildSettingsClient } from '../../../packages/settings/GuildSettingsClient.js';
+import type { GuildSettingsClient } from '@blargbot/settings';
+import { AsyncCache } from '@blargbot/util';
 
 export interface Options {
     readonly chatlogs: ChatLogStore;
@@ -25,33 +24,26 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     ], partitionCount));
     await events.assert();
 
-    const activeGuilds = new Map<bigint, GuildConfig>();
-    const queryGuilds = new Map<bigint, Promise<GuildConfig>>();
+    const guildConfigs = scope.use(new AsyncCache({
+        resolve: loadGuildConfig,
+        sweepInterval: 10_000,
+        ttl: 60_000
+    }));
 
-    scope.use(await settings.watch({ keys: ['makelogs'] }, async ({ guildId, value }) => {
-        const state = activeGuilds.get(guildId) ?? await queryGuilds.get(guildId);
+    scope.use(settings.watch({ keys: ['makelogs'] }, async ({ guildId, value }) => {
+        const state = await guildConfigs.peek(guildId);
         if (state === undefined)
             return;
 
         state.enabled = value ?? false;
     }));
 
-    scope.use(usingInterval(() => {
-        const cutoff = performance.now() - 60_000; // no messages in 60s
-        for (const [guildId, state] of activeGuilds)
-            if (state.lastMessageTimestamp < cutoff)
-                activeGuilds.delete(guildId);
-    }, 10_000));
-
-    scope.use(await events.handle(partitionId, async ({ t, d }) => {
+    scope.use(events.consume(partitionId, async ({ t, d }) => {
         const guildId = d.guild_id;
         if (guildId === undefined)
             return;
 
-        const key = BigInt(guildId);
-        const config = activeGuilds.get(key) ?? await queryGuilds.getOrInsertComputed(key, loadGuildConfig);
-        config.lastMessageTimestamp = performance.now();
-
+        const config = await guildConfigs.get(BigInt(guildId));
         if (!config.enabled)
             return;
 
@@ -87,20 +79,12 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     return scope.move();
 
     async function loadGuildConfig(guildId: bigint): Promise<GuildConfig> {
-        try {
-            const result = {
-                enabled: await settings.get(guildId, 'makelogs') ?? false,
-                lastMessageTimestamp: performance.now()
-            };
-            activeGuilds.set(guildId, result);
-            return result;
-        } finally {
-            queryGuilds.delete(guildId);
-        }
+        return {
+            enabled: await settings.get(guildId, 'makelogs') ?? false
+        };
     }
 }
 
 interface GuildConfig {
     enabled: boolean;
-    lastMessageTimestamp: number;
 }

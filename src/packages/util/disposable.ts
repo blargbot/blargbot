@@ -39,8 +39,81 @@ export const disposable = {
                     target[Symbol.dispose]();
             }
         };
+    },
+    tracker(): DisposableTracker {
+        const active = new Set<{ value: Disposable; }>();
+        return Object.assign(
+            function track<T extends Disposable>(value: T): T {
+                const ref = { value };
+                const def = Reflect.getOwnPropertyDescriptor(value, Symbol.dispose)
+                    ?? { value: value[Symbol.dispose], configurable: true, writable: true, enumerable: false };
+                if (typeof def.value !== 'function')
+                    throw new Error('Value is not disposable.');
+
+                const dispose = def.value.bind(value);
+                active.add(ref);
+                if (!Reflect.defineProperty(value, Symbol.dispose, {
+                    ...def,
+                    value: () => {
+                        active.delete(ref);
+                        dispose();
+                    }
+                })) {
+                    throw new Error('Cannot track the disposal of this object; wrapping the dispose method failed.');
+                }
+                return value;
+            },
+            {
+                [Symbol.dispose]() {
+                    using stack = new DisposableStack();
+                    for (const { value } of active)
+                        stack.use(value);
+                }
+            }
+        );
+    },
+    asyncTracker(): AsyncDisposableTracker {
+        const active = new Set<{ value: Disposable | AsyncDisposable; }>();
+        return Object.assign(
+            function track<T extends Disposable | AsyncDisposable>(value: T): T {
+                const ref = { value };
+                const key = (Symbol.asyncDispose in value ? Symbol.asyncDispose : Symbol.dispose) as keyof T;
+                const def = Reflect.getOwnPropertyDescriptor(value, key)
+                    ?? { value: value[key], configurable: true, writable: true, enumerable: false };
+                if (typeof def.value !== 'function')
+                    throw new Error('Value is not disposable.');
+
+                const dispose = def.value.bind(value) as () => Awaitable<void>;
+                active.add(ref);
+                if (!Reflect.defineProperty(value, key, {
+                    ...def,
+                    value: () => {
+                        active.delete(ref);
+                        return dispose();
+                    }
+                })) {
+                    throw new Error('Cannot track the disposal of this object; wrapping the dispose method failed.');
+                };
+                return value;
+            },
+            {
+                async [Symbol.asyncDispose]() {
+                    await using stack = new AsyncDisposableStack();
+                    for (const { value } of active)
+                        stack.use(value);
+                }
+            }
+        );
     }
 };
+
+export interface DisposableTracker extends Disposable {
+    <T extends Disposable>(value: T): T;
+}
+
+export interface AsyncDisposableTracker extends AsyncDisposable {
+    <T extends Disposable | AsyncDisposable>(value: T): T;
+}
 
 function callback<const Args extends readonly unknown[]>(fn: (...args: Args) => void, ...args: Args): Disposable {
     return {

@@ -5,7 +5,7 @@
     "type": "module",
     "exports": {},
     "scripts": {
-        "start": "node ./start.js"
+        "start": "node ./start.js --enable-source-maps"
     },
     "dependencies": {
         "@blargbot/app-host": "workspace:^",

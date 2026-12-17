@@ -26,6 +26,8 @@ await using _service = init({
     logger: app.logger
 });
 
+await app.ready();
+
 await app.waitForExit();
 
 async function loadProfiles<K extends keyof typeof profilesJson>(mode: K): Promise<typeof profilesJson[K]> {

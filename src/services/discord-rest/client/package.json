@@ -8,7 +8,8 @@
     },
     "dependencies": {
         "@blargbot/amqp": "workspace:^",
-        "@blargbot/discord-rest-amqp": "workspace:^",
+        "@blargbot/discord-rest-common": "workspace:^",
+        "@blargbot/util": "workspace:^",
         "@discordeno/rest": "^22.0.0-beta.2",
         "@discordeno/types": "^22.0.0-beta.2"
     }

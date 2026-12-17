@@ -28,7 +28,7 @@ export abstract class GlobalImageCommand extends GlobalCommand {
     }
 
     protected async renderImage(context: CommandContext, data: RenderImageRequest): Promise<CommandResult> {
-        const result = await context.cluster.images.render(data, { expiry: Temporal.Now.instant().add({ seconds: 10 }) })
+        const result = await context.cluster.images.render(data)
             .catch(error => {
                 context.logger.error('Error while rendering', data, error);
                 return null;

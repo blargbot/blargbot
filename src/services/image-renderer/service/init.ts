@@ -1,4 +1,4 @@
-import type { ImageChannel } from '@blargbot/image-renderer-amqp';
+import type { ImageChannel } from '@blargbot/image-renderer-common';
 
 import type { ImageGenerator } from './createImageGenerator.js';
 
@@ -7,10 +7,10 @@ export interface Options {
     readonly generator: ImageGenerator;
 }
 
-export async function init(options: Options): Promise<AsyncDisposable> {
+export function init(options: Options): AsyncDisposable {
     const { images, generator } = options;
 
-    const consumer = await images.render.handle(message => generator.render(message));
+    const consumer = images.render.handle(message => generator.render(message));
 
     return {
         async [Symbol.asyncDispose]() {

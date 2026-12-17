@@ -5,11 +5,11 @@
     "type": "module",
     "exports": {},
     "scripts": {
-        "start": "node ./start.js"
+        "start": "node ./start.js --enable-source-maps"
     },
     "dependencies": {
         "@blargbot/app-host": "workspace:^",
-        "@blargbot/discord-gateway-amqp": "workspace:^",
+        "@blargbot/discord-gateway-common": "workspace:^",
         "@blargbot/util": "workspace:^",
         "@discordeno/gateway": "^22.0.0-beta.2",
         "@discordeno/types": "^22.0.0-beta.2",

@@ -1,5 +1,5 @@
 import { createApp } from '@blargbot/app-host';
-import { getImageChannel } from '@blargbot/image-renderer-amqp';
+import { getImageChannel } from '@blargbot/image-renderer-common';
 import { resourceDirectory } from '@blargbot/res';
 
 import { createImageGenerator } from './createImageGenerator.js';
@@ -16,9 +16,11 @@ const generator = createImageGenerator({
     resourceDirectory
 });
 
-await using _service = await init({
+await using _service = init({
     generator,
     images
 });
+
+await app.ready();
 
 await app.waitForExit();

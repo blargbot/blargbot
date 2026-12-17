@@ -1,0 +1,15 @@
+{
+    "name": "@blargbot/discord-gateway-common",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/amqp": "workspace:^",
+        "@blargbot/codec": "workspace:^",
+        "@blargbot/util": "workspace:^",
+        "@discordeno/types": "^22.0.0-beta.2"
+    }
+}

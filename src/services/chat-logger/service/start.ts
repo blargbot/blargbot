@@ -1,8 +1,8 @@
 import { createApp } from '@blargbot/app-host';
 import { Cassandra, CassandraDbChatLogStore, RethinkDb, RethinkDbGuildStore } from '@blargbot/database';
 import { DiscordGatewayClient } from '@blargbot/discord-gateway';
+import { GuildSettingsClient } from '@blargbot/settings';
 
-import { GuildSettingsClient } from '../../../packages/settings/GuildSettingsClient.js';
 import { init } from './init.js';
 
 const partitionCount = Number(process.env['APP_PARTITION_COUNT'] ?? '1');
@@ -31,5 +31,7 @@ await using _service = await init({
     partitionCount,
     partitionId
 });
+
+await app.ready();
 
 await app.waitForExit();
