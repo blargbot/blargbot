@@ -1,15 +1,17 @@
 import type { IFormatter } from '@blargbot/formatting';
-import type { DiscordEmbed, DiscordEmbedAuthor, DiscordEmbedField } from '@discordeno/types';
-import type { Attributes } from 'sequelize';
+import type { BigString, DiscordEmbed, DiscordEmbedAuthor, DiscordEmbedField } from '@discordeno/types';
 
-import type { GuildMember } from './db/DataModel.js';
 import { templates } from './text.js';
 
-export type EmbedUserInfo = Pick<Attributes<GuildMember>, 'userId' | 'effectiveAvatar' | 'effectiveDisplayName'>
+export interface EmbedUserInfo {
+    userId: bigint;
+    avatarUrl: string;
+    displayName: string;
+}
 
 const fields = templates.embed.field;
 export const embeds = {
-    nameChanged(f, user: EmbedUserInfo, old: string, moderator: bigint | null, reason: string | null) {
+    nameChanged(f, user: EmbedUserInfo, old: string, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.nameUpdated),
             color: 0xd8af1a,
@@ -22,41 +24,43 @@ export const embeds = {
                 },
                 {
                     name: f.format(fields.newName.name),
-                    value: f.format(fields.newName.value({ name: user.effectiveDisplayName })),
+                    value: f.format(fields.newName.value({ name: user.displayName })),
                     inline: true
                 },
-                ...moderatorAndReason(f, moderator, reason)
+                ...moderatorAndReason(f, user, moderator, reason)
             ],
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    avatarChanged(f, user: EmbedUserInfo, old: string, moderator: bigint | null, reason: string | null) {
+    avatarChanged(f, user: EmbedUserInfo, old: string, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.avatarUpdated),
             color: 0xd8af1a,
             author: author(user),
             description: f.format(templates.embed.description.avatarUpdated),
-            image: { url: user.effectiveAvatar },
+            image: { url: user.avatarUrl },
             thumbnail: { url: old },
-            fields: moderatorAndReason(f, moderator, reason),
+            fields: moderatorAndReason(f, user, moderator, reason),
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    timeoutChanged(f, user: EmbedUserInfo, until: Temporal.Instant | null, moderator: bigint | null, reason: string | null) {
+    timeoutChanged(f, user: EmbedUserInfo, until: Temporal.Instant | undefined | null, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
-            title: until === null
-                ? f.format(templates.events.timeoutRemoved)
-                : f.format(templates.events.timeoutAdded),
+            title: until instanceof Temporal.Instant
+                ? f.format(templates.events.timeoutAdded)
+                : f.format(templates.events.timeoutRemoved),
             color: 0xe69138,
             author: author(user),
-            fields: until === null ? [] : [
-                {
-                    name: f.format(fields.until.name),
-                    value: f.format(fields.until.value({ time: until })),
-                    inline: true
-                },
-                ...moderatorAndReason(f, moderator, reason)
-            ],
+            fields: until instanceof Temporal.Instant
+                ? [
+                    {
+                        name: f.format(fields.until.name),
+                        value: f.format(fields.until.value({ time: until })),
+                        inline: true
+                    },
+                    ...moderatorAndReason(f, user, moderator, reason)
+                ]
+                : moderatorAndReason(f, user, moderator, reason),
             timestamp: Temporal.Now.instant().toString()
         };
     },
@@ -83,26 +87,36 @@ export const embeds = {
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    userBanned(f, user: EmbedUserInfo, moderator: bigint | null, reason: string | null) {
+    userBanned(f, user: EmbedUserInfo, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.banned),
             color: 0xcc0c1c,
             author: author(user),
-            fields: moderatorAndReason(f, moderator, reason),
+            fields: moderatorAndReason(f, user, moderator, reason),
             timestamp: Temporal.Now.instant().toString()
         };
 
     },
-    userUnbanned(f, user: EmbedUserInfo, moderator: bigint | null, reason: string | null) {
+    userUnbanned(f, user: EmbedUserInfo, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.unbanned),
             color: 0x79add1,
             author: author(user),
-            fields: moderatorAndReason(f, moderator, reason),
+            fields: moderatorAndReason(f, user, moderator, reason),
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    roleAdded(f, user: EmbedUserInfo, roleId: bigint, moderator: bigint | null, reason: string | null) {
+    userKicked(f, user: EmbedUserInfo, moderator: BigString | undefined | null, reason: string | undefined | null) {
+        return {
+            title: f.format(templates.events.kicked),
+            color: 0xcc0c1c,
+            author: author(user),
+            fields: moderatorAndReason(f, user, moderator, reason),
+            timestamp: Temporal.Now.instant().toString()
+        };
+
+    },
+    roleAdded(f, user: EmbedUserInfo, roleId: bigint, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.roleAdded),
             color: 0,
@@ -112,12 +126,12 @@ export const embeds = {
                     name: f.format(fields.role.name),
                     value: f.format(fields.role.value({ roleId }))
                 },
-                ...moderatorAndReason(f, moderator, reason)
+                ...moderatorAndReason(f, user, moderator, reason)
             ],
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    roleRemoved(f, user: EmbedUserInfo, roleId: bigint, moderator: bigint | null, reason: string | null) {
+    roleRemoved(f, user: EmbedUserInfo, roleId: bigint, moderator: BigString | undefined | null, reason: string | undefined | null) {
         return {
             title: f.format(templates.events.roleRemoved),
             color: 0,
@@ -127,18 +141,19 @@ export const embeds = {
                     name: f.format(fields.role.name),
                     value: f.format(fields.role.value({ roleId }))
                 },
-                ...moderatorAndReason(f, moderator, reason)
+                ...moderatorAndReason(f, user, moderator, reason)
             ],
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    messageUpdated(f, user: EmbedUserInfo, channelId: bigint, messageId: bigint, oldContent: string | null, newContent: string) {
+    messageUpdated(f, user: EmbedUserInfo, channelId: bigint, messageId: bigint, oldContent: string | undefined | null, newContent: string) {
         const oldName = fields.content.name.old;
         const newName = fields.content.name.new;
         const value = fields.content.value;
 
         let oldField;
         switch (oldContent) {
+            case undefined:
             case null:
                 oldField = {
                     name: f.format(oldName.unavailable),
@@ -195,12 +210,13 @@ export const embeds = {
             timestamp: Temporal.Now.instant().toString()
         };
     },
-    messageDeleted(f, user: EmbedUserInfo, channelId: bigint, messageId: bigint, content: string | null) {
+    messageDeleted(f, user: EmbedUserInfo, channelId: bigint, messageId: bigint, content: string | undefined | null, moderator: BigString | undefined | null, reason: string | undefined | null) {
         const oldName = fields.content.name.current;
         const value = fields.content.value;
 
         let oldField;
         switch (content) {
+            case undefined:
             case null:
                 oldField = {
                     name: f.format(oldName.unavailable),
@@ -236,7 +252,29 @@ export const embeds = {
                     value: f.format(fields.channel.value({ channelIds: [channelId] })),
                     inline: true
                 },
-                oldField
+                oldField,
+                ...moderatorAndReason(f, user, moderator, reason)
+            ],
+            timestamp: Temporal.Now.instant().toString()
+        };
+    },
+    messageBulkDelete(f, channelId: bigint, messageCount: number, moderator: BigString | undefined | null, reason: string | undefined | null) {
+        return {
+            title: f.format(templates.events.messageDeleted),
+            color: 0xaf1d1d,
+            description: f.format(templates.embed.description.bulkDelete),
+            fields: [
+                {
+                    name: f.format(fields.count.name),
+                    value: f.format(fields.count.value({ count: messageCount })),
+                    inline: true
+                },
+                {
+                    name: f.format(fields.channel.name),
+                    value: f.format(fields.channel.value({ channelIds: [channelId] })),
+                    inline: true
+                },
+                ...moderatorAndReason(f, null, moderator, reason)
             ],
             timestamp: Temporal.Now.instant().toString()
         };
@@ -245,20 +283,30 @@ export const embeds = {
 
 function author(user: EmbedUserInfo): DiscordEmbedAuthor {
     return {
-        name: user.effectiveDisplayName,
-        icon_url: user.effectiveAvatar,
+        name: user.displayName,
+        icon_url: user.avatarUrl,
         url: `https://discord.com/users/${user.userId}`
     };
 }
-function moderatorAndReason(f: IFormatter, moderator: bigint | null, reason: string | null): DiscordEmbedField[] {
+function moderatorAndReason(f: IFormatter, author: EmbedUserInfo | null, moderator: BigString | undefined | null, reason: string | undefined | null): DiscordEmbedField[] {
+    moderator ??= undefined;
+    reason ??= undefined;
+    if (typeof moderator === 'string')
+        moderator = BigInt(moderator);
+
+    if (moderator === author?.userId && reason === undefined)
+        return [];
+
     return [
-        ...moderator !== null ? [{
+        ...moderator !== undefined ? [{
             name: f.format(fields.moderator.name),
-            value: f.format(fields.moderator.value({ userId: moderator }))
+            value: f.format(fields.moderator.value({ userId: BigInt(moderator) })),
+            inline: true
         }] : [],
-        ...reason !== null ? [{
+        ...reason !== undefined ? [{
             name: f.format(fields.reason.name),
-            value: f.format(fields.reason.value({ reason }))
+            value: f.format(fields.reason.value({ reason })),
+            inline: true
         }] : []
     ];
 }

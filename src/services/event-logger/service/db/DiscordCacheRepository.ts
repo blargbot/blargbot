@@ -1,374 +1,391 @@
 import type { PostgresDb } from '@blargbot/database';
-import type { Attributes, BulkCreateOptions, CreationAttributes, Model, ModelStatic, Sequelize, Transaction } from 'sequelize';
+import type { Attributes, Model, ModelStatic, Sequelize } from 'sequelize';
+import { QueryTypes } from 'sequelize';
 
-import type { Guild, GuildMember, Role, User } from './DataModel.js';
+import type { GuildMember, User } from './DataModel.js';
 import { DataModel } from './DataModel.js';
 
 export class DiscordCacheRepository {
     readonly #sequelize: Sequelize;
     readonly #model: DataModel;
+    readonly #upsertUsersSQL: string;
+    readonly #upsertMembersSQL: string;
 
     public constructor(db: PostgresDb) {
         const sequelize = this.#sequelize = db.sequelize;
         this.#model = new DataModel(sequelize, 'event-logger');
-    }
 
-    public async getMember(guildId: bigint, userId: bigint): Promise<Attributes<GuildMember> | null> {
-        const member = await this.#model.GuildMember.findOne({
-            where: { guildId, userId }
+        const member = this.#model.GuildMember;
+        const user = this.#model.User;
+
+        const mc = c(member);
+        const mi = i<keyof UpsertMembersQueryBindings>({
+            guildIds: ['BIGINT[]', mc.guildId],
+            userIds: ['BIGINT[]', mc.userId],
+            nickNames: ['VARCHAR[]', mc.nickName],
+            avatarHashes: ['VARCHAR[]', mc.avatarHash],
+            timedOutUntils: ['TIMESTAMPTZ[]', mc.timedOutUntil],
+            roles: ['JSONB[]', mc.roles]
         });
-        return member?.get({ plain: true }) ?? null;
-    }
+        const mu = mi.slice(2);
+        this.#upsertMembersSQL =
+            `INSERT INTO ${t(member)} AS gm (${mi.map(x => x.column).join(',')})\n` +
+            `SELECT ${mi.map(x => x.type === 'JSONB[]'
+                ? `ARRAY(SELECT jsonb_array_elements_text(incoming.${x.column})::BIGINT)`
+                : `incoming.${x.column}`
+            ).join(',')}\n` +
+            `FROM UNNEST(${mi.map(x => `$${x.name}::${x.type}`).join(',')}) AS incoming (${mi.map(x => x.column).join(',')})\n` +
+            `ON CONFLICT (${mc.guildId},${mc.userId})\n` +
+            `DO UPDATE SET ${mu.map(x => `${x.column} = EXCLUDED.${x.column}`).join(',')}\n` +
+            `WHERE ${mu.map(x => `gm.${x.column} IS DISTINCT FROM EXCLUDED.${x.column}`).join(' OR ')}\n` +
+            `RETURNING WITH (OLD AS o, NEW AS n) ${[
+                `(o.${mc.guildId} IS NULL) AS "created"`,
+                `n.${mc.guildId} AS ${mc.guildId}`,
+                `n.${mc.userId} AS ${mc.userId}`,
+                ...mu.flatMap(x => [
+                    `n.${x.column} AS ${x.column}`,
+                    `o.${x.column} AS ${x.column.old}`
+                ])
+            ].join(',')};`;
 
-    public async edit(): Promise<DiscordCacheTransaction> {
-        const transaction = await this.#sequelize.transaction();
-        return new DiscordCacheTransaction(this.#model, transaction);
-    }
-}
-
-export type UpsertResult<T extends Model> = {
-    readonly new: Attributes<T>;
-    readonly old: Attributes<T> | undefined;
-}
-export type SetResult<T extends Model> = {
-    readonly new: Attributes<T> | undefined;
-    readonly old: Attributes<T> | undefined;
-}
-export type UpsertBulkResult<T extends Model> = Array<UpsertResult<T>>;
-export type SetBulkResult<T extends Model> = Array<SetResult<T>>;
-export type SetMemberRolesResult = {
-    userId: bigint;
-    addedRoles: Set<bigint>;
-    removedRoles: Set<bigint>;
-    unchangedRoles: Set<bigint>;
-}
-
-export type { DiscordCacheTransaction as CacheTransaction };
-class DiscordCacheTransaction {
-    readonly #model: DataModel;
-    readonly #transaction: Transaction;
-    #done = false;
-
-    public constructor(model: DataModel, transaction: Transaction) {
-        this.#model = model;
-        this.#transaction = transaction;
-    }
-
-    public async [Symbol.asyncDispose](): Promise<void> {
-        if (!this.#done) {
-            this.#done = true;
-            await this.#transaction.rollback();
-        }
-    }
-
-    public async commit(): Promise<void> {
-        this.#done = true;
-        await this.#transaction.commit();
-    }
-
-    async #lock(keys: string[]): Promise<void> {
-        await this.#model.sequelize.query(
-            'WITH ordered_keys AS MATERIALIZED (\n' +
-            '    SELECT hashtextextended(key, 0) AS lock_id\n' +
-            '    FROM unnest($1::text[]) AS locks(key)\n' +
-            '    ORDER BY lock_id\n' +
+        const uc = c(user);
+        const ui = i<keyof UpsertUsersQueryBindings>({
+            ids: ['BIGINT[]', uc.id],
+            usernames: ['VARCHAR[32]', uc.username],
+            discriminators: ['VARCHAR[4]', uc.discriminator],
+            displayNames: ['VARCHAR[32]', uc.displayName],
+            avatarHashes: ['VARCHAR[34]', uc.avatarHash]
+        });
+        const uMC = [mc.guildId, mc.nickName, mc.avatarHash];
+        const uu = ui.slice(1);
+        this.#upsertUsersSQL =
+            'WITH changed_users AS (\n' +
+            `  INSERT INTO ${t(user)} AS u (${ui.map(x => x.column).join(',')})\n` +
+            '  SELECT *\n' +
+            `  FROM UNNEST(${ui.map(x => `$${x.name}::${x.type}`).join(',')}) AS incoming (${ui.map(x => x.column).join(',')})\n` +
+            `  ON CONFLICT (${uc.id})\n` +
+            `  DO UPDATE SET ${uu.map(x => `${x.column} = EXCLUDED.${x.column}`).join(',')}\n` +
+            `  WHERE ${uu.map(x => `u.${x.column} IS DISTINCT FROM EXCLUDED.${x.column}`).join(' OR ')}\n` +
+            `  RETURNING WITH (OLD AS o, NEW AS n) ${[
+                `n.${uc.id} AS ${uc.id}`,
+                ...uu.flatMap(x => [
+                    `n.${x.column} AS ${x.column}`,
+                    `o.${x.column} AS ${x.column.old}`
+                ])
+            ].join(',')}\n` +
             ')\n' +
-            'SELECT pg_advisory_xact_lock(lock_id)\n' +
-            'FROM ordered_keys\n',
-            {
-                bind: [keys.map(k => `discord-change-detector(${k})`)],
-                transaction: this.#transaction
-            }
-        );
+            `SELECT cu.*,${uMC.map(x => `gm.${x} AS ${x.fromMember}`).join(',')}\n` +
+            'FROM changed_users cu\n' +
+            `INNER JOIN ${t(member)} gm ON gm.${mc.userId} = cu.${uc.id}\n` +
+            'WHERE (\n' +
+            `  gm.${mc.nickName} IS NULL AND\n` +
+            `  COALESCE(cu.${uc.displayName}, cu.${uc.username}) IS DISTINCT FROM COALESCE(cu.${uc.displayName.old}, cu.${uc.username.old})\n` +
+            ') OR (\n' +
+            `  gm.${mc.avatarHash} IS NULL AND\n` +
+            `  cu.${uc.avatarHash} IS DISTINCT FROM cu.${uc.avatarHash.old}\n` +
+            ');';
     }
 
-    public async lockGuild(guildId: bigint): Promise<void> {
-        await this.#lock([`guildId:${guildId}`]);
-    }
-
-    public async lockUsers(userIds: bigint[]): Promise<void> {
-        await this.#lock(userIds.map(id => `userId:${id}`));
-    }
-
-    public async deleteGuild(guildId: bigint): Promise<void> {
-        await this.#model.Guild.destroy({ where: { id: guildId }, transaction: this.#transaction });
-    }
-
-    public async getMember(guildId: bigint, userId: bigint): Promise<Attributes<GuildMember> | undefined> {
-        const member = await this.#model.GuildMember.findOne({
-            where: { guildId, userId },
-            transaction: this.#transaction
-        });
-        return member?.get({ plain: true });
-    }
-
-    public async upsertGuild(guild: CreationAttributes<Guild>): Promise<Partial<UpsertResult<Guild>>> {
-        const transaction = this.#transaction;
-        const old = await this.#model.Guild.findOne({ where: { id: guild.id }, transaction });
-        let created;
-        if (guild.name !== null || old === null)
-            [created] = await this.#model.Guild.upsert(guild, { transaction });
-        return {
-            new: created?.get({ plain: true }),
-            old: old?.get({ plain: true })
-        };
-    }
-
-    public async upsertUsers(users: Array<CreationAttributes<User>>): Promise<UpsertBulkResult<User>> {
-        const transaction = this.#transaction;
-        const oldUsers = [];
-        for (const chunk of chunks(users, 10_000)) {
-            oldUsers.push(await this.#model.User.findAll({
-                where: { id: chunk.map(u => u.id) },
-                transaction
-            }));
-        }
-        const oldUserMap = new Map(oldUsers.flat().map(r => [r.id, r]));
-        const writtenUsers = await this.#model.User.bulkCreate(
-            users
-                .filter(r => {
-                    const old = oldUserMap.get(r.id);
-                    return old?.username !== r.username
-                        || old.avatar !== r.avatar
-                        || (old.displayName ?? null) !== (r.displayName ?? null);
-                }),
-            {
-                updateOnDuplicate: ['avatar', 'displayName', 'username'],
-                transaction,
-                returning: true
-            }
-        );
-        const writtenUserMap = new Map(writtenUsers.map(r => [r.id, r]));
-        return writtenUserMap.entries().map(x => ({
-            old: oldUserMap.get(x[0])?.get({ plain: true }),
-            new: x[1].get({ plain: true })
-        })).toArray();
-    }
-
-    public async pruneMembers(guildId: bigint, userId: bigint[]): Promise<void> {
-        const memberIds = await this.#model.GuildMember.findAll({ where: { guildId }, attributes: ['userId'], transaction: this.#transaction });
-        const toRemove = new Set(memberIds.map(m => m.userId)).difference(new Set(userId));
-        await this.deleteMembers(guildId, [...toRemove]);
-    }
-
-    public async deleteMembers(guildId: bigint, members: bigint[]): Promise<Array<Attributes<GuildMember>>> {
+    public async upsertUsers(users: Iterable<User>): Promise<UpsertedUser[]> {
         const results = [];
-        for (const chunk of chunks(members, 10_000)) {
-            results.push(await this.#model.GuildMember.findAll({ where: { guildId, userId: chunk }, transaction: this.#transaction }));
-            await this.#model.GuildMember.destroy({ where: { guildId, userId: chunk }, transaction: this.#transaction });
+        for (const chunk of chunks(users, cmpById, 10_000)) {
+            results.push(await this.#sequelize.query<UpsertUsersQueryResult>(
+                this.#upsertUsersSQL,
+                {
+                    type: QueryTypes.SELECT,
+                    bind: {
+                        ids: chunk.map(x => encodeBigint(x.id)),
+                        usernames: chunk.map(x => x.username.slice(0, 32)),
+                        discriminators: chunk.map(x => x.discriminator.slice(0, 4)),
+                        displayNames: chunk.map(x => x.displayName?.slice(0, 32) ?? null),
+                        avatarHashes: chunk.map(x => x.avatarHash?.slice(0, 34) ?? null)
+                    } satisfies UpsertUsersQueryBindings
+                }
+            ));
         }
-        return results.flatMap(chunk => chunk.map(x => x.get({ plain: true })));
-    }
-
-    async #bulkPartialUpsert<T extends Model>(
-        model: ModelStatic<T>,
-        updateFields: Array<keyof Attributes<T>>,
-        entries: Array<CreationAttributes<T>>,
-        options: Omit<BulkCreateOptions<Attributes<T>>, 'updateOnDuplicate' | 'ignoreDuplicates'>
-    ): Promise<T[]> {
-        const groups = new Map<string, { fields: typeof updateFields; rows: Array<CreationAttributes<T>>; }>();
-        for (const entry of entries) {
-            const provided = updateFields.filter(f => entry[f] !== undefined);
-            groups.getOrInsertComputed(JSON.stringify(provided), () => ({ fields: provided, rows: [] }))
-                .rows.push(entry);
-        }
-        const results: T[] = [];
-        for (const { fields, rows } of groups.values()) {
-            const opt: BulkCreateOptions<Attributes<T>> = { ...options };
-            if (fields.length === 0)
-                opt.ignoreDuplicates = true;
-            else
-                opt.updateOnDuplicate = fields;
-            results.push(...await model.bulkCreate(rows, opt));
-        }
-
-        return results;
-    }
-
-    public async upsertMembersByGuild(guildId: bigint, members: Array<Omit<CreationAttributes<GuildMember>, 'guildId'>>): Promise<UpsertBulkResult<GuildMember>> {
-        const transaction = this.#transaction;
-        const oldUsers = await this.#model.GuildMember.findAll({
-            where: { guildId },
-            transaction
-        });
-        const oldUserMap = new Map(oldUsers.map(r => [r.userId, r]));
-        const writtenMembers = await this.#bulkPartialUpsert(
-            this.#model.GuildMember,
-            ['avatar', 'effectiveAvatar', 'displayName', 'effectiveDisplayName', 'timedOutUntil'],
-            members.filter(r => {
-                const old = oldUserMap.get(r.userId);
-                return old === undefined
-                    || r.avatar !== undefined && old.avatar !== r.avatar
-                    || old.effectiveAvatar !== r.effectiveAvatar
-                    || r.displayName !== undefined && old.displayName !== r.displayName
-                    || old.effectiveDisplayName !== r.effectiveDisplayName
-                    || r.timedOutUntil !== undefined && old.timedOutUntil?.epochMilliseconds !== r.timedOutUntil?.epochMilliseconds;
-            }).map(r => ({ ...r, guildId })),
-            {
-                transaction,
-                returning: true
-            }
-        );
-        const writtenUserMap = new Map(writtenMembers.map(r => [r.userId, r]));
-        return writtenUserMap.entries().map(x => ({
-            old: oldUserMap.get(x[0])?.get({ plain: true }),
-            new: x[1].get({ plain: true })
-        })).toArray();
-    }
-
-    public async upsertMembersByUser(users: Array<{ id: bigint; displayName: string; avatar: string; }>): Promise<UpsertBulkResult<GuildMember>> {
-        const transaction = this.#transaction;
-        const existingMemberChunks = [];
-        for (const chunk of chunks(users, 10_000)) {
-            existingMemberChunks.push(await this.#model.GuildMember.findAll({
-                where: { userId: chunk.map(x => x.id) },
-                transaction
-            }));
-        }
-        const existingMembers = existingMemberChunks.flat();
-        const userMap = new Map(users.map(x => [x.id, x]));
-        const writtenMembers = await this.#bulkPartialUpsert(
-            this.#model.GuildMember,
-            ['effectiveAvatar', 'effectiveDisplayName'],
-            existingMembers.flatMap(m => {
-                const user = userMap.get(m.userId);
-                return user !== undefined
-                    && (
-                        m.avatar === null && m.effectiveAvatar !== user.avatar
-                        || m.displayName === null && m.effectiveDisplayName !== user.displayName
-                    ) ? [{
-                        userId: m.userId,
-                        guildId: m.guildId,
-                        effectiveDisplayName: m.displayName ?? user.displayName,
-                        effectiveAvatar: m.avatar ?? user.avatar
-                    }] : [];
-            }),
-            {
-                transaction,
-                returning: true
-            }
-        );
-        const oldLookup = existingMembers.reduce(
+        return results.flat().reduce(
             (p, c) => {
-                p.getOrInsertComputed(c.guildId, () => new Map())
-                    .set(c.userId, c);
+                p.getOrInsertComputed(c.id, () => []).push(c);
                 return p;
             },
-            new Map<bigint, Map<bigint, GuildMember>>()
-        );
-        return writtenMembers.map(m => ({
-            old: oldLookup.get(m.guildId)?.get(m.userId)?.get({ plain: true }),
-            new: m.get({ plain: true })
+            new Map<string, UpsertUsersQueryResult[]>()
+        ).values().map(x => ({
+            id: decodeBigint(x[0].id),
+            username: {
+                new: x[0].username,
+                old: x[0].usernameOld
+            },
+            discriminator: {
+                new: x[0].discriminator,
+                old: x[0].discriminatorOld
+            },
+            displayName: {
+                new: x[0].displayName,
+                old: x[0].displayNameOld
+            },
+            avatarHash: {
+                new: x[0].avatarHash,
+                old: x[0].avatarHashOld
+            },
+            guilds: new Map(x.map(x => [BigInt(x.guildIdFromMember), {
+                nickName: x.nickNameFromMember,
+                avatarHash: x.avatarHashFromMember
+            }]))
+        })).toArray();
+    }
+
+    public async upsertGuildMembers(members: Iterable<GuildMember>): Promise<UpsertedGuildMember[]> {
+        const results = [];
+        for (const chunk of chunks(members, cmpMember, 10_000)) {
+            results.push(await this.#sequelize.query<UpsertMembersQueryResult>(
+                this.#upsertMembersSQL,
+                {
+                    type: QueryTypes.SELECT,
+                    bind: {
+                        guildIds: chunk.map(x => encodeBigint(x.guildId)),
+                        userIds: chunk.map(x => encodeBigint(x.userId)),
+                        nickNames: chunk.map(x => x.nickName?.slice(0, 32) ?? null),
+                        avatarHashes: chunk.map(x => x.avatarHash?.slice(0, 34) ?? null),
+                        timedOutUntils: chunk.map(x => encodeTimestamp(x.timedOutUntil)),
+                        roles: chunk.map(x => JSON.stringify([...x.roles].sort().map(encodeBigint)))
+                    } satisfies UpsertMembersQueryBindings
+                }
+            ));
+        }
+        return results.flat().map(x => ({
+            created: x.created,
+            guildId: decodeBigint(x.guildId),
+            userId: decodeBigint(x.userId),
+            nickName: pickChanged(x, 'nickName'),
+            avatarHash: pickChanged(x, 'avatarHash'),
+            timeout: pickChanged(x, 'timedOutUntil', decodeTimestamp),
+            roles: pickChanged(x, 'roles', v => new Set(v.map(decodeBigint)))
         }));
     }
 
-    public async setRoles(guildId: bigint, roles: Array<Omit<CreationAttributes<Role>, 'guildId'>>): Promise<SetBulkResult<Role>> {
-        if (!roles.some(r => r.id === guildId))
-            roles = [{ id: guildId, name: '@everyone' }, ...roles];
-
-        const transaction = this.#transaction;
-        const targetRoleIds = new Set(roles.map(r => r.id));
-        const oldRoles = await this.#model.Role.findAll({
-            where: { guildId },
-            transaction
+    public async deleteGuild(guildId: bigint): Promise<void> {
+        await this.#model.GuildMember.destroy({
+            where: { guildId }
         });
-        const oldRoleMap = new Map(oldRoles.map(r => [r.id, r]));
-        const writtenRoles = await this.#bulkPartialUpsert(
-            this.#model.Role,
-            ['name'],
-            roles.filter(r => {
-                const old = oldRoleMap.get(r.id);
-                return old === undefined
-                    || r.name !== undefined && old.name !== r.name;
-            }).map(r => ({ ...r, guildId })),
-            {
-                transaction,
-                returning: true
-            }
-        );
-        const deletedRoleIds = oldRoles.filter(r => !targetRoleIds.has(r.id)).map(r => r.id);
-        for (const chunk of chunks(deletedRoleIds, 10_000)) {
-            await this.#model.Role.destroy({
-                where: { guildId, id: chunk },
-                transaction
-            });
-        }
-        const writtenRoleMap = new Map(writtenRoles.map(r => [r.id, r]));
-        return new Set([...deletedRoleIds, ...writtenRoleMap.keys()])
-            .values()
-            .map(id => ({
-                old: oldRoleMap.get(id)?.get({ plain: true }),
-                new: writtenRoleMap.get(id)?.get({ plain: true })
-            }))
-            .toArray();
-    }
-
-    public async upsertRole(guildId: bigint, role: Omit<CreationAttributes<Role>, 'guildId'>): Promise<SetResult<Role>> {
-        const oldRole = await this.#model.Role.findOne({ where: { guildId, id: role.id }, transaction: this.#transaction });
-        const [newRole] = await this.#model.Role.upsert({ ...role, guildId }, { transaction: this.#transaction, returning: true });
-        return {
-            new: newRole.get({ plain: true }),
-            old: oldRole?.get({ plain: true })
-        };
     }
 
     public async deleteRole(guildId: bigint, roleId: bigint): Promise<void> {
-        await this.#model.Role.destroy({ where: { guildId, id: roleId }, transaction: this.#transaction });
-    }
-
-    public async setMembersRoles(guildId: bigint, members: Array<{ userId: bigint; roleIds: bigint[]; }>): Promise<SetMemberRolesResult[]> {
-        if (members.length === 0)
-            return [];
-
-        const roleLookup = new Map(members.map(m => [m.userId, new Set([guildId, ...m.roleIds])]));
-        const guildMemberRoles = await this.#model.GuildMemberRole.findAll({
-            where: { guildId },
-            transaction: this.#transaction
-        });
-        const deleted = guildMemberRoles.filter(r => roleLookup.get(r.userId)?.has(r.roleId) === false);
-        for (const chunk of chunks(deleted, 10_000)) {
-            await this.#model.GuildMemberRole.destroy({
-                where: {
-                    id: chunk.map(x => x.id)
-                },
-                transaction: this.#transaction
-            });
-        }
-        const created = await this.#model.GuildMemberRole.bulkCreate(
-            roleLookup
-                .entries()
-                .flatMap(([userId, roleIds]) => roleIds.values().map(roleId => ({ roleId, guildId, userId })))
-                .toArray(),
+        const columns = c(this.#model.GuildMember);
+        await this.#sequelize.query(
+            `UPDATE ${t(this.#model.GuildMember)}\n` +
+            `SET ${columns.roles} = array_remove(${columns.roles}, $roleId)\n` +
+            `WHERE ${columns.guildId} = $guildId\n` +
+            `  AND $roleId = ANY(${columns.roles})`,
             {
-                ignoreDuplicates: true,
-                returning: true,
-                transaction: this.#transaction
+                bind: {
+                    guildId: encodeBigint(guildId),
+                    roleId: encodeBigint(roleId)
+                }
             }
         );
-        const results = new Map<bigint, SetMemberRolesResult>();
-        for (const { userId, roleId } of deleted) {
-            results
-                .getOrInsertComputed(userId, userId => ({ userId, addedRoles: new Set(), removedRoles: new Set(), unchangedRoles: new Set() }))
-                .removedRoles.add(roleId);
-        }
-        for (const { userId, roleId } of created) {
-            results
-                .getOrInsertComputed(userId, userId => ({ userId, addedRoles: new Set(), removedRoles: new Set(), unchangedRoles: new Set() }))
-                .addedRoles.add(roleId);
-        }
-        for (const { userId, roleIds } of members) {
-            const result = results.get(userId);
-            if (result === undefined)
-                continue;
-            for (const roleId of roleIds.filter(r => !created.some(x => x.roleId === r))) {
-                result.unchangedRoles.add(roleId);
-            }
-        }
-        return results.values().toArray();
     }
+
+    public async pruneRoles(guildId: bigint, roleIds: bigint[]): Promise<void> {
+        const columns = c(this.#model.GuildMember);
+        await this.#sequelize.query(
+            `UPDATE ${t(this.#model.GuildMember)}\n` +
+            `SET ${columns.roles} = ARRAY(\n` +
+            '  SELECT value\n' +
+            `  FROM UNNEST(${columns.roles}) WITH ORDINALITY AS t(value, ord)\n` +
+            '  WHERE value = ANY($roleIds::BIGINT[])\n' +
+            '  ORDER BY ord' +
+            ')\n' +
+            `WHERE ${columns.guildId} = $guildId\n` +
+            '  AND EXISTS (\n' +
+            '    SELECT 1\n' +
+            `    FROM UNNEST(${columns.roles}) as r(value)\n` +
+            '    WHERE NOT (r.value = ANY($roleIds::BIGINT[]))\n' +
+            '  );',
+            {
+                bind: {
+                    guildId: encodeBigint(guildId),
+                    roleIds: roleIds.map(encodeBigint)
+                }
+            }
+        );
+    }
+
+    public async deleteGuildMember(guildId: bigint, userId: bigint): Promise<GuildMember | undefined> {
+        const columns = c(this.#model.GuildMember);
+        const result = await this.#sequelize.query(
+            `DELETE FROM ${t(this.#model.GuildMember)}\n` +
+            `WHERE ${columns.guildId} = $guildId\n` +
+            `  AND ${columns.userId} = $userId\n` +
+            'RETURNING *',
+            {
+                type: QueryTypes.SELECT,
+                bind: {
+                    guildId: encodeBigint(guildId),
+                    userId: encodeBigint(userId)
+                },
+                model: this.#model.GuildMember,
+                mapToModel: true
+            }
+        );
+        return result.at(0)?.get({ plain: true });
+    }
+
+    public async getUser(userId: bigint): Promise<User | undefined> {
+        const result = await this.#model.User.findOne({
+            where: { id: userId }
+        });
+        return result?.get({ plain: true });
+    }
+
+    public async getGuildMember(guildId: bigint, userId: bigint): Promise<GuildMember | undefined> {
+        const result = await this.#model.GuildMember.findOne({
+            where: { guildId, userId }
+        });
+        return result?.get({ plain: true });
+    }
+}
+function encodeBigint(value: bigint): string {
+    return BigInt.asIntN(64, value).toString();
+}
+function decodeBigint(value: string): bigint {
+    return BigInt.asUintN(64, BigInt(value));
+}
+function encodeTimestamp(value: Temporal.Instant | null): Date | null {
+    return value === null ? null : new Date(value.epochMilliseconds);
+}
+function decodeTimestamp(value: Date | null): Temporal.Instant | null {
+    return value === null ? null : Temporal.Instant.fromEpochMilliseconds(value.getTime());
+}
+interface UpsertUsersQueryBindings {
+    ids: string[];
+    usernames: string[];
+    discriminators: string[];
+    displayNames: Array<string | null>;
+    avatarHashes: Array<string | null>;
+}
+interface UpsertUsersQueryResult {
+    id: string;
+    username: string;
+    usernameOld: string;
+    discriminator: string;
+    discriminatorOld: string;
+    displayName: string | null;
+    displayNameOld: string | null;
+    avatarHash: string | null;
+    avatarHashOld: string | null;
+    guildIdFromMember: string;
+    nickNameFromMember: string | null;
+    avatarHashFromMember: string | null;
+}
+interface UpsertMembersQueryBindings {
+    guildIds: string[];
+    userIds: string[];
+    nickNames: Array<string | null>;
+    avatarHashes: Array<string | null>;
+    timedOutUntils: Array<Date | null>;
+    roles: string[];
+}
+interface UpsertMembersQueryResult {
+    created: boolean;
+    guildId: string;
+    userId: string;
+    nickName: string | null;
+    nickNameOld: string | null;
+    avatarHash: string | null;
+    avatarHashOld: string | null;
+    timedOutUntil: Date | null;
+    timedOutUntilOld: Date | null;
+    roles: string[];
+    rolesOld: string[] | null;
+}
+
+type StripPostfix<T, P extends string> = T extends `${infer R}${P}` ? R : never
+function pickChanged<
+    R extends { readonly created?: boolean; },
+    K extends StripPostfix<keyof R, 'Old'> & keyof R
+>(record: R, key: K): ChangedValue<R[K]>
+function pickChanged<
+    R extends { readonly created?: boolean; },
+    K extends StripPostfix<keyof R, 'Old'> & keyof R,
+    T
+>(record: R, key: K, transform: (value: R[K]) => T): ChangedValue<T>
+function pickChanged(record: { [key: string]: unknown; created?: boolean; }, key: string, transform: (value: unknown) => unknown = x => x): ChangedValue<unknown> {
+    const old = record[`${key}Old`];
+    const current = transform(record[key]);
+    return {
+        new: current,
+        old: record.created === true ? current : transform(old)
+    };
+}
+
+export interface ChangedValue<T> {
+    old: T;
+    new: T;
+}
+
+export interface UpsertedUser {
+    id: bigint;
+    discriminator: ChangedValue<string>;
+    avatarHash: ChangedValue<string | null>;
+    username: ChangedValue<string>;
+    displayName: ChangedValue<string | null>;
+    guilds: Map<bigint, {
+        nickName: string | null;
+        avatarHash: string | null;
+    }>;
+}
+
+export interface UpsertedGuildMember {
+    created: boolean;
+    guildId: bigint;
+    userId: bigint;
+    avatarHash: ChangedValue<string | null>;
+    nickName: ChangedValue<string | null>;
+    timeout: ChangedValue<Temporal.Instant | null>;
+    roles: ChangedValue<Set<bigint>>;
+}
+
+function* chunks<T>(source: Iterable<T>, cmp: (a: T, b: T) => number, chunkSize: number): Generator<T[], void, void> {
+    const s = Array.isArray(source)
+        ? (source as T[]).toSorted(cmp)
+        : [...source].sort(cmp);
+    for (let i = 0; i < s.length; i += chunkSize)
+        yield s.slice(i, i + chunkSize);
+}
+type ColumnName = string & { old: string; fromMember: string; };
+function q(s: string): string {
+    return `"${s.replaceAll('"', '""')}"`;
+}
+function t<M extends Model>(m: ModelStatic<M>): string {
+    return `${q('event-logger')}.${q(m.tableName)}`;
+}
+function c<M extends Model>(m: ModelStatic<M>): Record<keyof Attributes<M>, ColumnName> {
+    const attrs = m.getAttributes();
+    return Object.fromEntries(Object.entries(attrs).map(([key, attr]) => [
+        key as keyof Attributes<M>,
+        Object.assign(new String(q(attr.field ?? key)), {
+            old: q(`${attr.field ?? key}Old`),
+            fromMember: q(`${attr.field ?? key}FromMember`)
+        }) as ColumnName
+    ]));
+};
+function i<T extends string>(config: { [P in T]: [type: string, column: ColumnName] }): Array<{ name: `${T}`; type: string; column: ColumnName; }> {
+    return Object.entries(config).map(([name, [type, column]]) => ({ name, type, column }));
 };
 
-function* chunks<T>(source: T[], chunkSize: number): Generator<T[], void, void> {
-    for (let i = 0; i < source.length; i += chunkSize)
-        yield source.slice(i, i + chunkSize);
+function makeIdComparer<K extends PropertyKey>(...keys: K[]): (a: Record<K, bigint>, b: Record<K, bigint>) => -1 | 0 | 1 {
+    return (a, b) => {
+        for (const k of keys) {
+            const ak = a[k];
+            const bk = b[k];
+            if (ak < bk)
+                return -1;
+            if (ak > bk)
+                return 1;
+        }
+        return 0;
+    };
 }
+
+const cmpById = makeIdComparer('id');
+const cmpMember = makeIdComparer('guildId', 'userId');

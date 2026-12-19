@@ -95,7 +95,8 @@ export function getDiscordGatewayChannel(amqp: AmqpConnection): DiscordGatewayCh
                 ['x-deduplication-header']: createHash('sha1')
                     .update(GatewayDispatch.encode({ ...m, s: 0, shardId: 0, totalShards: 0 }))
                     .digest('hex'),
-                ['x-partition-key']: computePartition(m)
+                ['x-partition-key']: computePartition(m),
+                ['timestamp']: Date.now()
             }
         }),
         consumer: (events: string[] | 'all') => ({

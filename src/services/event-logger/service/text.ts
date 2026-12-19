@@ -6,6 +6,7 @@ export const templates = FormatString.defineTree('cluster.eventLog', t => ({
         timeoutRemoved: 'ℹ️ User Timeout Was Removed',
         banned: 'ℹ️ User was banned',
         unbanned: 'ℹ️ User Was Unbanned',
+        kicked: 'ℹ️ User Was Kicked',
         joined: 'ℹ️ User Joined',
         left: 'ℹ️ User Left',
         messageDeleted: 'ℹ️ Message Deleted',

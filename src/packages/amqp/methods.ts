@@ -2,7 +2,7 @@ import type { Codec } from '@blargbot/codec';
 import { Callable, disposable } from '@blargbot/util';
 import type { Envelope, PublisherProps, RPCProps } from 'rabbitmq-client';
 
-import type { AmqpConnection, AmqpConsumer, AmqpConsumerOnlyOptions, AmqpConsumerOptions, AmqpEnvelopeOnlyOptions, AmqpPublisher, AmqpRPCClient } from './index.js';
+import type { AmqpConnection, AmqpConsumer, AmqpConsumerOnlyOptions, AmqpConsumerOptions, AmqpEnvelopeOnlyOptions, AmqpMessage, AmqpPublisher, AmqpRPCClient } from './index.js';
 import { AmqpHandlerResult } from './index.js';
 
 type RejectResult = Exclude<AmqpHandlerResult, typeof AmqpHandlerResult.ACK>;
@@ -51,14 +51,14 @@ export class AmqpNotificationMethod<
         );
     }
 
-    public handle(...args: [...HandleArgs, handler: (message: Message) => Awaitable<AmqpHandlerResult | void>, options?: AmqpConsumerOnlyOptions]): AmqpConsumer {
+    public handle(...args: [...HandleArgs, handler: (message: Message, amqp: AmqpMessage) => Awaitable<AmqpHandlerResult | void>, options?: AmqpConsumerOnlyOptions]): AmqpConsumer {
         const [consumerArgs, handler, options] = splitHandlerArgs(args);
         return this.#track(this.#amqp.createConsumer(
             {
                 ...options,
                 ...this.#consumer(...consumerArgs)
             },
-            message => handler(this.#codec.decode(message.rawBody)))
+            message => handler(this.#codec.decode(message.rawBody), message))
         );
     }
 
@@ -117,13 +117,13 @@ export class AmqpRequestMethod<
         return this.#response.decode(result.rawBody);
     }
 
-    public handle(...args: [...HandleArgs, handler: (request: Request) => Awaitable<RejectResult | Response>, options?: AmqpConsumerOnlyOptions]): AmqpConsumer {
+    public handle(...args: [...HandleArgs, handler: (request: Request, amqp: AmqpMessage) => Awaitable<RejectResult | Response>, options?: AmqpConsumerOnlyOptions]): AmqpConsumer {
         const [consumerArgs, handler, options] = splitHandlerArgs(args);
         return this.#track(this.#amqp.createConsumer({
             ...options,
             ...this.#consumer(...consumerArgs)
         }, (message, reply) => {
-            const result = handler(this.#request.decode(message.rawBody));
+            const result = handler(this.#request.decode(message.rawBody), message);
             return then(result, result => {
                 switch (result) {
                     case AmqpHandlerResult.DROP:

@@ -1,1 +1,1 @@
-FROM postgres:13.4-buster
+FROM postgres:19.0-trixie

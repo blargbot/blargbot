@@ -7,9 +7,9 @@ import { AsyncCache } from '@blargbot/util';
 import type { RestManager } from '@discordeno/rest';
 import type { DiscordEmbed } from '@discordeno/types';
 
+import { ChangeFeed } from './ChangeFeed.js';
 import type { DiscordCacheRepository } from './db/DiscordCacheRepository.js';
 import type { MessageLogService } from './eventStream.js';
-import { handlers } from './handlers.js';
 
 export interface Options {
     readonly amqp: AmqpConnection;
@@ -27,14 +27,15 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     await using scope = new AsyncDisposableStack();
     const { amqp, settings, discord, gateway, formaterSource, database, chatlog, partitionCount, partitionId } = options;
 
-    const gatewayPartition = gateway.partition('event-logger', Object.keys(handlers), partitionCount);
-    await gatewayPartition.assert();
-
     const guildConfigs = scope.use(new AsyncCache({
         resolve: loadGuildConfig,
         sweepInterval: 10_000,
         ttl: 60_000
     }));
+
+    const changeFeed = scope.use(new ChangeFeed(database, chatlog, guildConfigs));
+    const deltaPartition = gateway.partition('event-logger', Object.keys(changeFeed.handlers), partitionCount);
+    await deltaPartition.assert();
 
     const publishEvent = scope.use(amqp.createPublisher({
         queues: [{ queue: 'discord-event-logger', durable: true }]
@@ -47,18 +48,22 @@ export async function init(options: Options): Promise<AsyncDisposable> {
         await discord.sendMessage(channelId, { embeds: [embed] });
     }));
 
-    scope.use(gatewayPartition.consume(partitionId, async message => {
-        for await (const event of await handlers[message.t]({
-            payload: message.d as never,
-            database,
-            config: guildConfigs,
-            chatlog
-        })) {
-            await publishEvent.send(
-                eventLogMessage.encode(event),
-                { routingKey: 'discord-event-logger' }
-            );
-        }
+    scope.use(deltaPartition.consume(partitionId, async message => {
+        const events = await changeFeed.handlers[message.t](message.d as never);
+        void (async () => {
+            const publishes = [];
+            for await (const event of events) {
+                const publish = publishEvent.send(
+                    eventLogMessage.encode(event),
+                    {
+                        routingKey: 'discord-event-logger'
+                    }
+                );
+                publish.catch(() => { });
+                publishes.push(publish);
+            }
+            await Promise.allSettled(publishes);
+        })().catch(() => { });
     }, { exclusive: true }));
     scope.use(settings.watch({ keys: ['language'] }, async update => {
         const state = await guildConfigs.peek(update.guildId);

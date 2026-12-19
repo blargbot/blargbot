@@ -1,42 +1,23 @@
-import type { Attributes, CreationOptional, ForeignKey, InferAttributes, InferCreationAttributes, ModelStatic, Sequelize } from 'sequelize';
+import type { Attributes, ForeignKey, InferAttributes, InferCreationAttributes, Sequelize } from 'sequelize';
 import { DataTypes, Model } from 'sequelize';
 
-export type User = InstanceType<DataModel['User']>;
-export type Guild = InstanceType<DataModel['Guild']>;
-export type Role = InstanceType<DataModel['Role']>;
-export type GuildMember = InstanceType<DataModel['GuildMember']>;
-export type GuildMemberRole = InstanceType<DataModel['GuildMemberRole']>;
+export type User = Attributes<InstanceType<DataModel['User']>>;
+export type GuildMember = Attributes<InstanceType<DataModel['GuildMember']>>;
 export class DataModel extends toClass((sequelize: Sequelize, schema: string) => {
     class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
         declare public readonly id: bigint;
         declare public username: string;
+        declare public discriminator: string;
         declare public displayName: string | null;
-        declare public avatar: string;
-        declare public bot: CreationOptional<boolean>;
-    }
-    class Guild extends Model<InferAttributes<Guild>, InferCreationAttributes<Guild>> {
-        declare public readonly id: bigint;
-        declare public name: string | null;
-    }
-    class Role extends Model<InferAttributes<Role>, InferCreationAttributes<Role>> {
-        declare public readonly id: bigint;
-        declare public readonly guildId: ForeignKey<Guild['id']>;
-        declare public name: CreationOptional<string | null>;
+        declare public avatarHash: string | null;
     }
     class GuildMember extends Model<InferAttributes<GuildMember>, InferCreationAttributes<GuildMember>> {
         declare public readonly userId: ForeignKey<User['id']>;
-        declare public readonly guildId: ForeignKey<Guild['id']>;
-        declare public displayName: CreationOptional<string | null>;
-        declare public effectiveDisplayName: string;
-        declare public avatar: CreationOptional<string | null>;
-        declare public effectiveAvatar: string;
-        declare public timedOutUntil: CreationOptional<Temporal.Instant | null>;
-    }
-    class GuildMemberRole extends Model<InferAttributes<GuildMemberRole>, InferCreationAttributes<GuildMemberRole>> {
-        declare public readonly id: CreationOptional<number>;
-        declare public readonly userId: ForeignKey<User['id']>;
-        declare public readonly guildId: ForeignKey<Guild['id']>;
-        declare public readonly roleId: ForeignKey<Role['id']>;
+        declare public readonly guildId: bigint;
+        declare public nickName: string | null;
+        declare public avatarHash: string | null;
+        declare public timedOutUntil: Temporal.Instant | null;
+        declare public roles: Set<bigint>;
     }
 
     User.init({
@@ -47,59 +28,22 @@ export class DataModel extends toClass((sequelize: Sequelize, schema: string) =>
             set(v) { this.setDataValue('id', encodeBigint(v as bigint)); }
         },
         username: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(32),
+            allowNull: false
+        },
+        discriminator: {
+            type: DataTypes.STRING(4),
             allowNull: false
         },
         displayName: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(32),
             allowNull: true
         },
-        avatar: {
-            type: DataTypes.STRING,
+        avatarHash: {
+            type: DataTypes.STRING(34),
             allowNull: true
-        },
-        bot: {
-            type: DataTypes.BOOLEAN,
-            allowNull: false,
-            defaultValue: false
         }
     }, { sequelize, schema, timestamps: false });
-    Guild.init({
-        id: {
-            type: DataTypes.BIGINT,
-            primaryKey: true,
-            get() { return reviveBigint(this.getDataValue('id')); },
-            set(v) { this.setDataValue('id', encodeBigint(v as bigint)); }
-        },
-        name: {
-            type: DataTypes.STRING,
-            allowNull: true,
-            defaultValue: null
-        }
-    }, { sequelize, schema, timestamps: false });
-    Role.init({
-        id: {
-            type: DataTypes.BIGINT,
-            primaryKey: true,
-            get() { return reviveBigint(this.getDataValue('id')); },
-            set(v) { this.setDataValue('id', encodeBigint(v as bigint)); }
-        },
-        guildId: {
-            type: DataTypes.BIGINT,
-            primaryKey: true,
-            references: {
-                model: Guild,
-                key: 'id'
-            },
-            get() { return reviveBigint(this.getDataValue('guildId')); },
-            set(v) { this.setDataValue('guildId', encodeBigint(v as bigint)); },
-            onDelete: 'CASCADE'
-        },
-        name: {
-            type: DataTypes.STRING,
-            allowNull: true
-        }
-    }, { sequelize, schema, timestamps: false, indexes: [{ fields: ['guildId'] }] });
     GuildMember.init({
         userId: {
             type: DataTypes.BIGINT,
@@ -115,28 +59,15 @@ export class DataModel extends toClass((sequelize: Sequelize, schema: string) =>
         guildId: {
             type: DataTypes.BIGINT,
             primaryKey: true,
-            references: {
-                model: Guild,
-                key: 'id'
-            },
             get() { return reviveBigint(this.getDataValue('guildId')); },
-            set(v) { this.setDataValue('guildId', encodeBigint(v as bigint)); },
-            onDelete: 'CASCADE'
+            set(v) { this.setDataValue('guildId', encodeBigint(v as bigint)); }
         },
-        displayName: {
-            type: DataTypes.STRING,
+        nickName: {
+            type: DataTypes.STRING(32),
             allowNull: true
         },
-        effectiveDisplayName: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        avatar: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
-        effectiveAvatar: {
-            type: DataTypes.STRING,
+        avatarHash: {
+            type: DataTypes.STRING(34),
             allowNull: true
         },
         timedOutUntil: {
@@ -144,85 +75,26 @@ export class DataModel extends toClass((sequelize: Sequelize, schema: string) =>
             allowNull: true,
             get() { return reviveInstant(this.getDataValue('timedOutUntil')); },
             set(v) { this.setDataValue('timedOutUntil', encodeInstant(v as Temporal.Instant)); }
+        },
+        roles: {
+            type: DataTypes.ARRAY(DataTypes.BIGINT),
+            allowNull: false,
+            defaultValue: [],
+            get() { return decodeSet(this.getDataValue('roles'), reviveBigint); },
+            set(v) { this.setDataValue('roles', encodeSet(v as Set<bigint>, encodeBigint)); }
         }
     }, { sequelize, schema, timestamps: false, indexes: [{ fields: ['guildId'] }] });
-    GuildMemberRole.init({
-        id: {
-            type: DataTypes.INTEGER,
-            autoIncrement: true,
-            primaryKey: true
-        },
-        userId: {
-            type: DataTypes.BIGINT,
-            get() { return reviveBigint(this.getDataValue('userId')); },
-            set(v) { this.setDataValue('userId', encodeBigint(v as bigint)); }
-        },
-        guildId: {
-            type: DataTypes.BIGINT,
-            get() { return reviveBigint(this.getDataValue('guildId')); },
-            set(v) { this.setDataValue('guildId', encodeBigint(v as bigint)); }
-        },
-        roleId: {
-            type: DataTypes.BIGINT,
-            get() { return reviveBigint(this.getDataValue('roleId')); },
-            set(v) { this.setDataValue('roleId', encodeBigint(v as bigint)); }
-        }
-    }, {
-        sequelize, schema, timestamps: false, indexes: [
-            { fields: ['userId', 'guildId', 'roleId'] },
-            { fields: ['guildId', 'roleId'] }
-        ]
-    });
 
     const q = (s: string): string => `"${s.replaceAll('"', '""')}"`;
-    const t = <M extends Model>(m: ModelStatic<M>): string => `${q(schema)}.${q(m.tableName)}`;
-    const c = <M extends Model>(m: ModelStatic<M>, ...keys: Array<keyof Attributes<M>>): string => {
-        const attrs = m.getAttributes();
-        return keys.map(k => q(attrs[k].field ?? String(k))).join(', ');
-    };
 
     sequelize.addHook('beforeBulkSync', async () => {
         await sequelize.createSchema(q(schema), {});
     });
 
-    sequelize.addHook('afterBulkSync', async () => {
-        await sequelize.query(`
-                DO $$
-                BEGIN
-                    IF NOT EXISTS (
-                        SELECT 1 FROM pg_constraint
-                        WHERE conname = 'fk_member'
-                            AND conrelid = '${t(GuildMemberRole)}'::regclass
-                    ) THEN
-                        ALTER TABLE ${t(GuildMemberRole)}
-                        ADD CONSTRAINT fk_member
-                        FOREIGN KEY (${c(GuildMemberRole, 'userId', 'guildId')})
-                        REFERENCES ${t(GuildMember)} (${c(GuildMember, 'userId', 'guildId')})
-                        ON DELETE CASCADE;
-                    END IF;
-
-                    IF NOT EXISTS (
-                        SELECT 1 FROM pg_constraint
-                        WHERE conname = 'fk_role'
-                            AND conrelid = '${t(GuildMemberRole)}'::regclass
-                    ) THEN
-                        ALTER TABLE ${t(GuildMemberRole)}
-                        ADD CONSTRAINT fk_role
-                        FOREIGN KEY (${c(GuildMemberRole, 'guildId', 'roleId')})
-                        REFERENCES ${t(Role)} (${c(Role, 'guildId', 'id')})
-                        ON DELETE CASCADE;
-                    END IF;
-                END $$;
-            `);
-    });
-
     return {
         sequelize,
         User,
-        Guild,
-        Role,
-        GuildMember,
-        GuildMemberRole
+        GuildMember
     };
 }) {
 }
@@ -250,4 +122,12 @@ export function toClass<Args extends readonly unknown[], Instance extends object
             return fn(...args) as never;
         }
     } as new (...args: Args) => Instance;
+}
+
+export function encodeSet<T>(value: Set<T>, encoder: (value: T) => T): Set<T> {
+    return value.values().map(encoder).toArray() as unknown as Set<T>;
+}
+
+export function decodeSet<T>(value: Set<T>, decoder: (value: T) => T): Set<T> {
+    return new Set(value.values().map(decoder));
 }
