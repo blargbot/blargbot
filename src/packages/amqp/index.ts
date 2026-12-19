@@ -108,6 +108,7 @@ export class AmqpConnection implements AsyncDisposable {
             try {
                 result = await handler(msg, (body, envelope) => reply(Buffer.from(body.buffer, body.byteOffset, body.byteLength), envelope));
             } catch (error) {
+                this.#impl.emit('error', error);
                 if (retrier === undefined)
                     throw error;
                 return toStatus(await retrier.retry(msg, error));

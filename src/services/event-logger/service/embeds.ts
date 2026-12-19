@@ -300,13 +300,11 @@ function moderatorAndReason(f: IFormatter, author: EmbedUserInfo | null, moderat
     return [
         ...moderator !== undefined ? [{
             name: f.format(fields.moderator.name),
-            value: f.format(fields.moderator.value({ userId: BigInt(moderator) })),
-            inline: true
+            value: f.format(fields.moderator.value({ userId: BigInt(moderator) }))
         }] : [],
         ...reason !== undefined ? [{
             name: f.format(fields.reason.name),
-            value: f.format(fields.reason.value({ reason })),
-            inline: true
+            value: f.format(fields.reason.value({ reason }))
         }] : []
     ];
 }

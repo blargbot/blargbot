@@ -9,8 +9,8 @@ import type { ImageOptions } from '@discordeno/utils';
 import { defaultAvatarUrl, displayAvatarUrl, memberAvatarUrl } from '@discordeno/utils';
 
 import { AuditCache } from './AuditCache.js';
-import type { GuildMember, User } from './db/DataModel.js';
-import type { DiscordCacheRepository } from './db/DiscordCacheRepository.js';
+import type { User } from './db/DataModel.js';
+import type { DiscordCacheRepository, UpsertedUser } from './db/DiscordCacheRepository.js';
 import type { EmbedUserInfo } from './embeds.js';
 import { embeds } from './embeds.js';
 import type { DiscordLoggedEvent, MessageLogService } from './eventStream.js';
@@ -59,7 +59,10 @@ export class ChangeFeed implements Disposable {
 
         const guildId = BigInt(payload.id);
         await this.#database.pruneRoles(guildId, payload.roles.map(x => BigInt(x.id)));
-        return await this.#upsertMembers(guildId, payload.members, false);
+        const results = await this.#upsertMembers(guildId, payload.members, false);
+        if (payload.member_count === payload.members.length)
+            await this.#database.pruneMembers(guildId, payload.members.map(m => BigInt(m.user.id)));
+        return results;
     }
 
     async #handleGuildDelete(payload: GatewayDispatchData['GUILD_DELETE']): Promise<[]> {
@@ -68,58 +71,49 @@ export class ChangeFeed implements Disposable {
         return [];
     }
 
-    async #handleBanAdd(payload: GatewayDispatchData['GUILD_BAN_ADD']): Promise<AsyncGenerator<DiscordLoggedEvent>> {
+    async #handleBanAdd(payload: GatewayDispatchData['GUILD_BAN_ADD']): Promise<DiscordLoggedEvent[]> {
         const guildId = BigInt(payload.guild_id);
         const userId = BigInt(payload.user.id);
-        return flatAsyncIterable([
-            await this.#upsertUsers([payload.user]),
-            (async () => {
-                const config = await this.#guildConfig.get(guildId);
-                if (config.ignoreUsers.has(userId))
-                    return [];
-                const channelId = config.eventChannels.get('memberban');
-                if (channelId === undefined)
-                    return [];
-                const member = await this.#database.getGuildMember(guildId, userId);
-                const userInfo = toUserInfo({ user: payload.user, member, guildId });
-                return [await this.#eventWithAudit({
-                    channelId,
-                    guildId,
-                    type: AuditLogEvents.MemberBanAdd,
-                    target: userId,
-                    createEmbed: (mod, reason) => embeds.userBanned(config.formatter, userInfo, mod, reason)
-                })];
-            })()
-        ]);
+        const config = await this.#guildConfig.get(guildId);
+        if (config.ignoreUsers.has(userId))
+            return [];
+
+        const channelId = config.eventChannels.get('memberban');
+        if (channelId === undefined)
+            return [];
+
+        const member = await this.#database.getGuildMember(guildId, userId);
+        const userInfo = toUserInfo({ user: member ?? payload.user, guildId });
+        return [await this.#eventWithAudit({
+            channelId,
+            guildId,
+            type: AuditLogEvents.MemberBanAdd,
+            target: userId,
+            createEmbed: (mod, reason) => embeds.userBanned(config.formatter, userInfo, mod, reason)
+        })];
 
     }
 
-    async #handleBanRemove(payload: GatewayDispatchData['GUILD_BAN_REMOVE']): Promise<AsyncGenerator<DiscordLoggedEvent>> {
+    async #handleBanRemove(payload: GatewayDispatchData['GUILD_BAN_REMOVE']): Promise<DiscordLoggedEvent[]> {
         const guildId = BigInt(payload.guild_id);
         const userId = BigInt(payload.user.id);
-        return flatAsyncIterable([
-            await this.#upsertUsers([payload.user]),
-            (async () => {
-                const config = await this.#guildConfig.get(guildId);
-                if (config.ignoreUsers.has(userId))
-                    return [];
+        const config = await this.#guildConfig.get(guildId);
+        if (config.ignoreUsers.has(userId))
+            return [];
 
-                const channelId = config.eventChannels.get('memberunban');
-                if (channelId === undefined)
-                    return [];
+        const channelId = config.eventChannels.get('memberunban');
+        if (channelId === undefined)
+            return [];
 
-                const member = await this.#database.getGuildMember(guildId, userId);
-                const userInfo = toUserInfo({ user: payload.user, member, guildId });
-                return [await this.#eventWithAudit({
-                    channelId,
-                    guildId,
-                    type: AuditLogEvents.MemberBanRemove,
-                    target: userId,
-                    createEmbed: (mod, reason) => embeds.userUnbanned(config.formatter, userInfo, mod, reason)
-                })];
-            })()
-        ]);
-
+        const member = await this.#database.getGuildMember(guildId, userId);
+        const userInfo = toUserInfo({ user: member ?? payload.user, guildId });
+        return [await this.#eventWithAudit({
+            channelId,
+            guildId,
+            type: AuditLogEvents.MemberBanRemove,
+            target: userId,
+            createEmbed: (mod, reason) => embeds.userUnbanned(config.formatter, userInfo, mod, reason)
+        })];
     }
 
     async #handleAuditLogEntry(payload: GatewayDispatchData['GUILD_AUDIT_LOG_ENTRY_CREATE']): Promise<AsyncGenerator<DiscordLoggedEvent> | []> {
@@ -144,10 +138,9 @@ export class ChangeFeed implements Disposable {
                 return [];
 
             let userInfo = unknownUser;
-            const user = await this.#database.getUser(userId);
-            if (user !== undefined) {
-                const member = await this.#database.getGuildMember(guildId, userId);
-                userInfo = toUserInfo({ user, member, guildId });
+            const member = await this.#database.getGuildMember(guildId, userId);
+            if (member !== undefined) {
+                userInfo = toUserInfo({ user: member, guildId });
             }
 
             return [{
@@ -199,10 +192,8 @@ export class ChangeFeed implements Disposable {
     async #handleMemberRemove(payload: GatewayDispatchData['GUILD_MEMBER_REMOVE']): Promise<AsyncGenerator<DiscordLoggedEvent>> {
         const guildId = BigInt(payload.guild_id);
         const userId = BigInt(payload.user.id);
-        const userUpdates = await this.#upsertUsers([payload.user]);
-        const member = await this.#database.deleteGuildMember(guildId, userId);
+        const member = await this.#database.markGuildMemberLeft(guildId, userId);
         return flatAsyncIterable([
-            userUpdates,
             (async () => {
                 const config = await this.#guildConfig.get(guildId);
                 if (config.ignoreUsers.has(userId))
@@ -214,7 +205,7 @@ export class ChangeFeed implements Disposable {
                     channelId,
                     embed: embeds.memberLeft(
                         config.formatter,
-                        toUserInfo({ user: payload.user, member, guildId })
+                        toUserInfo({ user: member ?? payload.user, guildId })
                     )
                 }];
             })()
@@ -250,8 +241,12 @@ export class ChangeFeed implements Disposable {
                 return [];
             oldMessage = await this.#messages.findMessage(messageId);
             author = toUserInfo({
-                user: payload.author,
-                member: payload.member ?? await this.#database.getGuildMember(guildId, authorId),
+                user: payload.member === undefined
+                    ? await this.#database.getGuildMember(guildId, authorId) ?? payload.author
+                    : {
+                        ...payload.member as DiscordMember,
+                        user: payload.author
+                    },
                 guildId
             });
         }
@@ -376,14 +371,13 @@ export class ChangeFeed implements Disposable {
         if (config.ignoreUsers.has(userId))
             return { author: undefined, oldMessage: null, userId: null };
 
-        const user = await this.#database.getUser(userId);
-        if (user === undefined)
+        const member = await this.#database.getGuildMember(guildId, userId);
+        if (member === undefined)
             return { userId, author: unknownUser, oldMessage };
 
-        const member = await this.#database.getGuildMember(guildId, userId);
         return {
             userId,
-            author: toUserInfo({ user, member, guildId }),
+            author: toUserInfo({ user: member, guildId }),
             oldMessage
         };
     }
@@ -413,175 +407,136 @@ export class ChangeFeed implements Disposable {
         };
     }
 
-    async #upsertUsers(users: Iterable<DiscordUser>): Promise<AsyncGenerator<DiscordLoggedEvent>> {
-        const userUpdates = await this.#database.upsertUsers(Iterator.from(users).map(m => ({
-            id: BigInt(m.id),
-            username: m.username,
-            discriminator: m.discriminator,
-            displayName: m.global_name,
-            avatarHash: m.avatar
-        })));
-
-        return flatAsyncIterable(userUpdates.values().flatMap(user => {
-            const displayName = user.displayName.new ?? user.username.new;
-            const displayNameOld = user.displayName.old ?? user.username.old;
-            return user.guilds.entries().map(async ([guildId, member]) => {
-                const config = await this.#guildConfig.get(guildId);
-                const result: DiscordLoggedEvent[] = [];
-                if (config.ignoreUsers.has(user.id))
-                    return result;
-
-                const currentMember = toUserInfo({
-                    guildId,
-                    user,
-                    member
-                });
-                if (member.avatarHash === null && user.avatarHash.old !== user.avatarHash.new) {
-                    const channelId = config.eventChannels.get('avatarupdate');
-                    const oldAvatar = displayAvatarUrl(user.id, user.discriminator.old, user.avatarHash.old ?? undefined, avatarOptions);
-                    if (channelId !== undefined) {
-                        result.push({
-                            channelId,
-                            embed: embeds.avatarChanged(config.formatter, currentMember, oldAvatar, null, null)
-                        });
-                    }
-                }
-                if (member.nickName === null && displayNameOld !== displayName) {
-                    const channelId = config.eventChannels.get('nameupdate');
-                    if (channelId !== undefined) {
-                        result.push({
-                            channelId,
-                            embed: embeds.nameChanged(config.formatter, currentMember, displayNameOld, null, null)
-                        });
-                    }
-                }
-                return result;
-            });
-        }).toArray());
-    }
-
     async #upsertMembers(
         guildId: bigint,
         members: Iterable<Pick<DiscordMemberWithUser, 'user' | 'nick' | 'roles' | 'avatar' | 'communication_disabled_until'>>,
         lookForAudits: boolean
     ): Promise<AsyncGenerator<DiscordLoggedEvent>> {
-        const memberMap = new Map(Iterator.from(members).map(x => [BigInt(x.user.id), x]));
-        const userUpdates = await this.#upsertUsers(memberMap.values().map(x => x.user));
-        const memberUpdates = await this.#database.upsertGuildMembers(memberMap.values().map(x => ({
+        const memberUpdates = await this.#database.upsertUsers(Iterator.from(members).map(x => ({
             guildId,
             userId: BigInt(x.user.id),
-            nickName: x.nick ?? null,
-            avatarHash: x.avatar ?? null,
+            username: x.user.username,
+            discriminator: x.user.discriminator,
+            globalName: x.user.global_name,
+            globalAvatar: x.user.avatar,
+            guildName: x.nick ?? null,
+            guildAvatar: x.avatar ?? null,
             roles: new Set(x.roles.map(BigInt)),
             timedOutUntil: toInstant(x.communication_disabled_until)
         })));
 
-        return flatAsyncIterable([
-            userUpdates,
-            flatAsyncIterable(memberUpdates.map(async (member) => {
-                const source = memberMap.get(member.userId);
-                if (member.created || source === undefined)
-                    return [];
-                const user = source.user;
-                const config = await this.#guildConfig.get(member.guildId);
-                if (config.ignoreUsers.has(member.userId))
-                    return [];
-                const globalUser = toUserInfo({ user, guildId });
-                const userInfo = toUserInfo({ user, member, guildId });
+        return flatAsyncIterable(memberUpdates.map(async (member) => {
+            if (member.created)
+                return [];
+            const config = await this.#guildConfig.get(member.guildId);
+            if (config.ignoreUsers.has(member.userId))
+                return [];
+            const userInfo = toUserInfo({ user: member, guildId });
 
-                const changes: Array<Promise<DiscordLoggedEvent>> = [];
-                if (member.nickName.old !== member.nickName.new) {
-                    const channelId = config.eventChannels.get('nickupdate');
-                    if (channelId !== undefined) {
+            const oldDisplayName = member.guildName.old ?? member.globalName.old ?? member.username.old;
+            const newDisplayName = member.guildName.new ?? member.globalName.new ?? member.username.new;
+            const changes: Array<Awaitable<DiscordLoggedEvent>> = [];
+            if (oldDisplayName !== newDisplayName) {
+                const channelId = config.eventChannels.get('nickupdate');
+                if (channelId !== undefined) {
+                    if (member.guildName.old !== member.guildName.new) {
                         changes.push(this.#eventWithAudit({
                             channelId,
                             guildId: member.guildId,
                             type: lookForAudits ? AuditLogEvents.MemberUpdate : null,
                             target: member.userId,
-                            changes: { nick: v => (v.new_value ?? null) === member.nickName.new },
-                            createEmbed: (mod, reason) => embeds.nameChanged(config.formatter, userInfo, member.nickName.old ?? globalUser.displayName, mod, reason)
+                            changes: { nick: v => (v.new_value ?? null) === member.guildName.new },
+                            createEmbed: (mod, reason) => embeds.nameChanged(config.formatter, userInfo, oldDisplayName, mod, reason)
                         }));
-                    }
-                }
-
-                if (member.avatarHash.old !== member.avatarHash.new) {
-                    const current = member.avatarHash.new;
-                    const channelId = config.eventChannels.get('avatarupdate');
-                    if (channelId !== undefined) {
-                        changes.push(this.#eventWithAudit({
+                    } else {
+                        changes.push({
                             channelId,
-                            guildId: member.guildId,
-                            type: lookForAudits ? AuditLogEvents.MemberUpdate : null,
-                            target: member.userId,
-                            changes: {
-                                avatar: x => (x.new_value ?? null) === current
-                            },
-                            createEmbed: (mod, reason) => embeds.avatarChanged(
-                                config.formatter,
-                                userInfo,
-                                memberAvatarUrl(guildId, user.id, { avatar: member.avatarHash.old ?? undefined, ...avatarOptions }) ?? globalUser.avatarUrl,
-                                mod,
-                                reason
-                            )
-                        }));
+                            embed: embeds.nameChanged(config.formatter, userInfo, oldDisplayName, null, null)
+                        });
                     }
                 }
+            }
 
-                if (member.timeout.old?.epochMilliseconds !== member.timeout.new?.epochMilliseconds) {
-                    const current = member.timeout.new;
-                    const channelId = config.eventChannels.get(member.timeout.new === null ? 'membertimeoutclear' : 'membertimeout');
-                    if (channelId !== undefined) {
+            const oldAvatar = toAvatar(member, 'old');
+            const newAvatar = toAvatar(member, 'new');
+            if (oldAvatar !== newAvatar) {
+                const channelId = config.eventChannels.get('avatarupdate');
+                if (channelId !== undefined) {
+                    if (member.guildAvatar.old !== member.guildAvatar.new) {
                         changes.push(this.#eventWithAudit({
                             channelId,
                             guildId: member.guildId,
                             type: lookForAudits ? AuditLogEvents.MemberUpdate : null,
                             target: member.userId,
                             changes: {
-                                communication_disabled_until: current !== null
-                                    ? x => typeof x.new_value === 'string' && Temporal.Instant.from(x.new_value).epochMilliseconds === current.epochMilliseconds
-                                    : x => typeof x.new_value !== 'string'
+                                avatar: x => (x.new_value ?? null) === member.guildAvatar.new
                             },
-                            createEmbed: (mod, reason) => embeds.timeoutChanged(config.formatter, userInfo, member.timeout.new, mod, reason)
+                            createEmbed: (mod, reason) => embeds.avatarChanged(config.formatter, userInfo, oldAvatar, mod, reason)
                         }));
-                    }
-                }
-
-                for (const role of member.roles.old.difference(member.roles.new)) {
-                    const channelId = config.eventChannels.get(`role:${role}`);
-                    if (channelId !== undefined) {
-                        const roleStr = role.toString();
-                        changes.push(this.#eventWithAudit({
+                    } else {
+                        changes.push({
                             channelId,
-                            guildId: member.guildId,
-                            type: lookForAudits ? AuditLogEvents.MemberRoleUpdate : null,
-                            target: member.userId,
-                            changes: {
-                                $remove: x => x.new_value.some(x => x.id === roleStr)
-                            },
-                            createEmbed: (mod, reason) => embeds.roleRemoved(config.formatter, userInfo, role, mod, reason)
-                        }));
+                            embed: embeds.avatarChanged(config.formatter, userInfo, oldAvatar, null, null)
+                        });
                     }
                 }
+            }
 
-                for (const role of member.roles.new.difference(member.roles.old)) {
-                    const channelId = config.eventChannels.get(`role:${role}`);
-                    if (channelId !== undefined) {
-                        const roleStr = role.toString();
-                        changes.push(this.#eventWithAudit({
-                            channelId,
-                            guildId: member.guildId,
-                            type: lookForAudits ? AuditLogEvents.MemberRoleUpdate : null,
-                            target: member.userId,
-                            changes: {
-                                $add: x => x.new_value.some(x => x.id === roleStr)
-                            },
-                            createEmbed: (mod, reason) => embeds.roleAdded(config.formatter, userInfo, role, mod, reason)
-                        }));
-                    }
+            if (member.timedOutUntil.old?.epochMilliseconds !== member.timedOutUntil.new?.epochMilliseconds) {
+                const current = member.timedOutUntil.new;
+                const channelId = config.eventChannels.get(member.timedOutUntil.new === null ? 'membertimeoutclear' : 'membertimeout');
+                if (channelId !== undefined) {
+                    changes.push(this.#eventWithAudit({
+                        channelId,
+                        guildId: member.guildId,
+                        type: lookForAudits ? AuditLogEvents.MemberUpdate : null,
+                        target: member.userId,
+                        changes: {
+                            communication_disabled_until: current !== null
+                                ? x => typeof x.new_value === 'string' && Temporal.Instant.from(x.new_value).epochMilliseconds === current.epochMilliseconds
+                                : x => typeof x.new_value !== 'string'
+                        },
+                        createEmbed: (mod, reason) => embeds.timeoutChanged(config.formatter, userInfo, member.timedOutUntil.new, mod, reason)
+                    }));
                 }
-                return await Promise.all(changes);
-            }))
-        ]);
+            }
+
+            for (const role of member.roles.old.difference(member.roles.new)) {
+                const channelId = config.eventChannels.get(`role:${role}`);
+                if (channelId !== undefined) {
+                    const roleStr = role.toString();
+                    changes.push(this.#eventWithAudit({
+                        channelId,
+                        guildId: member.guildId,
+                        type: lookForAudits ? AuditLogEvents.MemberRoleUpdate : null,
+                        target: member.userId,
+                        changes: {
+                            $remove: x => x.new_value.some(x => x.id === roleStr)
+                        },
+                        createEmbed: (mod, reason) => embeds.roleRemoved(config.formatter, userInfo, role, mod, reason)
+                    }));
+                }
+            }
+
+            for (const role of member.roles.new.difference(member.roles.old)) {
+                const channelId = config.eventChannels.get(`role:${role}`);
+                if (channelId !== undefined) {
+                    const roleStr = role.toString();
+                    changes.push(this.#eventWithAudit({
+                        channelId,
+                        guildId: member.guildId,
+                        type: lookForAudits ? AuditLogEvents.MemberRoleUpdate : null,
+                        target: member.userId,
+                        changes: {
+                            $add: x => x.new_value.some(x => x.id === roleStr)
+                        },
+                        createEmbed: (mod, reason) => embeds.roleAdded(config.formatter, userInfo, role, mod, reason)
+                    }));
+                }
+            }
+            // eslint-disable-next-line @typescript-eslint/await-thenable
+            return await Promise.all(changes);
+        }));
     }
 }
 
@@ -601,25 +556,31 @@ function current<T>(value: T | { old: T; new: T; }): T {
         : value;
 }
 function toUserInfo(options: {
-    user: MaybeDelta<User> | Pick<DiscordUser, 'id' | 'username' | 'global_name' | 'discriminator' | 'avatar'>;
-    member?: MaybeDelta<Pick<GuildMember, 'nickName' | 'avatarHash'>> | Pick<DiscordMember, 'nick' | 'avatar'>;
+    user: MaybeDelta<Omit<User, 'deletedTimestamp'>> | DiscordMemberWithUser | DiscordUser;
     guildId: BigString;
 }): EmbedUserInfo {
-    const { user, member, guildId } = options;
-    const userId = BigInt(current(user.id));
+    const { user: member, guildId } = options;
+    const user = 'user' in member ? member.user : member;
+
+    const userId = BigInt('userId' in user ? current(user.userId) : user.id);
     const discriminator = current(user.discriminator);
     const username = current(user.username);
-    const globalName = 'displayName' in user ? current(user.displayName) : user.global_name;
-    const userAvatarHash = 'avatarHash' in user ? current(user.avatarHash) : user.avatar;
-    const nickName = member === undefined ? null : 'nickName' in member ? current(member.nickName) : member.nick;
-    const guildAvatarHash = member === undefined ? null : 'avatarHash' in member ? current(member.avatarHash) : member.avatar;
+    const globalName = 'globalName' in user ? current(user.globalName) : user.global_name;
+    const globalAvatar = 'globalAvatar' in user ? current(user.globalAvatar) : user.avatar;
+    const guildName = 'guildName' in member ? current(member.guildName) : 'nick' in member ? member.nick : undefined;
+    const guildAvatar = 'guildAvatar' in member ? current(member.guildAvatar) : member.avatar;
 
     return {
         userId,
-        displayName: nickName ?? globalName ?? username,
-        avatarUrl: memberAvatarUrl(guildId, userId, { avatar: guildAvatarHash ?? undefined, ...avatarOptions })
-            ?? displayAvatarUrl(userId, discriminator, userAvatarHash ?? undefined, avatarOptions)
+        displayName: guildName ?? globalName ?? username,
+        avatarUrl: memberAvatarUrl(guildId, userId, { avatar: guildAvatar ?? undefined, ...avatarOptions })
+            ?? displayAvatarUrl(userId, discriminator, globalAvatar ?? undefined, avatarOptions)
     };
+}
+
+function toAvatar(member: UpsertedUser, kind: 'old' | 'new'): string {
+    return memberAvatarUrl(member.guildId, member.userId, { avatar: member.guildAvatar[kind] ?? undefined, ...avatarOptions })
+        ?? displayAvatarUrl(member.userId, member.discriminator[kind], member.globalAvatar[kind] ?? undefined, avatarOptions);
 }
 
 interface GuildConfig extends Readonly<EventLogConfig> {
