@@ -41,28 +41,28 @@ export class FormatString<T extends ReplacementValue> implements IFormatString {
         return result;
     }
 
-    public static defineTree<T extends FormatTreeDefinition>(prefix: string, tree: (util: FormatTreeUtil) => T): FormatTree<T>
-    public static defineTree(prefix: string, tree: (util: FormatTreeUtil) => FormatTreeDefinition): FormatTree<FormatTreeDefinition> {
-        return this.#defineTree(prefix, tree(treeUtil));
+    public static defineTree<T extends FormatTreeDefinition>(prefix: string | undefined, tree: (util: FormatTreeUtil) => T): FormatTree<T> {
+        return this.#defineTree(prefix === undefined ? [] : [prefix], tree(treeUtil));
     }
 
-    static #defineTree<T extends FormatTreeDefinition>(prefix: string, tree: T): FormatTree<T>
-    static #defineTree(prefix: string, tree: FormatTreeDefinition): FormatTree<FormatTreeDefinition> {
+    static #defineTree<T extends FormatTreeDefinition>(prefix: string[], tree: T): FormatTree<T> {
         const result: FormatTree<FormatTreeDefinition> = {};
         for (const [key, entry] of Object.entries(tree)) {
+            prefix.push(key);
             switch (typeof entry) {
                 case 'string':
-                    result[key] = FormatString.create(`${prefix}.${key}`, entry);
+                    result[key] = FormatString.create(prefix.join('.'), entry);
                     break;
                 case 'function':
-                    result[key] = entry(`${prefix}.${key}`);
+                    result[key] = entry(prefix.join('.'));
                     break;
                 case 'object':
-                    result[key] = this.#defineTree(`${prefix}.${key}`, entry);
+                    result[key] = this.#defineTree(prefix, entry);
                     break;
             }
+            prefix.pop();
         }
-        return result;
+        return result as FormatTree<T>;
     }
 
     public static create<T extends string>(id: string, template: T, value?: ReplacementValue): IFormatString {

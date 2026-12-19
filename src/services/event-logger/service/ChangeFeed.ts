@@ -422,7 +422,7 @@ export class ChangeFeed implements Disposable {
             avatarHash: m.avatar
         })));
 
-        return flatAsyncIterable(userUpdates.flatMap(user => {
+        return flatAsyncIterable(userUpdates.values().flatMap(user => {
             const displayName = user.displayName.new ?? user.username.new;
             const displayNameOld = user.displayName.old ?? user.username.old;
             return user.guilds.entries().map(async ([guildId, member]) => {
@@ -456,8 +456,8 @@ export class ChangeFeed implements Disposable {
                     }
                 }
                 return result;
-            }).toArray();
-        }));
+            });
+        }).toArray());
     }
 
     async #upsertMembers(

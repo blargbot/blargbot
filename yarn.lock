@@ -441,13 +441,13 @@ __metadata:
   dependencies:
     "@blargbot/amqp": "workspace:^"
     "@blargbot/app-host": "workspace:^"
-    "@blargbot/crowdin": "workspace:^"
     "@blargbot/database": "workspace:^"
     "@blargbot/discord-gateway": "workspace:^"
     "@blargbot/discord-rest": "workspace:^"
     "@blargbot/domain": "workspace:^"
     "@blargbot/formatting": "workspace:^"
     "@blargbot/settings": "workspace:^"
+    "@blargbot/translations": "workspace:^"
     "@blargbot/util": "workspace:^"
     "@discordeno/rest": "npm:^22.0.0-beta.2"
     "@discordeno/types": "npm:^22.0.0-beta.2"
@@ -582,6 +582,17 @@ __metadata:
     "@blargbot/core": "workspace:^"
     "@blargbot/domain": "workspace:^"
     "@blargbot/formatting": "workspace:^"
+  languageName: unknown
+  linkType: soft
+
+"@blargbot/translations@workspace:^, @blargbot/translations@workspace:src/packages/translations":
+  version: 0.0.0-use.local
+  resolution: "@blargbot/translations@workspace:src/packages/translations"
+  dependencies:
+    "@blargbot/amqp": "workspace:^"
+    "@blargbot/crowdin": "workspace:^"
+    "@blargbot/formatting": "workspace:^"
+    "@blargbot/logger": "workspace:^"
   languageName: unknown
   linkType: soft
 

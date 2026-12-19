@@ -17,7 +17,8 @@ export class Formatter implements IFormatter {
         this.#format = [...middleware]
             .reduceRight(
                 (p, c) => c.handle.bind(c, this, p),
-                this.#formatCore.bind(this));
+                this.#formatCore.bind(this)
+            );
     }
 
     public format(string: IFormatString): string {

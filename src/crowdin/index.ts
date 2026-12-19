@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { ITranslationSource, LanguageDetails } from '@blargbot/formatting';
 
-export class CrowdinTranslationSource implements ITranslationSource, Disposable {
+export class CrowdinTranslationSource implements ITranslationSource, AsyncDisposableDisposable {
     readonly #fetch: typeof globalThis.fetch;
     readonly #manifestUrl: string;
     readonly #contentUrl: (fileName: string, timestamp: number) => string;
@@ -23,14 +23,17 @@ export class CrowdinTranslationSource implements ITranslationSource, Disposable 
         this.languages = this.#languageKeys = new Map();
         this.#languageData = new Map();
 
-        this.#loadPromise = this.#load();
+        this.#loadPromise = this.#load().catch(() => { });
     }
 
-    public [Symbol.dispose](): void {
+    public async [Symbol.asyncDispose](): Promise<void> {
         this.#controller.abort(new Error('Source was disposed.'));
+        await this.#loadPromise?.catch(() => { });
     }
 
     public load(): Promise<void> {
+        if (this.#controller.signal.aborted)
+            throw new Error('Object has been disposed.');
         return this.#loadPromise ??= this.#load();
     }
 
@@ -58,6 +61,8 @@ export class CrowdinTranslationSource implements ITranslationSource, Disposable 
     }
 
     public getTranslation(id: string, locale: Intl.Locale): string | undefined {
+        if (this.#controller.signal.aborted)
+            throw new Error('Object has been disposed.');
         return this.#languageData.get(locale.baseName)?.get(id);
     }
 

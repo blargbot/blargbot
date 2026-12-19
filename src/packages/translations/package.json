@@ -1,0 +1,15 @@
+{
+    "name": "@blargbot/translations",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@blargbot/amqp": "workspace:^",
+        "@blargbot/crowdin": "workspace:^",
+        "@blargbot/formatting": "workspace:^",
+        "@blargbot/logger": "workspace:^"
+    }
+}

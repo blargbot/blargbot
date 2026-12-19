@@ -111,6 +111,10 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:src/packages/settings"\
     },\
     {\
+      "name": "@blargbot/translations",\
+      "reference": "workspace:src/packages/translations"\
+    },\
+    {\
       "name": "@blargbot/util",\
       "reference": "workspace:src/packages/util"\
     },\
@@ -258,6 +262,7 @@ const RAW_RUNTIME_STATE =
     ["@blargbot/template-common", ["workspace:src/services/template/common"]],\
     ["@blargbot/template-service", ["workspace:src/services/template/service"]],\
     ["@blargbot/test-util", ["workspace:test/testUtil"]],\
+    ["@blargbot/translations", ["workspace:src/packages/translations"]],\
     ["@blargbot/util", ["workspace:src/packages/util"]],\
     ["@types/blargbot-image-api", ["workspace:definitions/blargbot-image-api"]],\
     ["@types/brainfuck-node", ["workspace:definitions/brainfuck-node"]],\
@@ -792,7 +797,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@blargbot/amqp", "workspace:src/packages/amqp"],\
           ["@blargbot/app-host", "workspace:src/packages/app-host"],\
-          ["@blargbot/crowdin", "workspace:src/crowdin"],\
           ["@blargbot/database", "workspace:src/database"],\
           ["@blargbot/discord-gateway", "workspace:src/services/discord-gateway/client"],\
           ["@blargbot/discord-rest", "workspace:src/services/discord-rest/client"],\
@@ -800,6 +804,7 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/event-logger-service", "workspace:src/services/event-logger/service"],\
           ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["@blargbot/settings", "workspace:src/packages/settings"],\
+          ["@blargbot/translations", "workspace:src/packages/translations"],\
           ["@blargbot/util", "workspace:src/packages/util"],\
           ["@discordeno/rest", "npm:22.0.0-beta.2"],\
           ["@discordeno/types", "npm:22.0.0-beta.2"],\
@@ -960,6 +965,19 @@ const RAW_RUNTIME_STATE =
           ["@blargbot/domain", "workspace:src/domain"],\
           ["@blargbot/formatting", "workspace:src/packages/formatting"],\
           ["@blargbot/test-util", "workspace:test/testUtil"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@blargbot/translations", [\
+      ["workspace:src/packages/translations", {\
+        "packageLocation": "./src/packages/translations/",\
+        "packageDependencies": [\
+          ["@blargbot/amqp", "workspace:src/packages/amqp"],\
+          ["@blargbot/crowdin", "workspace:src/crowdin"],\
+          ["@blargbot/formatting", "workspace:src/packages/formatting"],\
+          ["@blargbot/logger", "workspace:src/packages/logger"],\
+          ["@blargbot/translations", "workspace:src/packages/translations"]\
         ],\
         "linkType": "SOFT"\
       }]\

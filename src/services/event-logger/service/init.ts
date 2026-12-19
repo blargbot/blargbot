@@ -1,8 +1,9 @@
 import type { AmqpConnection } from '@blargbot/amqp';
 import { Codec } from '@blargbot/app-host';
 import type { DiscordGatewayClient } from '@blargbot/discord-gateway';
-import type { Formatter, IFormatter } from '@blargbot/formatting';
+import type { IFormatter } from '@blargbot/formatting';
 import type { EventLogConfig, GuildSettingsClient } from '@blargbot/settings';
+import type { Translator } from '@blargbot/translations';
 import { AsyncCache } from '@blargbot/util';
 import type { RestManager } from '@discordeno/rest';
 import type { DiscordEmbed } from '@discordeno/types';
@@ -15,7 +16,7 @@ export interface Options {
     readonly amqp: AmqpConnection;
     readonly database: DiscordCacheRepository;
     readonly chatlog: MessageLogService;
-    readonly formaterSource: (locale: string) => Formatter;
+    readonly translator: Translator;
     readonly discord: RestManager;
     readonly gateway: DiscordGatewayClient;
     readonly settings: GuildSettingsClient;
@@ -25,7 +26,7 @@ export interface Options {
 
 export async function init(options: Options): Promise<AsyncDisposable> {
     await using scope = new AsyncDisposableStack();
-    const { amqp, settings, discord, gateway, formaterSource, database, chatlog, partitionCount, partitionId } = options;
+    const { amqp, settings, discord, gateway, translator, database, chatlog, partitionCount, partitionId } = options;
 
     const guildConfigs = scope.use(new AsyncCache({
         resolve: loadGuildConfig,
@@ -47,7 +48,6 @@ export async function init(options: Options): Promise<AsyncDisposable> {
         const { channelId, embed } = eventLogMessage.decode(message.rawBody);
         await discord.sendMessage(channelId, { embeds: [embed] });
     }));
-
     scope.use(deltaPartition.consume(partitionId, async message => {
         const events = await changeFeed.handlers[message.t](message.d as never);
         void (async () => {
@@ -68,7 +68,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     scope.use(settings.watch({ keys: ['language'] }, async update => {
         const state = await guildConfigs.peek(update.guildId);
         if (state !== undefined)
-            state.formatter = formaterSource(update.value ?? 'en');
+            state.formatter = translator.getLocale(update.value ?? 'en');
     }));
     scope.use(settings.watchEventLog({}, async update => {
         const state = await guildConfigs.peek(update.guildId);
@@ -98,7 +98,7 @@ export async function init(options: Options): Promise<AsyncDisposable> {
     async function loadGuildConfig(guildId: bigint): Promise<GuildConfig> {
         return {
             ...await settings.getEventLog(guildId),
-            formatter: formaterSource(await settings.get(guildId, 'language') ?? 'en')
+            formatter: translator.getLocale(await settings.get(guildId, 'language') ?? 'en')
         };
     }
 }

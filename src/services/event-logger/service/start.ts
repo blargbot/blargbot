@@ -1,10 +1,9 @@
 import { createApp } from '@blargbot/app-host';
-import { CrowdinTranslationSource } from '@blargbot/crowdin';
 import { Cassandra, CassandraDbChatLogStore, PostgresDb, RethinkDb, RethinkDbGuildStore } from '@blargbot/database';
 import { DiscordGatewayClient } from '@blargbot/discord-gateway';
 import { installRequestHandler } from '@blargbot/discord-rest';
-import { CacheMiddleware, FormatStringCompiler, Formatter, transformers, TranslationMiddleware } from '@blargbot/formatting';
 import { GuildSettingsClient } from '@blargbot/settings';
+import { Translator } from '@blargbot/translations';
 import { createRestManager } from '@discordeno/rest';
 
 import { DiscordCacheRepository } from './db/DiscordCacheRepository.js';
@@ -37,16 +36,10 @@ await using discord = installRequestHandler(createRestManager({
 }), app.amqp);
 await using settings = new GuildSettingsClient(guilds, app.amqp);
 
-using crowdinSource = new CrowdinTranslationSource('a713aad8fe135bf923f9587yoka', fetch);
-const translator = new TranslationMiddleware(
-    crowdinSource,
-    (...args) => app.logger.error(...args)
-);
-const formatCompiler = new FormatStringCompiler({
-    middleware: [new CacheMiddleware()],
-    transformers: {
-        ...transformers
-    }
+await using translator = new Translator({
+    fetch,
+    logger: app.logger,
+    amqp: app.amqp
 });
 
 await using _service = await init({
@@ -60,11 +53,7 @@ await using _service = await init({
             return await chatlog.getByMessageId(messageId.toString()) ?? null;
         }
     },
-    formaterSource: locale => new Formatter(
-        new Intl.Locale(locale),
-        [translator],
-        formatCompiler
-    ),
+    translator,
     partitionCount,
     partitionId
 });
