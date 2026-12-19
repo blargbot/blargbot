@@ -10,7 +10,6 @@ export class DiscordGuildBanRemoveEventService extends DiscordEventService<'guil
     public async execute(guild: eris.Guild, user: eris.User): Promise<void> {
         await Promise.all([
             this.cluster.moderation.bans.userUnbanned(guild, user),
-            this.cluster.moderation.eventLog.userUnbanned(guild, user),
             this.cluster.timeouts.deleteType(guild.id, 'unban', { user: user.id })
         ]);
     }

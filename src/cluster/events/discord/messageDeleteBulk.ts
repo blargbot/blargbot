@@ -9,8 +9,7 @@ export class DiscordMessageDeleteBulkHandler extends DiscordEventService<'messag
             await Promise.all([
                 ...messages.map(message => [
                     this.cluster.commands.messageDeleted(message)
-                ]).flat(),
-                this.cluster.moderation.eventLog.messagesDeleted(messages.map(m => m))
+                ]).flat()
             ]);
         });
     }

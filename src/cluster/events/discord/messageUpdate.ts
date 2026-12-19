@@ -17,10 +17,7 @@ export class DiscordMessageUpdateHandler extends DiscordEventService<'messageUpd
 
     public async execute(message: eris.Message<eris.PossiblyUncachedTextableChannel>, oldMessage: eris.OldMessage | null): Promise<void> {
         if (message.editedTimestamp !== undefined) {
-            await Promise.all([
-                this.cluster.moderation.censors.censor(message),
-                this.cluster.moderation.eventLog.messageUpdated(message, oldMessage)
-            ]);
+            await this.cluster.moderation.censors.censor(message);
         } else if (oldMessage !== null && message.embeds.filter(e => e.type !== 'rich').length > oldMessage.embeds.filter(e => e.type !== 'rich').length) {
             // This was just links getting embedded, no need to do anything here.
         } else if (reemitMessageTypes.has(message.type) && (message.flags & MessageFlags.Loading) === 0) {

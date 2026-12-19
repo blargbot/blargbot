@@ -1,31 +1,18 @@
 import type { Cluster } from '@blargbot/cluster';
 import { guard } from '@blargbot/cluster';
 import { DiscordEventService } from '@blargbot/core';
-import { Lazy } from '@blargbot/util';
-import * as eris from 'eris';
+import type * as eris from 'eris';
 
 export class DiscordUserUpdateHandler extends DiscordEventService<'userUpdate'> {
     public constructor(protected readonly cluster: Cluster) {
-        super(cluster.discord, 'userUpdate', cluster.logger, (user, oldUser) => this.execute(user, oldUser));
+        super(cluster.discord, 'userUpdate', cluster.logger, (user) => this.execute(user));
     }
 
-    public async execute(user: eris.User | undefined | null, oldUser: eris.PartialUser | null | undefined): Promise<void> {
+    public async execute(user: eris.User | undefined | null): Promise<void> {
         if (!guard.hasValue(user) || user.id === this.cluster.discord.user.id)
             return;
 
         const promises: Array<Promise<unknown>> = [this.#updateDb(user)];
-        if (!guard.hasValue(oldUser)) {
-            await Promise.all(promises);
-            return;
-        }
-
-        const fullOldUser = new Lazy(() => new eris.User({ ...oldUser }, this.cluster.discord));
-        if (oldUser.username !== user.username || oldUser.discriminator !== user.discriminator)
-            promises.push(this.#modlogTagUpdate(user, fullOldUser.value));
-
-        if (oldUser.avatar !== user.avatar)
-            promises.push(this.#modlogAvatarUpdate(user, fullOldUser.value));
-
         await Promise.all(promises);
     }
 
@@ -34,22 +21,6 @@ export class DiscordUserUpdateHandler extends DiscordEventService<'userUpdate'> 
             await this.cluster.database.users.upsert(user);
         } catch (ex: unknown) {
             this.cluster.logger.error('Error while updating the db for a user', ex);
-        }
-    }
-
-    async #modlogTagUpdate(user: eris.User, oldUser: eris.User): Promise<void> {
-        try {
-            await this.cluster.moderation.eventLog.userTagUpdated(user, oldUser);
-        } catch (ex: unknown) {
-            this.cluster.logger.error('Error while evaluating modlog for a user tag update', ex);
-        }
-    }
-
-    async #modlogAvatarUpdate(user: eris.User, oldUser: eris.User): Promise<void> {
-        try {
-            await this.cluster.moderation.eventLog.userAvatarUpdated(user, oldUser);
-        } catch (ex: unknown) {
-            this.cluster.logger.error('Error while evaluating modlog for a user avatar update', ex);
         }
     }
 }

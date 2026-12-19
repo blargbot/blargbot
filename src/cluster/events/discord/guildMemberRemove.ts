@@ -8,7 +8,6 @@ export class DiscordGuildMemeberRemoveHandler extends DiscordEventService<'guild
             const member = _member instanceof eris.Member ? _member : new eris.Member({ ..._member }, guild, cluster.discord);
             await Promise.all([
                 this.cluster.moderation.bans.userLeft(member),
-                this.cluster.moderation.eventLog.userLeft(member),
                 this.cluster.greetings.farewell(member)
             ]);
         });
