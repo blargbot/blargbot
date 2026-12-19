@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { ITranslationSource, LanguageDetails } from '@blargbot/formatting';
 
-export class CrowdinTranslationSource implements ITranslationSource, AsyncDisposableDisposable {
+export class CrowdinTranslationSource implements ITranslationSource, AsyncDisposable {
     readonly #fetch: typeof globalThis.fetch;
     readonly #manifestUrl: string;
     readonly #contentUrl: (fileName: string, timestamp: number) => string;
